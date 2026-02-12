@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EarlyBird — Marketing</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+
+<body>
+    <div class="app-shell">
+        <div class="app-header">
+            <div class="logo">🐄 EarlyBird <span>Marketing</span></div>
+            <div class="header-actions">
+                <span id="userInfo" style="font-size:11px;color:#94a3b8"></span>
+                <button onclick="window.location.href='/'">Home</button>
+                <button onclick="Auth.signOut()">Sign Out</button>
+            </div>
+        </div>
+
+        <div class="tab-bar">
+            <div class="tab act" data-tab="pDash">📊 Dashboard</div>
+            <div class="tab" data-tab="pCust">👥 Customers</div>
+            <div class="tab" data-tab="pOnboard">➕ Onboard</div>
+            <div class="tab" data-tab="pReqs">📋 Requests</div>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div class="panel show" id="pDash" style="padding:24px">
+            <div id="dashKpis">
+                <div class="ld">
+                    <div class="sp"></div> Loading...
+                </div>
+            </div>
+        </div>
+
+        <!-- CUSTOMERS -->
+        <div class="panel" id="pCust" style="padding:24px">
+            <input type="text" id="custSearch" placeholder="🔍 Search customers..."
+                style="width:100%;max-width:400px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;margin-bottom:16px;font-family:var(--font)">
+            <div id="custList">
+                <div class="ld">
+                    <div class="sp"></div> Loading...
+                </div>
+            </div>
+        </div>
+
+        <!-- ONBOARD -->
+        <div class="panel" id="pOnboard" style="padding:24px">
+            <div class="C" style="max-width:600px">
+                <h3>➕ Onboard New Customer</h3>
+                <div class="fg">
+                    <div class="fi"><label>Name *</label><input id="obName"></div>
+                    <div class="fi"><label>Mobile *</label><input id="obMobile"></div>
+                    <div class="fi"><label>Address</label><input id="obAddr"></div>
+                    <div class="fi"><label>Area</label><select id="obArea"></select></div>
+                    <div class="fi"><label>Product</label><select id="obProd"></select></div>
+                    <div class="fi"><label>Qty</label><input id="obQty" type="number" value="1" min="0.1" step="0.1">
+                    </div>
+                    <div class="fi"><label>Shift</label><select id="obShift">
+                            <option>MORNING</option>
+                            <option>EVENING</option>
+                        </select></div>
+                    <div class="fi"><label>Payment</label><select id="obPay">
+                            <option>CASH</option>
+                            <option>UPI</option>
+                            <option>BANK</option>
+                        </select></div>
+                    <div class="fi"><label>Trial/Regular</label><select id="obType">
+                            <option>Regular</option>
+                            <option>Trial</option>
+                        </select></div>
+                </div>
+                <button class="btn bp" onclick="onboardCustomer()">🚀 Onboard Customer</button>
+                <div id="obMsg" style="margin-top:8px"></div>
+            </div>
+        </div>
+
+        <!-- REQUESTS -->
+        <div class="panel" id="pReqs" style="padding:24px">
+            <div id="reqList">
+                <div class="ld">
+                    <div class="sp"></div> Loading...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="ta" id="toasts"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/utils.js"></script>
+
+    <script>
+        let _dash = null;
+
+        async function init() {
+            const user = await Auth.init();
+            if (!user) { window.location.href = '/'; return; }
+            $('userInfo').textContent = user.email;
+
+            document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(x => x.classList.remove('act'));
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('show'));
+                $(t.dataset.tab).classList.add('show');
+                t.classList.add('act');
+            }));
+
+            // Load dropdowns
+            try {
+                const [prods, areas] = await Promise.all([API.getActiveProducts(), API.getAreas()]);
+                prods.forEach(p => { $('obProd').innerHTML += '<option value="' + p.productId + '">' + esc(p.name) + '</option>'; });
+                areas.forEach(a => { $('obArea').innerHTML += '<option value="' + a.areaId + '">' + esc(a.name || a.areaId) + '</option>'; });
+            } catch (e) { }
+
+            loadDashboard();
+            $('custSearch').addEventListener('input', filterCustList);
+        }
+
+        async function loadDashboard() {
+            try {
+                _dash = await API.getMarketingDashboard();
+                let h = '<div class="kpis">';
+                h += '<div class="sb"><span class="kl">Total Customers</span><span class="kv" style="color:var(--pri)">' + _dash.totalCustomers + '</span></div>';
+                h += '<div class="sb"><span class="kl">Active</span><span class="kv" style="color:var(--ok)">' + _dash.activeCustomers + '</span></div>';
+                h += '<div class="sb"><span class="kl">Paused/Stopped</span><span class="kv" style="color:var(--warn)">' + _dash.pausedCustomers + '</span></div>';
+                h += '<div class="sb"><span class="kl">Total Balance</span><span class="kv" style="color:var(--err)">₹' + fmt(_dash.totalBalance) + '</span></div>';
+                h += '</div>';
+                $('dashKpis').innerHTML = h;
+
+                // Render customer list too
+                renderCustList(_dash.customers);
+            } catch (e) { $('dashKpis').innerHTML = '<div style="color:var(--err)">' + e.message + '</div>'; }
+        }
+
+        function renderCustList(customers) {
+            let h = '<table><thead><tr><th>Name</th><th>Mobile</th><th>Area</th><th>Status</th><th>Entry</th></tr></thead><tbody>';
+            (customers || []).forEach(c => {
+                const stCls = c.status === 'ACTIVE' ? 'st-a' : c.status === 'PAUSED' ? 'st-p' : 'st-s';
+                h += '<tr><td><strong>' + esc(c.name) + '</strong></td><td>' + esc(c.mobile) + '</td><td>' + esc(c.areaId) + '</td>';
+                h += '<td><span class="st ' + stCls + '">' + c.status + '</span></td><td>' + (c.entryDate || '') + '</td></tr>';
+            });
+            h += '</tbody></table>';
+            $('custList').innerHTML = h;
+        }
+
+        function filterCustList() {
+            if (!_dash) return;
+            const q = $('custSearch').value.toLowerCase();
+            const filtered = _dash.customers.filter(c =>
+                (c.name || '').toLowerCase().includes(q) || (c.mobile || '').includes(q)
+            );
+            renderCustList(filtered);
+        }
+
+        async function onboardCustomer() {
+            try {
+                const result = await API.onboardCustomer({
+                    name: $('obName').value.trim(), mobile: $('obMobile').value.trim(),
+                    address: $('obAddr').value.trim(), areaId: $('obArea').value,
+                    productId: $('obProd').value, qty: Number($('obQty').value),
+                    shift: $('obShift').value, paymentMode: $('obPay').value,
+                    trialOrRegular: $('obType').value,
+                });
+                $('obMsg').innerHTML = '<span style="color:var(--ok)">✓ Onboarded: ' + result.customerId + '</span>';
+                toast('Customer onboarded!', 'ok');
+                loadDashboard();
+            } catch (e) { $('obMsg').innerHTML = '<span style="color:var(--err)">' + e.message + '</span>'; }
+        }
+
+        init();
+    </script>
+</body>
+
+</html>
