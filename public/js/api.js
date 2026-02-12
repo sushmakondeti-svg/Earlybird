@@ -4,7 +4,8 @@
    ═══════════════════════════════════════ */
 
 const API = {
-    baseUrl: '/api',
+    // UPDATED: Point to Cloud Run backend URL if in production
+    baseUrl: window.location.hostname === 'localhost' ? 'http://localhost:5000/api' : 'https://earlybird-api-earlybirdgas-22a1d-as.a.run.app/api',
     token: null,
 
     setToken(token) {

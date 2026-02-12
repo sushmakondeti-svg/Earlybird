@@ -1,0 +1,14 @@
+node_modules
+.firebase
+serviceAccountKey.json
+*.pem
+.git
+.gitignore
+public
+scripts
+serve-local.js
+README.md
+firebase.json
+firestore.rules
+firestore.indexes.json
+.firebaserc
