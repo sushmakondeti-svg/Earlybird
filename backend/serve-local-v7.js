@@ -33,6 +33,7 @@ const {
     sendApiError
 } = require('./services/api-hardening');
 const { createImportFingerprint } = require('./services/import-fingerprint');
+const { createIdGenerator } = require('./services/id-generator');
 const { registerSystemErrorRoutes } = require('./routes/system-error-routes');
 const { registerFallbackRoutes } = require('./routes/fallback-routes');
 const { registerImportExportRoutes } = require('./routes/import-export-routes');
@@ -62,6 +63,11 @@ const FRONTEND_PUBLIC_DIR = path.join(ROOT_DIR, 'frontend', 'public');
 const DATA_DIR = path.join(ROOT_DIR, 'data');
 
 const app = express();
+
+// Health Check (Must be before all middleware to avoid DB locks)
+app.get('/health', (req, res) => res.status(200).send('OK'));
+app.get('/api/health', (req, res) => res.status(200).send('OK'));
+
 const correlationMiddleware = createCorrelationMiddleware();
 const rateLimitMiddleware = createRateLimitMiddleware();
 const mutationValidationMiddleware = createMutationValidationMiddleware();
@@ -94,6 +100,7 @@ app.use(express.static(FRONTEND_PUBLIC_DIR));
 // Initialize DB on startup
 initDb();
 const monthLockService = createMonthLockService({ db });
+const idGenerator = createIdGenerator(db);
 const outboxService = createOutboxService({ db });
 const sagaOrchestratorService = createSagaOrchestratorService({ db, defaultTenantId });
 const outboxEventHandlers = sagaOrchestratorService.getHandlers();
@@ -808,7 +815,7 @@ app.put('/api/customers/:id', requireRoles(['ADMIN', 'MARKETING']), (req, res) =
         if (body.name !== undefined) { sets.push('name = ?'); values.push(String(body.name || '').trim()); }
         if (body.mobile !== undefined) { sets.push('mobile = ?'); values.push(String(body.mobile || '').trim()); }
         if (body.address !== undefined) { sets.push('address = ?'); values.push(String(body.address || '').trim()); }
-        if (body.subArea !== undefined) { sets.push('sub_area = ?'); values.push(body.subArea ? String(body.subArea) : null); }
+        if (body.subArea !== undefined) { sets.push('sub_area = ?'); values.push(body.subArea ? String(body.subArea).trim() : null); }
         if (body.marketingBy !== undefined) { sets.push('marketing_by = ?'); values.push(body.marketingBy ? String(body.marketingBy).toLowerCase() : null); }
         if (body.paymentMode !== undefined) { sets.push('payment_mode = ?'); values.push(body.paymentMode ? String(body.paymentMode).toUpperCase() : null); }
         if (body.status !== undefined) { sets.push('status = ?'); values.push(body.status ? String(body.status).toUpperCase() : 'ACTIVE'); }
@@ -851,6 +858,20 @@ app.put('/api/customers/:id', requireRoles(['ADMIN', 'MARKETING']), (req, res) =
 
         if (!sets.length) {
             return res.status(400).json({ error: 'No valid fields to update' });
+        }
+
+        if (body.subArea !== undefined && body.subArea) {
+            const explicitAreaPk = body.areaId
+                ? (db.prepare('SELECT id FROM areas WHERE area_id = ?').get(String(body.areaId))?.id || null)
+                : null;
+            const currentAreaPk = db.prepare('SELECT area_id as areaPk FROM customers WHERE id = ?').get(existing.id)?.areaPk || null;
+            const effectiveAreaPk = explicitAreaPk || currentAreaPk;
+            if (effectiveAreaPk) {
+                const effectiveAreaId = db.prepare('SELECT area_id FROM areas WHERE id = ?').get(effectiveAreaPk)?.area_id || null;
+                if (effectiveAreaId) {
+                    ensureSubAreaRecord(effectiveAreaPk, effectiveAreaId, String(body.subArea).trim());
+                }
+            }
         }
 
         sets.push('updated_at = CURRENT_TIMESTAMP');
@@ -944,7 +965,7 @@ app.put('/api/customers/:id/location', requireRoles(['ADMIN', 'MARKETING', 'DELI
             customer.id
         );
         if (!info.changes) return res.status(404).json({ error: 'Not found' });
-        res.json({ success: true });
+        res.json({ success: true, productId });
     } catch (e) {
         res.status(500).json({ error: e.message });
     }
@@ -1263,7 +1284,7 @@ app.post('/api/subscriptions/templates/apply', requireRoles(['ADMIN', 'MARKETING
                     throw err;
                 }
 
-                const subId = `S${Date.now()}_${idx + 1}_${Math.random().toString(36).slice(2, 7)}`;
+                const subId = idGenerator.nextSubscriptionId();
                 const qty = Number(item.defaultQty || 0);
                 const pattern = String(item.pattern || 'DAILY').toUpperCase();
                 const shift = String(item.shift || 'MORNING').toUpperCase();
@@ -1337,6 +1358,71 @@ app.get('/api/products/active', (req, res) => {
     }
 });
 
+function normalizeSubAreaList(input) {
+    const raw = Array.isArray(input)
+        ? input
+        : String(input || '').split(/[\n,]/g);
+    const out = [];
+    const seen = new Set();
+    raw.forEach((item) => {
+        const value = String(item || '').trim();
+        if (!value) return;
+        const key = value.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        out.push(value);
+    });
+    return out;
+}
+
+function ensureSubAreaRecord(areaPk, areaId, name) {
+    const normalized = String(name || '').trim();
+    if (!areaPk || !normalized) return null;
+
+    const existing = db.prepare(`
+        SELECT sub_area_id as subAreaId, name
+        FROM sub_areas
+        WHERE area_id = ?
+          AND lower(name) = lower(?)
+        LIMIT 1
+    `).get(areaPk, normalized);
+    if (existing) return { subAreaId: existing.subAreaId, name: existing.name };
+
+    let subAreaId = idGenerator.nextSubAreaId();
+    while (db.prepare('SELECT id FROM sub_areas WHERE sub_area_id = ?').get(subAreaId)) {
+        subAreaId = idGenerator.nextSubAreaId();
+    }
+
+    db.prepare(`
+        INSERT INTO sub_areas (sub_area_id, area_id, name, created_at)
+        VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+    `).run(subAreaId, areaPk, normalized);
+
+    return { subAreaId, name: normalized };
+}
+
+function syncAreaSubAreas(areaPk, areaId, rawSubAreas) {
+    if (rawSubAreas === undefined) return;
+    const desired = normalizeSubAreaList(rawSubAreas);
+    const desiredSet = new Set(desired.map((s) => s.toLowerCase()));
+    const existing = db.prepare(`
+        SELECT id, sub_area_id as subAreaId, name
+        FROM sub_areas
+        WHERE area_id = ?
+        ORDER BY name ASC
+    `).all(areaPk);
+
+    // Remove stale sub-areas for this area.
+    existing.forEach((row) => {
+        if (!desiredSet.has(String(row.name || '').toLowerCase())) {
+            db.prepare('DELETE FROM sub_areas WHERE id = ?').run(row.id);
+        }
+    });
+
+    // Upsert desired sub-areas.
+    desired.forEach((name) => ensureSubAreaRecord(areaPk, areaId, name));
+}
+
 app.get('/api/areas', requireRoles(['ADMIN', 'DELIVERY', 'MARKETING']), (req, res) => {
     try {
         const areaIds = getScopedAreaIds(req);
@@ -1346,7 +1432,32 @@ app.get('/api/areas', requireRoles(['ADMIN', 'DELIVERY', 'MARKETING']), (req, re
             query += ` WHERE id IN (${areaIds.join(',')})`;
         }
         const areas = db.prepare(query).all();
-        res.json(areas.map(a => ({ ...a, areaId: a.area_id })));
+        const areaPks = areas.map((a) => a.id);
+        const byArea = new Map();
+        if (areaPks.length) {
+            const subRows = db.prepare(`
+                SELECT area_id as areaPk, sub_area_id as subAreaId, name
+                FROM sub_areas
+                WHERE area_id IN (${areaPks.join(',')})
+                ORDER BY name ASC
+            `).all();
+            subRows.forEach((row) => {
+                if (!byArea.has(row.areaPk)) byArea.set(row.areaPk, []);
+                byArea.get(row.areaPk).push({
+                    subAreaId: row.subAreaId,
+                    name: row.name
+                });
+            });
+        }
+        res.json(areas.map(a => {
+            const items = byArea.get(a.id) || [];
+            return {
+                ...a,
+                areaId: a.area_id,
+                subAreas: items.map((it) => it.name),
+                subAreaItems: items
+            };
+        }));
     } catch (e) {
         res.status(500).json({ error: e.message });
     }
@@ -1634,9 +1745,7 @@ app.post('/api/marketing/onboard', requireRoles(['ADMIN', 'MARKETING']), (req, r
             deliveryUserPk = duser.id;
         }
 
-        const customerId = body.customerId
-            ? String(body.customerId).trim()
-            : `C${Date.now()}`;
+        const customerId = idGenerator.nextCustomerId();
         const nowIso = new Date().toISOString();
         const today = nowIso.slice(0, 10);
         const paymentMode = body.paymentMode ? String(body.paymentMode).toUpperCase() : 'CASH';
@@ -1689,6 +1798,9 @@ app.post('/api/marketing/onboard', requireRoles(['ADMIN', 'MARKETING']), (req, r
         const shouldPersistPreferences = Object.keys(preferencesPatch).length > 0;
 
         const createOnboard = db.transaction((payload) => {
+            if (payload.areaPk && payload.subArea) {
+                ensureSubAreaRecord(payload.areaPk, payload.areaId, payload.subArea);
+            }
             const insertCustomer = db.prepare(`
                 INSERT INTO customers (
                     customer_id, name, mobile, address, area_id, sub_area,
@@ -1771,7 +1883,7 @@ app.post('/api/marketing/onboard', requireRoles(['ADMIN', 'MARKETING']), (req, r
                 const qty = Number(s.qty ?? 1);
                 if (!Number.isFinite(qty) || qty < 0) throw new Error(`Invalid qty for productId ${s.productId}`);
 
-                const subId = `SUB_${Date.now()}_${idx + 1}`;
+                const subId = idGenerator.nextSubscriptionId();
                 const scheduleType = String(s.scheduleType || 'DAILY').toUpperCase();
                 const scheduleJson = s.schedule ? JSON.stringify(s.schedule) : null;
                 const shift = String(s.shift || 'MORNING').toUpperCase();
@@ -1807,7 +1919,8 @@ app.post('/api/marketing/onboard', requireRoles(['ADMIN', 'MARKETING']), (req, r
             mobile,
             address: body.address ? String(body.address) : '',
             areaPk,
-            subArea: body.subArea ? String(body.subArea) : null,
+            areaId: body.areaId ? String(body.areaId) : null,
+            subArea: body.subArea ? String(body.subArea).trim() : null,
             deliveryUserPk,
             marketingBy,
             paymentMode,
@@ -2076,17 +2189,22 @@ app.delete('/api/subscriptions/:id/override/:date', requireRoles(['ADMIN', 'MARK
 
 app.post('/api/areas', requireRoles(['ADMIN']), (req, res) => {
     try {
-        const { areaId, name, shifts } = req.body;
-        if (!areaId || !name) return res.status(400).json({ error: 'areaId and name are required' });
+        const { name, shifts, subAreas } = req.body;
+        if (!name) return res.status(400).json({ error: 'name is required' });
+        const areaId = idGenerator.nextAreaId();
         const exists = db.prepare('SELECT id FROM areas WHERE area_id = ?').get(areaId);
         if (exists) return res.status(400).json({ error: 'Area ID exists' });
 
-        db.prepare('INSERT INTO areas (area_id, name, shifts) VALUES (?, ?, ?)').run(
+        const result = db.prepare('INSERT INTO areas (area_id, name, shifts) VALUES (?, ?, ?)').run(
             areaId,
             name,
             shifts ? JSON.stringify(shifts) : null
         );
-        res.json({ success: true });
+        const areaPk = Number(result.lastInsertRowid || 0);
+        if (areaPk) {
+            syncAreaSubAreas(areaPk, areaId, subAreas);
+        }
+        res.json({ success: true, areaId, subAreas: normalizeSubAreaList(subAreas) });
     } catch (e) {
         res.status(500).json({ error: e.message });
     }
@@ -2094,8 +2212,8 @@ app.post('/api/areas', requireRoles(['ADMIN']), (req, res) => {
 
 app.put('/api/areas/:id', requireRoles(['ADMIN']), (req, res) => {
     try {
-        const { name, shifts } = req.body;
-        const area = db.prepare('SELECT id FROM areas WHERE area_id = ?').get(req.params.id);
+        const { name, shifts, subAreas } = req.body;
+        const area = db.prepare('SELECT id, area_id as areaId FROM areas WHERE area_id = ?').get(req.params.id);
         if (!area) return res.status(404).json({ error: 'Area not found' });
 
         db.prepare(`
@@ -2105,7 +2223,8 @@ app.put('/api/areas/:id', requireRoles(['ADMIN']), (req, res) => {
                 shifts = CASE WHEN ? IS NULL THEN shifts ELSE ? END
             WHERE id = ?
         `).run(name || null, shifts === undefined ? null : 1, shifts ? JSON.stringify(shifts) : null, area.id);
-        res.json({ success: true });
+        syncAreaSubAreas(area.id, area.areaId, subAreas);
+        res.json({ success: true, areaId: area.areaId, subAreas: normalizeSubAreaList(subAreas) });
     } catch (e) {
         res.status(500).json({ error: e.message });
     }
@@ -2165,8 +2284,9 @@ app.put('/api/users/:email', requireAdmin, (req, res) => {
 });
 app.post('/api/products', requireRoles(['ADMIN']), (req, res) => {
     try {
-        const { productId, name, unit, price, category, status } = req.body;
-        if (!productId || !name) return res.status(400).json({ error: 'productId and name are required' });
+        const { name, unit, price, category, status } = req.body;
+        if (!name) return res.status(400).json({ error: 'name is required' });
+        const productId = idGenerator.nextProductId();
         const exists = db.prepare('SELECT id FROM products WHERE product_id = ?').get(productId);
         if (exists) return res.status(400).json({ error: 'Product ID exists' });
 
@@ -3274,19 +3394,13 @@ app.post('/api/subareas', requireAdmin, (req, res) => {
         const area = db.prepare('SELECT id FROM areas WHERE area_id = ?').get(areaId);
         if (!area) return res.status(404).json({ error: 'Area not found' });
 
-        const subAreaId = String(req.body?.subAreaId || `SA${Date.now()}`);
-        db.prepare(`
-            INSERT INTO sub_areas (sub_area_id, area_id, name, created_at)
-            VALUES (?, ?, ?, CURRENT_TIMESTAMP)
-            ON CONFLICT(sub_area_id) DO UPDATE SET
-                area_id = excluded.area_id,
-                name = excluded.name
-        `).run(subAreaId, area.id, name);
+        const created = ensureSubAreaRecord(area.id, areaId, name);
+        const subAreaId = created?.subAreaId || idGenerator.nextSubAreaId();
 
         res.json({
             subAreaId,
             areaId,
-            name,
+            name: created?.name || name,
             createdAt: new Date().toISOString()
         });
     } catch (e) {
@@ -3586,15 +3700,19 @@ function buildExportPayloadByType(type, scopedAreaIds = null) {
     if (normalized === 'AREAS') {
         const rows = db.prepare(`
             SELECT
-                area_id as areaId,
-                name,
-                shifts
+                a.area_id as areaId,
+                a.name,
+                a.shifts,
+                COALESCE(GROUP_CONCAT(sa.name, ', '), '') as subAreas
             FROM areas
-            ORDER BY name ASC
+            a
+            LEFT JOIN sub_areas sa ON sa.area_id = a.id
+            GROUP BY a.id, a.area_id, a.name, a.shifts
+            ORDER BY a.name ASC
         `).all();
         return {
             rows,
-            fields: ['areaId', 'name', 'shifts'],
+            fields: ['areaId', 'name', 'shifts', 'subAreas'],
             filename: 'areas.csv'
         };
     }
@@ -3781,6 +3899,7 @@ function importSheetData(sheetName, data) {
     const tx = db.transaction((rows) => {
         rows.forEach((raw, idx) => {
             const normalized = {};
+            let areaSubAreaNames = [];
             Object.entries(raw || {}).forEach(([key, val]) => {
                 const snake = toSnake(key);
                 const col = alias[snake] || snake;
@@ -3795,7 +3914,7 @@ function importSheetData(sheetName, data) {
                         return;
                     }
                 }
-                if (!normalized.customer_id) normalized.customer_id = `CUST${Date.now()}_${idx}`;
+                if (!normalized.customer_id) normalized.customer_id = idGenerator.nextCustomerId();
                 if (normalized.area_id !== undefined) {
                     normalized.area_id = resolveFk('areas', 'area_id', normalized.area_id);
                 }
@@ -3805,7 +3924,7 @@ function importSheetData(sheetName, data) {
             }
 
             if (table === 'subscriptions') {
-                if (!normalized.sub_id) normalized.sub_id = `SUB${Date.now()}_${idx}`;
+                if (!normalized.sub_id) normalized.sub_id = idGenerator.nextSubscriptionId();
                 normalized.customer_id = resolveFk('customers', 'customer_id', normalized.customer_id);
                 normalized.product_id = resolveFk('products', 'product_id', normalized.product_id);
                 if (!normalized.customer_id || !normalized.product_id) {
@@ -3852,13 +3971,26 @@ function importSheetData(sheetName, data) {
             }
 
             if (table === 'areas' && !normalized.area_id) {
-                normalized.area_id = `AREA_${Date.now()}_${idx}`;
+                normalized.area_id = idGenerator.nextAreaId();
+            }
+            if (table === 'areas') {
+                areaSubAreaNames = normalizeSubAreaList(
+                    normalized.subAreas ||
+                    normalized.subareas ||
+                    normalized.sub_area ||
+                    normalized.sub_areas ||
+                    ''
+                );
+                delete normalized.subAreas;
+                delete normalized.subareas;
+                delete normalized.sub_area;
+                delete normalized.sub_areas;
             }
             if (table === 'products' && !normalized.product_id) {
-                normalized.product_id = `PROD_${Date.now()}_${idx}`;
+                normalized.product_id = idGenerator.nextProductId();
             }
             if (table === 'suppliers' && !normalized.supplier_id) {
-                normalized.supplier_id = `SUP_${Date.now()}_${idx}`;
+                normalized.supplier_id = idGenerator.nextSupplierId();
             }
             if (table === 'users' && normalized.active !== undefined) {
                 normalized.active = String(normalized.active).toUpperCase() === 'FALSE' ? 0 : 1;
@@ -3872,6 +4004,12 @@ function importSheetData(sheetName, data) {
 
             const stmt = buildInsertStatement(finalCols);
             stmt.run(...finalCols.map(c => normalized[c]));
+            if (table === 'areas' && normalized.area_id) {
+                const area = db.prepare('SELECT id, area_id as areaId FROM areas WHERE area_id = ?').get(String(normalized.area_id));
+                if (area) {
+                    syncAreaSubAreas(area.id, area.areaId, areaSubAreaNames);
+                }
+            }
             inserted++;
         });
     });
@@ -4944,7 +5082,13 @@ registerCustomerSelfServiceRoutes({
     defaultTenantId
 });
 
+// Health Check (Must be before static/fallback)
+app.get('/health', (req, res) => res.status(200).send('OK'));
+app.get('/api/health', (req, res) => res.status(200).send('OK'));
+
 registerSystemErrorRoutes({ app, db, requireAdmin });
+
+
 app.use(express.static(FRONTEND_PUBLIC_DIR));
 registerFallbackRoutes({ app, frontendPublicDir: FRONTEND_PUBLIC_DIR });
 
@@ -4994,6 +5138,7 @@ if (require.main === module) {
 }
 
 module.exports = { app };
+
 
 
 

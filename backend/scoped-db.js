@@ -1,4 +1,6 @@
 const { db } = require('./database');
+const { createIdGenerator } = require('./services/id-generator');
+const idGenerator = createIdGenerator(db);
 
 /**
  * Scoped Database Wrapper
@@ -433,7 +435,7 @@ class ScopedDb {
     addSubscription(data) {
         const { customerId, productId, defaultQty, shift, startDate, scheduleType, price } = data;
 
-        const subId = 'SUB_' + Math.random().toString(36).substr(2, 6).toUpperCase();
+        const subId = idGenerator.nextSubscriptionId();
 
         // Find internal IDs with scope checks
         const cust = this.getScopedCustomerByCustomerId(customerId);
@@ -863,7 +865,7 @@ class ScopedDb {
             subArea, deliveryUserId, marketingBy, status, lat, lng, housePhotoUrl, email
         } = data;
 
-        const customerId = 'C' + Date.now();
+        const customerId = idGenerator.nextCustomerId();
         let areaIntId = null;
         let resolvedAreaId = areaId ? String(areaId) : null;
         let deliveryIntId = null;
@@ -895,6 +897,27 @@ class ScopedDb {
             if (duser) deliveryIntId = duser.id;
         }
 
+        const normalizedSubArea = subArea ? String(subArea).trim() : '';
+        if (areaIntId && normalizedSubArea) {
+            const existingSubArea = db.prepare(`
+                SELECT sub_area_id as subAreaId
+                FROM sub_areas
+                WHERE area_id = ?
+                  AND lower(name) = lower(?)
+                LIMIT 1
+            `).get(areaIntId, normalizedSubArea);
+            if (!existingSubArea) {
+                let subAreaId = idGenerator.nextSubAreaId();
+                while (db.prepare('SELECT id FROM sub_areas WHERE sub_area_id = ?').get(subAreaId)) {
+                    subAreaId = idGenerator.nextSubAreaId();
+                }
+                db.prepare(`
+                    INSERT INTO sub_areas (sub_area_id, area_id, name, created_at)
+                    VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+                `).run(subAreaId, areaIntId, normalizedSubArea);
+            }
+        }
+
         const stmt = db.prepare(`
             INSERT INTO customers (
                 customer_id, name, mobile, address, area_id, sub_area, 
@@ -909,7 +932,7 @@ class ScopedDb {
         const initialBal = Number(initialBalance) || 0;
 
         const info = stmt.run(
-            customerId, name, mobile, address, areaIntId, subArea || null,
+            customerId, name, mobile, address, areaIntId, normalizedSubArea || null,
             deliveryIntId, marketingBy || null, paymentMode || 'CASH', status || 'ACTIVE',
             initialBal, initialBal, lat || null, lng || null, housePhotoUrl || null, email || null,
             now, now

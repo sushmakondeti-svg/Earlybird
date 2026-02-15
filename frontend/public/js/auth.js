@@ -5,18 +5,20 @@
 
 // Firebase config — REPLACE with your project config
 const firebaseConfig = {
-    apiKey: "AIzaSyAqvmxu20qtGuIYlfgDKMmBWKqdMJJNTyY",
-    authDomain: "earlybirdgas-22a1d.firebaseapp.com",
-    projectId: "earlybirdgas-22a1d",
-    storageBucket: "earlybirdgas-22a1d.firebasestorage.app",
-    messagingSenderId: "276294013308",
-    appId: "1:276294013308:web:258775671e634a569514f9",
-    measurementId: "G-JEZ6F0VP6T"
+    apiKey: "AIzaSyD2SM7FQbklP8SP6XZ19Yc8g2a4lAvHgqs",
+    authDomain: "earlybird-df5af.firebaseapp.com",
+    projectId: "earlybird-df5af",
+    storageBucket: "earlybird-df5af.firebasestorage.app",
+    messagingSenderId: "687935982247",
+    appId: "1:687935982247:web:f80a1682accc5d8e756982",
+    measurementId: "G-W2VPX3FZH3"
 };
 
 // Initialize Firebase
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
+// FCM is optional on some pages; avoid hard-failing UI when messaging SDK is not loaded.
+const messaging = (typeof firebase.messaging === 'function') ? firebase.messaging() : null;
 
 const Auth = {
     currentUser: null,
@@ -35,6 +37,7 @@ const Auth = {
                         API.setToken(t);
                     }, 50 * 60 * 1000);
 
+                    this.initMessaging();
                     resolve(user);
                 } else {
                     this.currentUser = null;
@@ -53,12 +56,20 @@ const Auth = {
     },
 
     async signInWithGoogle() {
-        const provider = new firebase.auth.GoogleAuthProvider();
-        const result = await auth.signInWithPopup(provider);
-        const token = await result.user.getIdToken();
-        API.setToken(token);
-        this.currentUser = result.user;
-        return result.user;
+        try {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            const result = await auth.signInWithPopup(provider);
+            const token = await result.user.getIdToken();
+            API.setToken(token);
+            this.currentUser = result.user;
+            return result.user;
+        } catch (error) {
+            console.error("Google Sign-In Error:", error);
+            console.error("Error Code:", error.code);
+            console.error("Error Message:", error.message);
+            alert("Login Failed: " + error.message);
+            throw error;
+        }
     },
 
     async signOut() {
@@ -75,6 +86,26 @@ const Auth = {
     getEmail() {
         return this.currentUser ? this.currentUser.email : null;
     },
+
+    async initMessaging() {
+        if (!messaging) return;
+        try {
+            const token = await messaging.getToken({ vapidKey: 'BD18kndC1LOnu6S_6E7u8k6zX-8k_6-8k_6-8k_6-8k_6-8k_6-8k_6' }); // Example VAPID key
+            if (token) {
+                console.log('[FCM] Token:', token);
+                // Save token to backend
+                await API.post('/users/fcm-token', { token });
+            }
+        } catch (e) {
+            console.warn('[FCM] Permission denied or error:', e.message);
+        }
+
+        messaging.onMessage((payload) => {
+            console.log('[FCM] Foreground message:', payload);
+            if (window.toast) toast(payload.notification.body, 'in');
+            else alert(payload.notification.body);
+        });
+    }
 };
 
 window.Auth = Auth;

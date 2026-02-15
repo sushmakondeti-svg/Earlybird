@@ -1,9 +1,11 @@
 'use strict';
 
 const { createImportFingerprint } = require('../services/import-fingerprint');
+const { createIdGenerator } = require('../services/id-generator');
 const { findBestFuzzyMatches, fuzzyScore, normalizeForMatch } = require('../utils');
 
 function createSmartImportHelpers(db, monthLockService = null) {
+    const idGenerator = createIdGenerator(db);
     function normalizeEntityType(entityType) {
         const t = String(entityType || '').toLowerCase();
         if (t === 'customer' || t === 'customers') return 'customers';
@@ -92,7 +94,7 @@ function createSmartImportHelpers(db, monthLockService = null) {
         const now = new Date().toISOString();
 
         if (entity === 'areas') {
-            const areaId = row.areaId || row.area_id || `AREA_${Date.now()}_${rowIndex}`;
+            const areaId = row.areaId || row.area_id || idGenerator.nextAreaId();
             db.prepare(`
                 INSERT INTO areas (area_id, name, shifts)
                 VALUES (?, ?, ?)
@@ -104,7 +106,7 @@ function createSmartImportHelpers(db, monthLockService = null) {
         }
 
         if (entity === 'products') {
-            const productId = row.productId || row.product_id || `PROD_${Date.now()}_${rowIndex}`;
+            const productId = row.productId || row.product_id || idGenerator.nextProductId();
             db.prepare(`
                 INSERT INTO products (product_id, name, unit, price, status, category)
                 VALUES (?, ?, ?, ?, ?, ?)
@@ -144,7 +146,7 @@ function createSmartImportHelpers(db, monthLockService = null) {
         }
 
         if (entity === 'suppliers') {
-            const supplierId = row.supplierId || row.supplier_id || `SUP_${Date.now()}_${rowIndex}`;
+            const supplierId = row.supplierId || row.supplier_id || idGenerator.nextSupplierId();
             db.prepare(`
                 INSERT INTO suppliers (supplier_id, name, mobile, address, products, payment_terms, status, created_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, COALESCE((SELECT created_at FROM suppliers WHERE supplier_id = ?), CURRENT_TIMESTAMP))
@@ -169,7 +171,7 @@ function createSmartImportHelpers(db, monthLockService = null) {
         }
 
         if (entity === 'customers') {
-            const customerId = row.customerId || row.customer_id || `CUST_${Date.now()}_${rowIndex}`;
+            const customerId = row.customerId || row.customer_id || idGenerator.nextCustomerId();
             let areaPk = null;
             const areaCode = row.areaId || row.area_id || '';
             if (areaCode) {
@@ -206,7 +208,7 @@ function createSmartImportHelpers(db, monthLockService = null) {
         }
 
         if (entity === 'subscriptions') {
-            const subId = row.subId || row.sub_id || `SUB_${Date.now()}_${rowIndex}`;
+            const subId = row.subId || row.sub_id || idGenerator.nextSubscriptionId();
             const customer = db.prepare('SELECT id FROM customers WHERE customer_id = ?').get(String(row.customerId || row.customer_id || ''));
             const product = db.prepare('SELECT id FROM products WHERE product_id = ?').get(String(row.productId || row.product_id || ''));
             if (!customer || !product) return { ok: false };

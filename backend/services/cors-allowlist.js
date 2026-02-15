@@ -25,7 +25,10 @@ function resolveCorsAllowlist() {
 
     const env = String(process.env.NODE_ENV || '').toLowerCase();
     if (env === 'production') {
-        return new Set();
+        return new Set([
+            'https://earlybird-df5af.web.app',
+            'https://earlybird-df5af.firebaseapp.com'
+        ]);
     }
     return new Set(DEFAULT_DEV_CORS_ALLOWLIST);
 }

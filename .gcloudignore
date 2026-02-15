@@ -1,0 +1,7 @@
+.git
+.gitignore
+node_modules
+functions
+data
+*.log
+service-account.json

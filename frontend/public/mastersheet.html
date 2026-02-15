@@ -134,6 +134,7 @@
                 <div class="fg">
                     <div class="fi"><label>Area ID</label><input id="newAreaId" placeholder="e.g., AREA_01"></div>
                     <div class="fi"><label>Name</label><input id="newAreaName" placeholder="Area name"></div>
+                    <div class="fi" style="grid-column:1/-1"><label>Sub Areas (comma/newline separated)</label><textarea id="newAreaSubs" rows="2" placeholder="Sector 1, Sector 2, Main Road"></textarea></div>
                 </div>
                 <button class="btn bp" onclick="addArea()">+ Add Area</button>
             </div>
@@ -163,6 +164,7 @@
                     <h3>Edit Area</h3>
                     <div class="fi"><label>Area ID</label><input id="eaId" disabled style="background:#f1f5f9"></div>
                     <div class="fi"><label>Name</label><input id="eaName"></div>
+                    <div class="fi"><label>Sub Areas (comma/newline separated)</label><textarea id="eaSubs" rows="3"></textarea></div>
                     <div style="margin-top:16px;display:flex;gap:8px">
                         <button class="btn bp" onclick="saveAreaEdit()">Save Changes</button>
                         <button class="btn bm" onclick="$('#editAreaModal').classList.remove('open')">Cancel</button>
@@ -337,8 +339,9 @@
                 <div class="m-col">
                     <div class="fi"><label>Mobile Number *</label><input id="ncMobile" placeholder="10-digit mobile">
                     </div>
-                    <div class="fi"><label>Sub Area / Landmark</label><input id="ncSubArea"
-                            placeholder="Near water tank, etc."></div>
+                    <div class="fi"><label>Sub Area / Landmark</label><input id="ncSubArea" list="ncSubAreaList"
+                            placeholder="Select or type sub area"></div>
+                    <datalist id="ncSubAreaList"></datalist>
                     <div class="fi"><label>Marketing By</label><select id="ncMarket">
                             <option value="">-- Select Agency/Person --</option>
                         </select></div>
@@ -509,6 +512,7 @@
             subCalCtx: null,
             overrideCtx: null
         };
+        let _areaSubMap = {};
 
         /* ═══ INIT ═══ */
         async function init() {
@@ -524,17 +528,10 @@
                 const m = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
                 sel.innerHTML += '<option value="' + m + '">' + m + '</option>';
             }
-
             // Load Areas
             try {
                 const areas = await API.getAreas();
-                const ncArea = $('ncArea');
-                const areaSel = $('areaSel');
-                areas.forEach(a => {
-                    const opt = '<option value="' + a.areaId + '">' + esc(a.name || a.areaId) + '</option>';
-                    if (ncArea) ncArea.innerHTML += opt;
-                    if (areaSel) areaSel.innerHTML += opt;
-                });
+                refreshAreaSelectors(areas);
             } catch (e) { console.error('Areas load error:', e); }
 
             // Load Users (for D-Boys and Marketing)
@@ -571,6 +568,7 @@
             document.querySelectorAll('.tab').forEach(t => {
                 t.addEventListener('click', () => showTab(t.dataset.tab));
             });
+            if ($('ncArea')) $('ncArea').addEventListener('change', refreshNcSubAreaOptions);
 
             // Set today for track date
             $('trackDate').value = new Date().toISOString().slice(0, 10);
@@ -915,6 +913,7 @@
             const radios = document.getElementsByName('custType');
             radios[0].checked = true; // Default New
             toggleCustType();
+            refreshNcSubAreaOptions();
         }
 
         function toggleCustType() {
@@ -1084,13 +1083,48 @@
         }
 
         /* ═══ AREAS ═══ */
+        function parseSubAreaInput(text) {
+            return String(text || '')
+                .split(/[\n,]/g)
+                .map(x => x.trim())
+                .filter(Boolean)
+                .filter((v, i, arr) => arr.findIndex(a => a.toLowerCase() === v.toLowerCase()) === i);
+        }
+
+        function refreshAreaSelectors(areas) {
+            const list = Array.isArray(areas) ? areas : [];
+            _areaSubMap = {};
+            const ncArea = $('ncArea');
+            const areaSel = $('areaSel');
+            if (ncArea) ncArea.innerHTML = '<option value="">-- Select Area --</option>';
+            if (areaSel) areaSel.innerHTML = '<option value="">All Areas</option>';
+            list.forEach(a => {
+                const opt = '<option value="' + a.areaId + '">' + esc(a.name || a.areaId) + '</option>';
+                if (ncArea) ncArea.innerHTML += opt;
+                if (areaSel) areaSel.innerHTML += opt;
+                _areaSubMap[a.areaId] = Array.isArray(a.subAreas) ? a.subAreas : [];
+            });
+            refreshNcSubAreaOptions();
+        }
+
+        function refreshNcSubAreaOptions() {
+            const areaId = $('ncArea') ? $('ncArea').value : '';
+            const list = _areaSubMap[areaId] || [];
+            const dl = $('ncSubAreaList');
+            if (!dl) return;
+            dl.innerHTML = list.map(x => '<option value="' + esc(x) + '"></option>').join('');
+        }
+
         async function loadAreas() {
             try {
                 const areas = await API.getAreas();
-                let h = '<table><thead><tr><th>ID</th><th>Name</th><th>Edit</th></tr></thead><tbody>';
+                refreshAreaSelectors(areas);
+                let h = '<table><thead><tr><th>ID</th><th>Name</th><th>Sub Areas</th><th>Edit</th></tr></thead><tbody>';
                 areas.forEach(a => {
-                    h += `<tr><td>${esc(a.areaId)}</td><td>${esc(a.name || '-')}</td>
-                    <td><button class="tb-btn" onclick="openEditArea('${a.areaId}','${esc(a.name || '')}')">✏️</button></td></tr>`;
+                    const subAreas = Array.isArray(a.subAreas) && a.subAreas.length ? a.subAreas.join(', ') : '-';
+                    const subEsc = (Array.isArray(a.subAreas) ? a.subAreas : []).join('|').replace(/'/g, '&#39;');
+                    h += `<tr><td>${esc(a.areaId)}</td><td>${esc(a.name || '-')}</td><td>${esc(subAreas)}</td>
+                    <td><button class="tb-btn" onclick="openEditArea('${a.areaId}','${esc(a.name || '')}','${subEsc}')">Edit</button></td></tr>`;
                 });
                 h += '</tbody></table>';
                 $('areaList').innerHTML = h;
@@ -1099,24 +1133,33 @@
 
         async function addArea() {
             try {
-                await API.createArea({ areaId: $('newAreaId').value.trim(), name: $('newAreaName').value.trim() });
+                await API.createArea({
+                    areaId: $('newAreaId').value.trim(),
+                    name: $('newAreaName').value.trim(),
+                    subAreas: parseSubAreaInput($('newAreaSubs').value)
+                });
+                $('newAreaSubs').value = '';
                 toast('Area added!', 'ok'); loadAreas();
-            } catch (e) { toast(e.message, 'er'); }
+        } catch (e) { toast(e.message, 'er'); }
         }
 
-        function openEditArea(id, name) {
+        function openEditArea(id, name, subAreasText) {
             $('editAreaModal').classList.add('open');
             $('eaId').value = id;
             $('eaName').value = name;
+            $('eaSubs').value = String(subAreasText || '').split('|').filter(Boolean).join(', ');
         }
 
         async function saveAreaEdit() {
             try {
-                await API.updateArea($('eaId').value, { name: $('eaName').value });
+                await API.updateArea($('eaId').value, {
+                    name: $('eaName').value,
+                    subAreas: parseSubAreaInput($('eaSubs').value)
+                });
                 toast('Area updated', 'ok');
                 $('#editAreaModal').classList.remove('open');
                 loadAreas();
-            } catch (e) { toast(e.message, 'er'); }
+        } catch (e) { toast(e.message, 'er'); }
         }
 
         /* ═══ EXPORT ═══ */

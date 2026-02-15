@@ -92,6 +92,9 @@
                         <div class="fi"><label>Area *</label><select id="onAr">
                                 <option value="">Select area...</option>
                             </select></div>
+                        <div class="fi"><label>Sub Area / Landmark</label><input id="onSubAr" list="onSubArList"
+                                placeholder="Select or type sub area" /></div>
+                        <datalist id="onSubArList"></datalist>
                         <div class="fi"><label>Payment Mode</label><select id="onPM">
                                 <option>CASH</option>
                                 <option>UPI</option>
@@ -217,6 +220,13 @@
     <script>
         let _dash = null;
         let _onData = {};
+        let _onAreaMap = {};
+
+        function refreshOnSubAreas() {
+            const areaId = $('onAr').value;
+            const subs = _onAreaMap[areaId] || [];
+            $('onSubArList').innerHTML = subs.map(s => '<option value="' + esc(s) + '"></option>').join('');
+        }
 
         async function init() {
             const user = await Auth.init();
@@ -234,8 +244,14 @@
                 $('onP').innerHTML = po;
 
                 let ao = '<option value="">Select...</option>';
-                areas.forEach(a => { ao += '<option value="' + a.areaId + '">' + esc(a.name || a.areaId) + '</option>'; });
+                _onAreaMap = {};
+                areas.forEach(a => {
+                    ao += '<option value="' + a.areaId + '">' + esc(a.name || a.areaId) + '</option>';
+                    _onAreaMap[a.areaId] = Array.isArray(a.subAreas) ? a.subAreas : [];
+                });
                 $('onAr').innerHTML = ao;
+                $('onAr').addEventListener('change', refreshOnSubAreas);
+                refreshOnSubAreas();
 
                 // Populate Collect Customer dropdown
                 // We will populate this when we load customers list
@@ -280,15 +296,41 @@
         }
 
         function renderCustList(list) {
-            let h = '<table><thead><tr><th>Name</th><th>Mobile</th><th>Area</th><th>Status</th></tr></thead><tbody>';
+            let h = '<table><thead><tr><th>Name</th><th>Mobile</th><th>Area</th><th>Status</th><th>Action</th></tr></thead><tbody>';
             (list || []).forEach(c => {
                 const stCls = c.status === 'ACTIVE' ? 'st-a' : c.status === 'PAUSED' ? 'st-p' : 'st-s';
                 h += '<tr><td><strong>' + esc(c.name) + '</strong></td><td>' + esc(c.mobile) + '</td><td>' + esc(c.areaId) + '</td>';
-                h += '<td><span class="st ' + stCls + '">' + c.status + '</span></td></tr>';
+                h += '<td><span class="st ' + stCls + '">' + c.status + '</span></td>';
+                h += `<td><button class="btn bm" style="padding:4px 10px;font-size:11px" onclick="openOnboardEdit('${String(c.customerId || '').replace(/'/g, '&#39;')}')">Edit</button></td></tr>`;
             });
             h += '</tbody></table>';
             $('mkCustList').innerHTML = h;
             if ($('dashCustList')) $('dashCustList').innerHTML = h;
+        }
+
+        async function openOnboardEdit(customerId) {
+            if (!customerId) return;
+            try {
+                const c = await API.getCustomerDetail(customerId);
+                nav('onboard');
+                _onData = { customerId: c.customerId || customerId };
+                _subs = [];
+                $('addedSubs').innerHTML = '';
+                $('finishBtn').style.display = 'none';
+
+                $('onN').value = c.name || '';
+                $('onM').value = c.mobile || '';
+                $('onAd').value = c.address || '';
+                $('onAr').value = c.areaId || '';
+                refreshOnSubAreas();
+                $('onSubAr').value = c.subArea || '';
+                $('onPM').value = c.paymentMode || 'CASH';
+                $('onEm').value = c.email || '';
+                $('onMsg1').innerHTML = '<div class="okmsg">Edit mode: Save will update customer details.</div>';
+                showStep(1);
+            } catch (e) {
+                alert('Unable to open customer edit: ' + e.message);
+            }
         }
 
         let _mkSearchTimer = null;
@@ -332,6 +374,7 @@
             _onData.mobile = $('onM').value.trim();
             _onData.address = $('onAd').value.trim();
             _onData.areaId = $('onAr').value;
+            _onData.subArea = $('onSubAr').value.trim();
             _onData.paymentMode = $('onPM').value;
             _onData.trialOrRegular = $('onTR').value;
             _onData.email = $('onEm').value.trim();
@@ -340,7 +383,29 @@
                 $('onMsg1').innerHTML = '<div class="errmsg">Fill all required fields</div>'; return;
             }
             $('onMsg1').innerHTML = '';
+            if (_onData.customerId) {
+                submitOnboardEdit();
+                return;
+            }
             showStep(2);
+        }
+
+        async function submitOnboardEdit() {
+            try {
+                await API.updateCustomer(_onData.customerId, {
+                    name: _onData.name,
+                    mobile: _onData.mobile,
+                    address: _onData.address,
+                    areaId: _onData.areaId,
+                    subArea: _onData.subArea,
+                    paymentMode: _onData.paymentMode,
+                    email: _onData.email
+                });
+                $('onMsg1').innerHTML = '<div class="okmsg">Customer updated successfully.</div>';
+                await loadDashboard();
+            } catch (e) {
+                $('onMsg1').innerHTML = '<div class="errmsg">' + e.message + '</div>';
+            }
         }
 
         let _subs = [];
@@ -366,6 +431,7 @@
                 // First create cust
                 const res = await API.onboardCustomer({
                     ..._onData,
+                    subArea: _onData.subArea,
                     productId: _subs.length ? _subs[0].productId : '', // Legacy API expected single product init, but backend might handle basic create
                     qty: _subs.length ? _subs[0].defaultQty : 0,
                     shift: _subs.length ? _subs[0].shift : ''
@@ -383,7 +449,11 @@
 
         function resetOnboard() {
             $('onN').value = ''; $('onM').value = '';
+            $('onAd').value = ''; $('onAr').value = ''; $('onSubAr').value = '';
+            $('onPM').value = 'CASH'; $('onTR').value = 'Regular'; $('onEm').value = '';
+            _onData = {};
             _subs = []; $('addedSubs').innerHTML = '';
+            $('onMsg1').innerHTML = ''; $('onMsg2').innerHTML = ''; $('onMsg3').innerHTML = '';
             showStep(1);
         }
 

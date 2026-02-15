@@ -1,0 +1,73 @@
+{
+  "gate": "A5_RELEASE_CUTOVER_PREP",
+  "generatedAt": "2026-02-15T04:14:32.028Z",
+  "git": {
+    "branch": "main",
+    "commitSha": "9bd0ad232ee439f0124bbb38b6be97499230bbce",
+    "shortSha": "9bd0ad2",
+    "cleanWorktree": false
+  },
+  "checklist": {
+    "file": "RELEASE_CHECKLIST_PHASE8.md",
+    "exists": true
+  },
+  "runtime": {
+    "canonicalRuntime": "serve-local-v7.js",
+    "canonicalExists": true,
+    "wrappers": [
+      {
+        "file": "serve-local.js",
+        "exists": true,
+        "forwardsToCanonical": true
+      },
+      {
+        "file": "serve-local-v6.js",
+        "exists": true,
+        "forwardsToCanonical": true
+      },
+      {
+        "file": "serve-v3.js",
+        "exists": true,
+        "forwardsToCanonical": true
+      },
+      {
+        "file": "serve-local-real.js",
+        "exists": true,
+        "forwardsToCanonical": true
+      },
+      {
+        "file": "serve-local-real-v2.js",
+        "exists": true,
+        "forwardsToCanonical": true
+      },
+      {
+        "file": "serve-minimal.js",
+        "exists": true,
+        "forwardsToCanonical": true
+      }
+    ]
+  },
+  "npmScripts": [
+    {
+      "script": "test:release:full-gate",
+      "present": true
+    },
+    {
+      "script": "test:phase8:runtime-freeze",
+      "present": true
+    },
+    {
+      "script": "test:phase7:migration",
+      "present": true
+    },
+    {
+      "script": "test:phase8:smoke",
+      "present": true
+    }
+  ],
+  "backup": {
+    "note": "Production backup must be taken in deployment environment before cutover.",
+    "localBackupArtifactsPresent": true
+  },
+  "status": "PASS"
+}

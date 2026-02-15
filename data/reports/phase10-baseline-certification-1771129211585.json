@@ -1,0 +1,170 @@
+{
+  "generatedAt": "2026-02-15T04:20:14.131Z",
+  "phase": "A7a Baseline Certification Pass (non-final)",
+  "commitSha": "9bd0ad232ee439f0124bbb38b6be97499230bbce",
+  "baselineEvidenceReady": true,
+  "staticSecurity": {
+    "scannedFile": "backend/serve-local-v7.js",
+    "totalRoutesDetected": 96,
+    "mutatingRoutesDetected": 53,
+    "mutatingDecoratorUnguarded": 3,
+    "authSignals": {
+      "allowInsecureDevJwtFlag": true,
+      "nonProdInsecureFallbackDefault": false,
+      "publicMutationAllowlistDefined": true
+    },
+    "hardeningMiddlewareSignals": {
+      "helmet": true,
+      "rateLimit": true,
+      "csrf": true
+    },
+    "sampleUnguardedMutations": [
+      {
+        "method": "POST",
+        "endpoint": "/api/portal/login",
+        "guarded": false
+      },
+      {
+        "method": "POST",
+        "endpoint": "/api/portal/order",
+        "guarded": false
+      },
+      {
+        "method": "POST",
+        "endpoint": "/api/portal/request",
+        "guarded": false
+      }
+    ]
+  },
+  "dependencyAudit": {
+    "status": "PASS",
+    "code": 0,
+    "source": "data/reports/a7a-npm-audit.json",
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "moderate": 0,
+      "low": 0,
+      "info": 0
+    },
+    "raw": {
+      "auditReportVersion": 2,
+      "vulnerabilities": {},
+      "metadata": {
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 0,
+          "high": 0,
+          "critical": 0,
+          "total": 0
+        },
+        "dependencies": {
+          "prod": 163,
+          "dev": 0,
+          "optional": 80,
+          "peer": 0,
+          "peerOptional": 0,
+          "total": 242
+        }
+      }
+    }
+  },
+  "loadProfile": {
+    "routes": [
+      {
+        "name": "auth.users.me",
+        "endpoint": "/users/me",
+        "method": "GET",
+        "totalRequests": 150,
+        "concurrency": 10,
+        "ok": 150,
+        "error": 0,
+        "errorRatePct": 0,
+        "throughputReqPerSec": 759.8,
+        "latencyMs": {
+          "avg": 12.98,
+          "p50": 12.95,
+          "p95": 16.38,
+          "p99": 17.12,
+          "max": 18.79
+        },
+        "statusBuckets": {
+          "200": 150
+        }
+      },
+      {
+        "name": "billing.list",
+        "endpoint": "/billing?month=2026-02&customerId=CUST_P10_1771129211585",
+        "method": "GET",
+        "totalRequests": 150,
+        "concurrency": 10,
+        "ok": 150,
+        "error": 0,
+        "errorRatePct": 0,
+        "throughputReqPerSec": 2182.55,
+        "latencyMs": {
+          "avg": 4.56,
+          "p50": 4.41,
+          "p95": 6.35,
+          "p99": 6.4,
+          "max": 6.41
+        },
+        "statusBuckets": {
+          "200": 150
+        }
+      },
+      {
+        "name": "deliveries.list",
+        "endpoint": "/deliveries?date=2026-02-15&customerId=CUST_P10_1771129211585",
+        "method": "GET",
+        "totalRequests": 150,
+        "concurrency": 10,
+        "ok": 150,
+        "error": 0,
+        "errorRatePct": 0,
+        "throughputReqPerSec": 544.42,
+        "latencyMs": {
+          "avg": 17.98,
+          "p50": 13.61,
+          "p95": 50.61,
+          "p99": 57.7,
+          "max": 70.75
+        },
+        "statusBuckets": {
+          "200": 150
+        }
+      },
+      {
+        "name": "requests.pending",
+        "endpoint": "/requests/pending",
+        "method": "GET",
+        "totalRequests": 150,
+        "concurrency": 10,
+        "ok": 150,
+        "error": 0,
+        "errorRatePct": 0,
+        "throughputReqPerSec": 440.23,
+        "latencyMs": {
+          "avg": 22.25,
+          "p50": 14.87,
+          "p95": 105.04,
+          "p99": 107.66,
+          "max": 142.14
+        },
+        "statusBuckets": {
+          "200": 150
+        }
+      }
+    ]
+  },
+  "backupRestore": {
+    "passed": true,
+    "backupId": "BK1771129214038",
+    "postBackupRolledBack": true,
+    "basePreserved": true,
+    "restoredFrom": "BK1771129214038",
+    "safetyBackup": "BK1771129214069"
+  }
+}

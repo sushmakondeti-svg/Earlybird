@@ -1,4 +1,5 @@
 'use strict';
+const { createIdGenerator } = require('../services/id-generator');
 
 function registerSubscriptionTemplateRoutes({
     app,
@@ -14,6 +15,7 @@ function registerSubscriptionTemplateRoutes({
     if (!app) {
         throw new Error('registerSubscriptionTemplateRoutes requires app');
     }
+    const idGenerator = createIdGenerator(db);
 
     app.get('/api/subscription-templates', requireRoles(['ADMIN', 'SUPPLIER', 'MARKETING']), (req, res) => {
         try {
@@ -25,7 +27,7 @@ function registerSubscriptionTemplateRoutes({
 
     app.post('/api/subscription-templates', requireRoles(['ADMIN', 'SUPPLIER', 'MARKETING']), (req, res) => {
         try {
-            const templateId = String(req.body?.templateId || `STPL${Date.now()}`);
+            const templateId = idGenerator.nextTemplateId();
             const name = String(req.body?.name || '').trim();
             const description = String(req.body?.description || '').trim();
             if (!name) return res.status(400).json({ error: 'name is required' });

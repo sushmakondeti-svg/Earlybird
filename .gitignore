@@ -4,6 +4,7 @@ functions/node_modules/
 
 # Firebase credentials — NEVER commit
 serviceAccountKey.json
+service-account.json
 *.pem
 
 # Firebase cache

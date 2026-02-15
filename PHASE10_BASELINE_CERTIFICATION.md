@@ -1,7 +1,7 @@
 # Phase 10 Baseline Certification (A7a)
 
-Date: 2026-02-15T01:19:47.450Z
-Commit SHA: UNKNOWN
+Date: 2026-02-15T04:20:14.131Z
+Commit SHA: 9bd0ad232ee439f0124bbb38b6be97499230bbce
 
 ## 1. Baseline Status
 
@@ -11,8 +11,8 @@ Commit SHA: UNKNOWN
 
 ## 2. Security Baseline Scan
 
-- Total routes detected (line-level): 94
-- Mutating routes detected: 52
+- Total routes detected (line-level): 96
+- Mutating routes detected: 53
 - Mutating decorator-unguarded routes: 3
 - Insecure JWT fallback signal present: false
 - Public mutation allowlist present: true
@@ -25,16 +25,16 @@ Commit SHA: UNKNOWN
 
 |Route|Endpoint|Requests|Concurrency|Error Rate|Throughput (req/s)|P95 (ms)|P99 (ms)|
 |---|---|---:|---:|---:|---:|---:|---:|
-|auth.users.me|GET /users/me|150|10|0%|1200.76|13.53|14.32|
-|billing.list|GET /billing?month=2026-02&customerId=CUST_P10_1771118386385|150|10|0%|1159.32|14.22|15.44|
-|deliveries.list|GET /deliveries?date=2026-02-15&customerId=CUST_P10_1771118386385|150|10|0%|1139.35|13.56|16.03|
-|requests.pending|GET /requests/pending|150|10|0%|1158.71|19.59|23.49|
+|auth.users.me|GET /users/me|150|10|0%|759.8|16.38|17.12|
+|billing.list|GET /billing?month=2026-02&customerId=CUST_P10_1771129211585|150|10|0%|2182.55|6.35|6.4|
+|deliveries.list|GET /deliveries?date=2026-02-15&customerId=CUST_P10_1771129211585|150|10|0%|544.42|50.61|57.7|
+|requests.pending|GET /requests/pending|150|10|0%|440.23|105.04|107.66|
 
 ## 4. Backup/Restore Drill
 
-- Backup ID: BK1771118387397
-- Restored from backup: BK1771118387397
-- Safety backup created: BK1771118387421
+- Backup ID: BK1771129214038
+- Restored from backup: BK1771129214038
+- Safety backup created: BK1771129214069
 - Post-backup mutation rolled back: true
 - Base state preserved: true
 

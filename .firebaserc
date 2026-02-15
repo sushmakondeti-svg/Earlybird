@@ -1,15 +1,7 @@
 {
   "projects": {
-    "default": "earlybirdgas-22a1d"
+    "default": "earlybird-df5af"
   },
-  "targets": {
-    "earlybirdgas-22a1d": {
-      "hosting": {
-        "default": [
-          "earlybird-df5af"
-        ]
-      }
-    }
-  },
+  "targets": {},
   "etags": {}
 }

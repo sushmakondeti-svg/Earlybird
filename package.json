@@ -35,6 +35,8 @@
     "test:a4:import-safety": "node test-a4-import-safety.js",
     "test:a1.1:self-service": "node test-a1-1-self-service.js",
     "test:a1:gate": "node scripts/run-a1-gate.js",
+    "test:a5:cutover-prep": "node scripts/run-a5-cutover-prep.js",
+    "test:tracka:a6-a8": "npm run test:phase6:release-gate && npm run test:phase7:release-gate && npm run test:phase8:release-gate && npm run test:phase10:baseline",
     "test:tracka:hardening": "npm run test:a1:gate && npm run test:a2:financial-safety && npm run test:a3:api-hardening && npm run test:a4:import-safety",
     "test:release:full-gate": "npm run check:phase4 && npm run test:phase5:wiring-contract && npm run test:phase6:release-gate && npm run test:phase7:migration && npm run test:phase8:release-gate",
     "test": "echo \"Error: no test specified\" && exit 1"
@@ -44,11 +46,14 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "better-sqlite3": "^12.6.2",
     "cors": "^2.8.6",
     "express": "^5.2.1",
     "firebase-admin": "^13.6.1",
     "helmet": "^8.1.0",
-    "node-cron": "^4.2.1"
+    "node-cron": "^4.2.1",
+    "pg": "^8.18.0"
+  },
+  "devDependencies": {
+    "better-sqlite3": "^12.6.2"
   }
 }

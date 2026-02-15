@@ -1,4 +1,5 @@
 'use strict';
+const { createIdGenerator } = require('../services/id-generator');
 
 function registerSuppliersRoutesV2({
     app,
@@ -12,6 +13,7 @@ function registerSuppliersRoutesV2({
     if (!app) {
         throw new Error('registerSuppliersRoutesV2 requires app');
     }
+    const idGenerator = createIdGenerator(db);
 
     app.get('/api/suppliers', requireRoles(['ADMIN', 'SUPPLIER']), (req, res) => {
         try {
@@ -36,7 +38,7 @@ function registerSuppliersRoutesV2({
 
     app.post('/api/suppliers', requireRoles(['ADMIN']), (req, res) => {
         try {
-            const supplierId = req.body.supplierId || `SUP_${Date.now()}`;
+            const supplierId = idGenerator.nextSupplierId();
             const { name, mobile, address, products, paymentTerms, status, active } = req.body;
             if (!name) return res.status(400).json({ error: 'name is required' });
 

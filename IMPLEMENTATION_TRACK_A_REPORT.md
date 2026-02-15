@@ -56,6 +56,14 @@
   * `node test-phase7-migration.js` -> PASS
   * `node test-phase8-smoke.js` -> PASS
   * `node test-a4-import-safety.js` -> PASS
+* 2026-02-15: A5 release cutover prep implementation started.
+  * Added `scripts/run-a5-cutover-prep.js` to generate `data/reports/a5-cutover-prep.latest.json`.
+  * Added npm script `test:a5:cutover-prep` for repeatable pre-cutover checklist validation.
+* 2026-02-15: A6-A8 consolidated gate execution refreshed.
+  * Added npm script `test:tracka:a6-a8` to run Phase 6, Phase 7, Phase 8, and Phase 10 baseline gates in one pass.
+  * Initial run exposed regression: `db.transaction is not a function` during marketing onboard flow in Phase 6.
+  * Fixed DB compatibility by restoring `transaction` on `backend/database.js` wrapper.
+  * Re-ran `npm run test:tracka:a6-a8` -> `PASS` (phase6 release gate, phase7 release gate, phase8 release gate, phase10 baseline).
 
 ## Detailed Phase Steps
 

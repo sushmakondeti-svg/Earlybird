@@ -1,23 +1,290 @@
-const Database = require('better-sqlite3');
+const { spawnSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 
-const resolvedDbPath = process.env.EARLYBIRD_DB_PATH
-    ? path.resolve(process.env.EARLYBIRD_DB_PATH)
-    : path.join(__dirname, '..', 'data', 'earlybird.db');
-const dbPath = resolvedDbPath;
+const USE_POSTGRES = process.env.USE_POSTGRES === 'true';
+const POSTGRES_CONNECTION_STRING = process.env.DATABASE_URL;
 
-// Ensure target DB directory exists
-const dbDir = path.dirname(dbPath);
-if (!fs.existsSync(dbDir)) {
-    fs.mkdirSync(dbDir, { recursive: true });
+let db; // SQLite instance
+let Database; // Lazy-loaded better-sqlite3
+let currentPgTxId = null; // Compatibility marker only, tx is a no-op in sync PG shim.
+
+if (USE_POSTGRES) {
+    console.log('[DB] Using PostgreSQL (Supabase)');
+    if (!POSTGRES_CONNECTION_STRING) {
+        throw new Error('[DB] USE_POSTGRES=true but DATABASE_URL is missing');
+    }
+} else {
+    Database = require('better-sqlite3');
+    const resolvedDbPath = process.env.EARLYBIRD_DB_PATH
+        ? path.resolve(process.env.EARLYBIRD_DB_PATH)
+        : path.join(__dirname, '..', 'data', 'earlybird.db');
+
+    // Ensure target DB directory exists
+    const dbDir = path.dirname(resolvedDbPath);
+    if (!fs.existsSync(dbDir)) {
+        fs.mkdirSync(dbDir, { recursive: true });
+    }
+
+    const verboseLogger = process.env.EARLYBIRD_DB_VERBOSE === '1' ? console.log : undefined;
+    db = verboseLogger
+        ? new Database(resolvedDbPath, { verbose: verboseLogger })
+        : new Database(resolvedDbPath);
+    db.pragma('journal_mode = WAL');
 }
 
-const verboseLogger = process.env.EARLYBIRD_DB_VERBOSE === '1' ? console.log : undefined;
-const db = verboseLogger
-    ? new Database(dbPath, { verbose: verboseLogger })
-    : new Database(dbPath);
-db.pragma('journal_mode = WAL'); // High performance WAL mode
+function convertSqliteParamsToPg(sql) {
+    let out = '';
+    let idx = 1;
+    let inSingle = false;
+    let inDouble = false;
+
+    for (let i = 0; i < sql.length; i += 1) {
+        const ch = sql[i];
+
+        if (ch === "'" && !inDouble) {
+            const prev = sql[i - 1];
+            if (prev !== '\\') inSingle = !inSingle;
+            out += ch;
+            continue;
+        }
+        if (ch === '"' && !inSingle) {
+            const prev = sql[i - 1];
+            if (prev !== '\\') inDouble = !inDouble;
+            out += ch;
+            continue;
+        }
+
+        if (ch === '?' && !inSingle && !inDouble) {
+            out += `$${idx}`;
+            idx += 1;
+            continue;
+        }
+
+        out += ch;
+    }
+
+    return out;
+}
+
+function translateSqliteDateFns(sql) {
+    let out = String(sql || '');
+
+    out = out.replace(/datetime\(\s*'now'\s*,\s*'-'\s*\|\|\s*(\$\d+)\s*\|\|\s*'\s*minutes'\s*\)/ig, "(NOW() - (($1 || ' minutes')::interval))");
+    out = out.replace(/datetime\(\s*'now'\s*,\s*'(-?\d+)\s*day'\s*\)/ig, (m, d) => `(NOW() + INTERVAL '${d} day')`);
+    out = out.replace(/datetime\(\s*'now'\s*,\s*'(-?\d+)\s*minutes?'\s*\)/ig, (m, d) => `(NOW() + INTERVAL '${d} minute')`);
+    out = out.replace(/datetime\(\s*'now'\s*\)/ig, 'NOW()');
+
+    out = out.replace(/date\(\s*'now'\s*,\s*'(-?\d+)\s*day'\s*\)/ig, (m, d) => `(CURRENT_DATE + INTERVAL '${d} day')::date`);
+    out = out.replace(/date\(\s*'now'\s*\)/ig, 'CURRENT_DATE');
+
+    out = out.replace(/julianday\(\s*'now'\s*\)\s*-\s*julianday\(\s*([^)]+?)\s*\)/ig, '(CURRENT_DATE - (($1)::date))');
+
+    out = out.replace(/\bGROUP_CONCAT\s*\(/ig, 'STRING_AGG(');
+
+    out = out.replace(/\bdatetime\(\s*([^)]+?)\s*\)/ig, '(($1)::timestamp)');
+    out = out.replace(/\bdate\(\s*([^)]+?)\s*\)/ig, '(($1)::date)');
+
+    // SQLite tolerates "", PostgreSQL treats it as an identifier. Convert empty-string literal safely.
+    out = out.replace(/""/g, "''");
+
+    return out;
+}
+
+function normalizePgSql(sql) {
+    const raw = String(sql || '').trim();
+    const upper = raw.toUpperCase();
+
+    if (
+        upper.startsWith('PRAGMA ')
+        || upper.startsWith('ATTACH DATABASE ')
+        || upper.startsWith('DETACH DATABASE ')
+    ) {
+        return raw;
+    }
+
+    const withParams = convertSqliteParamsToPg(raw);
+    return translateSqliteDateFns(withParams);
+}
+
+function parsePragmaTableInfo(sql) {
+    const match = String(sql || '').trim().match(/^PRAGMA\s+((\w+)\.)?table_info\(([^)]+)\)$/i);
+    if (!match) return null;
+
+    const pragmaSchema = String(match[2] || '').toLowerCase();
+    const rawTable = String(match[3] || '').trim().replace(/^['"`]|['"`]$/g, '');
+    if (!rawTable) return null;
+
+    if (pragmaSchema && pragmaSchema !== 'main' && pragmaSchema !== 'public') {
+        return { unsupportedSchema: true };
+    }
+
+    return { table: rawTable };
+}
+
+function callPgSync(message) {
+    const payload = {
+        ...message,
+        connectionString: POSTGRES_CONNECTION_STRING,
+        sslRejectUnauthorized: false
+    };
+    const scriptPath = path.join(__dirname, 'pg-sync-query.js');
+    const result = spawnSync(process.execPath, [scriptPath], {
+        input: JSON.stringify(payload),
+        encoding: 'utf8',
+        maxBuffer: 10 * 1024 * 1024,
+        timeout: Number(process.env.PG_SYNC_TIMEOUT_MS || 120000)
+    });
+
+    if (result.error) {
+        throw result.error;
+    }
+    if (result.status !== 0) {
+        const stderr = String(result.stderr || '').trim();
+        throw new Error(stderr || '[DB] PostgreSQL sync query process failed');
+    }
+
+    let response = null;
+    try {
+        response = JSON.parse(String(result.stdout || '{}'));
+    } catch (error) {
+        throw new Error('[DB] PostgreSQL sync query returned invalid JSON');
+    }
+    return parsePgResponse(response);
+}
+
+function parsePgResponse(response) {
+    if (!response.ok) {
+        const err = new Error(response.error?.message || '[DB] PostgreSQL query failed');
+        if (response.error?.stack) {
+            err.stack = response.error.stack;
+        }
+        throw err;
+    }
+
+    return response;
+}
+
+function ensureRunSqlReturningId(sql) {
+    const trimmed = String(sql || '').trim();
+    if (!/^INSERT\s+INTO\s+/i.test(trimmed)) return trimmed;
+    if (/\bRETURNING\b/i.test(trimmed)) return trimmed;
+    return `${trimmed} RETURNING id`;
+}
+
+function runWithPgTransaction(fn, args) {
+    // Cross-process sync shim cannot hold a durable transaction connection.
+    // Keep better-sqlite3 call contract while maintaining route compatibility.
+    currentPgTxId = 'shim';
+    try {
+        return fn(...args);
+    } finally {
+        currentPgTxId = null;
+    }
+}
+
+// Wrapper to standardise queries between SQLite and Postgres
+const DB = {
+    prepare(sql) {
+        if (USE_POSTGRES) {
+            const sqlText = String(sql || '');
+            const pragmaTableInfo = parsePragmaTableInfo(sqlText);
+            const normalizedSql = normalizePgSql(sqlText);
+
+            return {
+                get: (...params) => {
+                    if (pragmaTableInfo) {
+                        if (pragmaTableInfo.unsupportedSchema) return undefined;
+                        const result = callPgSync({
+                            type: 'table_info',
+                            table: pragmaTableInfo.table
+                        });
+                        return result.rows[0];
+                    }
+                    if (/^PRAGMA\s+/i.test(normalizedSql)) return undefined;
+                    const result = callPgSync({
+                        type: 'query',
+                        mode: 'get',
+                        sql: normalizedSql,
+                        params,
+                        txId: currentPgTxId
+                    });
+                    return result.rows[0];
+                },
+                all: (...params) => {
+                    if (pragmaTableInfo) {
+                        if (pragmaTableInfo.unsupportedSchema) return [];
+                        const result = callPgSync({
+                            type: 'table_info',
+                            table: pragmaTableInfo.table
+                        });
+                        return result.rows || [];
+                    }
+                    if (/^PRAGMA\s+/i.test(normalizedSql)) return [];
+                    const result = callPgSync({
+                        type: 'query',
+                        mode: 'all',
+                        sql: normalizedSql,
+                        params,
+                        txId: currentPgTxId
+                    });
+                    return result.rows || [];
+                },
+                run: (...params) => {
+                    if (/^PRAGMA\s+/i.test(normalizedSql)) return { changes: 0, lastInsertRowid: null };
+                    const runSql = ensureRunSqlReturningId(normalizedSql);
+                    const result = callPgSync({
+                        type: 'query',
+                        mode: 'run',
+                        sql: runSql,
+                        params,
+                        txId: currentPgTxId
+                    });
+                    const lastInsertRowid =
+                        result.rows && result.rows[0] && typeof result.rows[0].id !== 'undefined'
+                            ? result.rows[0].id
+                            : null;
+                    return { changes: Number(result.rowCount || 0), lastInsertRowid };
+                }
+            };
+        } else {
+            return db.prepare(sql);
+        }
+    },
+    exec(sql) {
+        if (USE_POSTGRES) {
+            const rawSql = String(sql || '').trim();
+            const upper = rawSql.toUpperCase();
+            if (
+                upper.startsWith('PRAGMA ')
+                || upper.startsWith('ATTACH DATABASE ')
+                || upper.startsWith('DETACH DATABASE ')
+            ) {
+                return;
+            }
+            const normalizedSql = normalizePgSql(rawSql);
+            callPgSync({
+                type: 'query',
+                mode: 'run',
+                sql: normalizedSql,
+                params: [],
+                txId: currentPgTxId
+            });
+            return;
+        } else {
+            return db.exec(sql);
+        }
+    },
+    pragma(sql) {
+        if (!USE_POSTGRES) return db.pragma(sql);
+    },
+    transaction(fn) {
+        if (USE_POSTGRES) {
+            return (...args) => runWithPgTransaction(fn, args);
+        }
+        return db.transaction(fn);
+    }
+};
 
 function columnExists(table, column) {
     const cols = db.prepare(`PRAGMA table_info(${table})`).all();
@@ -34,6 +301,13 @@ function ensureColumn(table, column, typeDef) {
  * Initialize Schema
  */
 function initDb() {
+    if (USE_POSTGRES) {
+        // PostgreSQL mode uses an external managed schema.
+        // Skip SQLite bootstrap SQL to avoid startup crashes.
+        console.log('[DB] PostgreSQL mode: skipping SQLite initDb bootstrap');
+        return;
+    }
+
     db.pragma('foreign_keys = ON');
 
     db.exec(`
@@ -884,6 +1158,6 @@ function initDb() {
 }
 
 module.exports = {
-    db,
+    db: DB,
     initDb
 };
