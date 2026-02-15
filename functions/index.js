@@ -9,14 +9,13 @@ const express = require("express");
 const cors = require("cors");
 
 admin.initializeApp();
-const db = admin.firestore();
 
 const app = express();
 app.use(cors({ origin: true }));
 app.use(express.json());
 
 // ── Auth Middleware ──
-const { authMiddleware, requireRole } = require("./middleware/auth");
+const { authMiddleware } = require("./middleware/auth");
 app.use("/api", authMiddleware);
 
 // ── Route Imports ──
@@ -31,6 +30,8 @@ const configRoutes = require("./routes/config");
 const analyticsRoutes = require("./routes/analytics");
 const mastersheetRoutes = require("./routes/mastersheet");
 const marketingRoutes = require("./routes/marketing");
+// WhatsApp routes are intentionally not mounted in functions.
+// Canonical implementation path is earlybirdrealapp/serve-local-v7.js.
 
 // ── Mount Routes ──
 app.use("/api/customers", customerRoutes);

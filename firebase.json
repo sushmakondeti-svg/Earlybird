@@ -1,5 +1,6 @@
 {
     "hosting": {
+        "site": "earlybirdgas-22a1d",
         "public": "public",
         "ignore": [
             "firebase.json",

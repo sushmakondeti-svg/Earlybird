@@ -1,0 +1,21 @@
+--- /api/requests/pending ---
+1791: app.get('/api/requests/pending', (req, res) => {
+1889: app.get('/api/requests/pending', (req, res) => {
+1900: app.get('/api/requests/pending-counts', (req, res) => {
+--- /api/requests/:id/approve ---
+1803: app.put('/api/requests/:id/approve', (req, res) => {
+1907: app.put('/api/requests/:id/approve', (req, res) => {
+--- /api/requests/:id/reject ---
+1824: app.put('/api/requests/:id/reject', (req, res) => {
+1915: app.put('/api/requests/:id/reject', (req, res) => {
+--- /api/portal/request ---
+1108: app.post('/api/portal/request', (req, res) => {
+1846: app.post('/api/portal/request', (req, res) => {
+--- /api/users/:id/toggle ---
+1402: app.put('/api/users/:id/toggle', (req, res) => {
+2299: app.put('/api/users/:id/toggle', (req, res) => {
+--- /api/deliveries/cleanup ---
+1275: app.delete('/api/deliveries/cleanup', (req, res) => {
+--- /api/auth/check-permission ---
+74: app.post('/api/auth/check-permission', (req, res) => {
+1033: app.post('/api/auth/check-permission', (req, res) => {

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EarlyBird — WhatsApp</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        .msg-preview {
+            background: #dcf8c6;
+            border-radius: 0 12px 12px 12px;
+            padding: 12px 16px;
+            font-size: 13px;
+            max-width: 320px;
+            margin: 10px 0;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .1)
+        }
+
+        .tmpl-card {
+            background: #fff;
+            border: 1px solid var(--bd);
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all .2s
+        }
+
+        .tmpl-card:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .06)
+        }
+
+        .tmpl-card .name {
+            font-weight: 700;
+            font-size: 14px
+        }
+
+        .tmpl-card .body {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 4px
+        }
+
+        .tg {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600
+        }
+
+        .tg-g {
+            background: var(--ok-lt);
+            color: #065f46
+        }
+
+        .tg-y {
+            background: var(--warn-lt);
+            color: #92400e
+        }
+
+        .tg-r {
+            background: var(--err-lt);
+            color: #991b1b
+        }
+
+        .notif-item {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--bd);
+            font-size: 13px
+        }
+
+        .notif-item:last-child {
+            border: none
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-shell">
+        <div class="app-header">
+            <div class="logo">💬 EarlyBird <span>WhatsApp</span></div>
+            <div class="header-actions">
+                <span id="userInfo" style="font-size:11px;color:#94a3b8"></span>
+                <button onclick="window.location.href='/'">Home</button>
+                <button onclick="Auth.signOut()">Sign Out</button>
+            </div>
+        </div>
+        <div class="tab-bar">
+            <div class="tab act" data-tab="pSend">📤 Send</div>
+            <div class="tab" data-tab="pBulk">📦 Bulk Bills</div>
+            <div class="tab" data-tab="pTemplates">📋 Templates</div>
+            <div class="tab" data-tab="pNotifs">🔔 Notifications</div>
+            <div class="tab" data-tab="pMedia">🖼️ Media</div>
+        </div>
+
+        <!-- SEND MESSAGE -->
+        <div class="panel show" id="pSend" style="padding:24px">
+            <h2>📤 Send WhatsApp Message</h2>
+            <div class="fg" style="max-width:500px">
+                <div class="fi"><label>To (Mobile)</label><input id="waTo" placeholder="919999999999"></div>
+                <div class="fi"><label>Template</label><select id="waTmpl"></select></div>
+                <div class="fi"><label>Custom Message (optional)</label><textarea id="waMsg" rows="3"
+                        placeholder="Or type a custom message..."
+                        style="width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;font-size:13px;font-family:inherit;resize:vertical"></textarea>
+                </div>
+                <div class="fi"><button class="btn bp" onclick="sendMsg()">📤 Send Message</button></div>
+            </div>
+            <div id="sendResult" style="margin-top:12px"></div>
+            <div class="msg-preview" id="msgPreview" style="display:none"></div>
+        </div>
+
+        <!-- BULK BILLS -->
+        <div class="panel" id="pBulk" style="padding:24px">
+            <h2>📦 Bulk Bill Notifications</h2>
+            <p style="color:var(--muted);font-size:13px">Send bill reminders to all customers with outstanding balances.
+            </p>
+            <div class="fg" style="max-width:400px;margin-top:16px">
+                <div class="fi"><label>Month</label><input type="month" id="bulkMonth"></div>
+                <div class="fi"><label>Min Outstanding ₹</label><input type="number" id="bulkMin" value="100"
+                        placeholder="Minimum amount"></div>
+                <div class="fi">
+                    <button class="btn bg" onclick="sendBulkBills()">📤 Send Bulk Bills</button>
+                    <button class="btn" style="margin-left:8px;background:#e2e8f0" onclick="previewBulk()">👁
+                        Preview</button>
+                </div>
+            </div>
+            <div id="bulkResult" style="margin-top:16px"></div>
+        </div>
+
+        <!-- TEMPLATES -->
+        <div class="panel" id="pTemplates" style="padding:24px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+                <h2>📋 Message Templates</h2>
+                <button class="btn bp" onclick="openNewTemplate()">➕ New Template</button>
+            </div>
+            <div id="tmplList">
+                <div class="ld">
+                    <div class="sp"></div> Loading...
+                </div>
+            </div>
+        </div>
+
+        <!-- NOTIFICATIONS -->
+        <div class="panel" id="pNotifs" style="padding:24px">
+            <h2>🔔 Sent Notifications</h2>
+            <div id="notifList">
+                <div class="ld">
+                    <div class="sp"></div> Loading...
+                </div>
+            </div>
+        </div>
+
+        <!-- MEDIA -->
+        <div class="panel" id="pMedia" style="padding:24px">
+            <h2>🖼️ Send Media</h2>
+            <div class="fg" style="max-width:500px">
+                <div class="fi"><label>To (Mobile)</label><input id="mediTo" placeholder="919999999999"></div>
+                <div class="fi"><label>Media URL</label><input id="mediUrl" placeholder="https://example.com/image.jpg">
+                </div>
+                <div class="fi"><label>Caption</label><input id="mediCaption" placeholder="Optional caption"></div>
+                <div class="fi"><button class="btn bp" onclick="sendMedia()">📤 Send Media</button></div>
+            </div>
+            <div id="mediaResult" style="margin-top:12px"></div>
+        </div>
+    </div>
+
+    <!-- NEW TEMPLATE MODAL -->
+    <div class="modal-bg" id="tmplModal">
+        <div class="modal">
+            <button class="mclose" onclick="closeModal()">×</button>
+            <h3 id="tmplModalTitle">➕ New Template</h3>
+            <div class="fg">
+                <div class="fi"><label>Template Name</label><input id="tName" placeholder="e.g. bill_reminder"></div>
+                <div class="fi"><label>Category</label><select id="tCategory">
+                        <option value="UTILITY">Utility</option>
+                        <option value="MARKETING">Marketing</option>
+                        <option value="AUTHENTICATION">Authentication</option>
+                    </select></div>
+                <div class="fi"><label>Body</label><textarea id="tBody" rows="4"
+                        placeholder="Hello {{1}}, your bill for {{2}} is ₹{{3}}."
+                        style="width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;font-size:13px;font-family:inherit;resize:vertical"></textarea>
+                </div>
+                <div class="fi"><label>Language</label><input id="tLang" value="en" placeholder="en"></div>
+            </div>
+            <div class="brow">
+                <button class="btn bp" onclick="saveTemplate()">Save Template</button>
+                <button class="btn" style="background:#fee2e2;color:#991b1b;margin-left:8px" id="tDeleteBtn"
+                    onclick="deleteTemplate()" style="display:none">🗑 Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="ta" id="toasts"></div>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/utils.js"></script>
+    <script>
+        let _templates = [], _editId = null;
+
+        async function init() {
+            const user = await Auth.init();
+            if (!user) { window.location.href = '/'; return; }
+            $('userInfo').textContent = user.email;
+            $('bulkMonth').value = new Date().toISOString().slice(0, 7);
+            document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(x => x.classList.remove('act'));
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('show'));
+                $(t.dataset.tab).classList.add('show'); t.classList.add('act');
+                if (t.dataset.tab === 'pTemplates') loadTemplates();
+                if (t.dataset.tab === 'pNotifs') loadNotifications();
+            }));
+            loadTemplateDropdown();
+        }
+
+        async function loadTemplateDropdown() {
+            try {
+                const res = await API.getWaTemplates();
+                _templates = res.data || res || [];
+                $('waTmpl').innerHTML = _templates.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+            } catch (e) { console.error(e); }
+        }
+
+        async function sendMsg() {
+            const to = $('waTo').value, tmpl = $('waTmpl').value, msg = $('waMsg').value;
+            if (!to) return alert('Enter phone number');
+            $('sendResult').innerHTML = '<div class="ld"><div class="sp"></div> Sending...</div>';
+            try {
+                const res = msg
+                    ? await API.sendWaMessage({ to, message: msg })
+                    : await API.sendWaMessage({ to, templateName: tmpl });
+                $('sendResult').innerHTML = `<span style="color:var(--ok);font-weight:600">✅ Sent!</span> <span style="font-size:12px;color:var(--muted)">ID: ${res.mock ? 'MOCK_ID' : res.messages?.[0]?.id || 'OK'}</span>`;
+                $('msgPreview').style.display = 'block';
+                $('msgPreview').textContent = msg || `Template: ${tmpl}`;
+            } catch (e) { $('sendResult').innerHTML = `<span style="color:var(--err)">${e.message}</span>`; }
+        }
+
+        async function sendBulkBills() {
+            const month = $('bulkMonth').value, minAmt = parseFloat($('bulkMin').value) || 0;
+            $('bulkResult').innerHTML = '<div class="ld"><div class="sp"></div> Sending bills...</div>';
+            try {
+                const res = await API.bulkSendBills(month, minAmt);
+                $('bulkResult').innerHTML = `<div class="C" style="padding:16px">
+                    <div class="kpis">
+                        <div class="kpi"><div class="l">Sent</div><div class="v" style="color:var(--ok)">${res.sent || 0}</div></div>
+                        <div class="kpi"><div class="l">Failed</div><div class="v" style="color:var(--err)">${res.failed || 0}</div></div>
+                        <div class="kpi"><div class="l">Skipped</div><div class="v" style="color:var(--muted)">${res.skipped || 0}</div></div>
+                    </div></div>`;
+                toast(`${res.sent} bills sent!`, 'ok');
+            } catch (e) { $('bulkResult').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+        }
+
+        async function previewBulk() {
+            toast('Preview: would send bills for ' + $('bulkMonth').value, 'wa');
+        }
+
+        async function loadTemplates() {
+            try {
+                const res = await API.getWaTemplates();
+                _templates = res.data || res || [];
+                if (!_templates.length) { $('tmplList').innerHTML = '<div class="muted">No templates. Click "New Template" to create one.</div>'; return; }
+                $('tmplList').innerHTML = _templates.map(t => `
+                    <div class="tmpl-card">
+                        <div><div class="name">${esc(t.name)}</div>
+                        <div class="body">${esc(t.body || t.components?.[0]?.text || '—')}</div></div>
+                        <div>
+                            <span class="tg tg-g">${t.status || 'ACTIVE'}</span>
+                            <button class="btn" style="margin-left:8px;font-size:11px;padding:4px 10px;background:#e2e8f0" onclick="editTemplate('${t.name}')">✏️</button>
+                        </div>
+                    </div>`).join('');
+            } catch (e) { $('tmplList').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+        }
+
+        function openNewTemplate() { _editId = null; $('tmplModalTitle').textContent = '➕ New Template'; $('tName').value = ''; $('tCategory').value = 'UTILITY'; $('tBody').value = ''; $('tLang').value = 'en'; $('tDeleteBtn').style.display = 'none'; $('tmplModal').classList.add('open'); }
+        function editTemplate(name) {
+            const t = _templates.find(x => x.name === name);
+            if (!t) return;
+            _editId = name;
+            $('tmplModalTitle').textContent = '✏️ Edit Template';
+            $('tName').value = t.name; $('tCategory').value = t.category || 'UTILITY'; $('tBody').value = t.body || ''; $('tLang').value = t.language || 'en'; $('tDeleteBtn').style.display = 'inline-block';
+            $('tmplModal').classList.add('open');
+        }
+        async function saveTemplate() {
+            const data = { name: $('tName').value, category: $('tCategory').value, body: $('tBody').value, language: $('tLang').value };
+            if (!data.name || !data.body) return alert('Name and Body are required');
+            try {
+                if (_editId) { await API.updateWhatsAppTemplate(_editId, data); } else { await API.createWhatsAppTemplate(data); }
+                closeModal(); toast('Template saved', 'ok'); loadTemplates(); loadTemplateDropdown();
+            } catch (e) { alert(e.message); }
+        }
+        async function deleteTemplate() {
+            if (!_editId || !confirm('Delete template "' + _editId + '"?')) return;
+            try { await API.deleteWhatsAppTemplate(_editId); closeModal(); toast('Deleted', 'ok'); loadTemplates(); loadTemplateDropdown(); } catch (e) { alert(e.message); }
+        }
+
+        async function loadNotifications() {
+            try {
+                const list = await API.getWhatsAppNotifications(50);
+                if (!list.length) { $('notifList').innerHTML = '<div class="muted">No notifications sent yet.</div>'; return; }
+                $('notifList').innerHTML = '<div class="C">' + list.map(n => `
+                    <div class="notif-item"><b>${n.to || n.phone}</b> — ${esc(n.templateName || n.message || '—')} <span style="float:right;font-size:11px;color:var(--muted)">${new Date(n.timestamp || n.sentAt).toLocaleString()}</span></div>`).join('') + '</div>';
+            } catch (e) { $('notifList').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+        }
+
+        async function sendMedia() {
+            const to = $('mediTo').value, url = $('mediUrl').value, caption = $('mediCaption').value;
+            if (!to || !url) return alert('Phone and URL are required');
+            try { await API.sendWhatsAppMedia(to, url, caption); $('mediaResult').innerHTML = '<span style="color:var(--ok)">✅ Media sent!</span>'; toast('Media sent', 'ok'); } catch (e) { $('mediaResult').innerHTML = `<span style="color:var(--err)">${e.message}</span>`; }
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

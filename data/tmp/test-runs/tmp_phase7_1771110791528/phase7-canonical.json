@@ -1,0 +1,191 @@
+{
+  "metadata": {
+    "phase7Canonical": true,
+    "generatedAt": "2026-02-14T23:13:11.552Z",
+    "sourceType": "json",
+    "sourceLabel": "D:\\google script\\EarlyBird_GoogleScript_AllFilesV1\\earlybirdrealapp\\data\\tmp\\test-runs\\tmp_phase7_1771110791528\\fixture-source.json"
+  },
+  "areas": [
+    {
+      "areaId": "A1",
+      "name": "Alpha",
+      "shifts": "BOTH"
+    }
+  ],
+  "products": [
+    {
+      "productId": "P1",
+      "name": "Milk",
+      "unit": "L",
+      "price": 60,
+      "status": "ACTIVE",
+      "category": "General",
+      "upiId": ""
+    }
+  ],
+  "users": [
+    {
+      "uid": "U1",
+      "email": "admin@example.com",
+      "name": "admin",
+      "role": "ADMIN",
+      "active": true,
+      "areas": [
+        "A1"
+      ],
+      "shift": "BOTH"
+    }
+  ],
+  "customers": [
+    {
+      "customerId": "CUST_C1",
+      "name": "Customer One",
+      "mobile": "9000000001",
+      "address": "",
+      "areaId": "A1",
+      "subAreaId": "",
+      "marketingUser": "",
+      "deliveryUser": "",
+      "status": "ACTIVE",
+      "paymentMode": "CASH",
+      "email": "",
+      "createdAt": "",
+      "updatedAt": "",
+      "lat": null,
+      "lng": null
+    },
+    {
+      "customerId": "CUST_C2",
+      "name": "Customer Two",
+      "mobile": "9000000002",
+      "address": "",
+      "areaId": "A1",
+      "subAreaId": "",
+      "marketingUser": "",
+      "deliveryUser": "",
+      "status": "ACTIVE",
+      "paymentMode": "CASH",
+      "email": "",
+      "createdAt": "",
+      "updatedAt": "",
+      "lat": null,
+      "lng": null
+    }
+  ],
+  "subscriptions": [
+    {
+      "subId": "SUB_S1",
+      "customerId": "CUST_C1",
+      "productId": "P1",
+      "defaultQty": 1,
+      "shift": "MORNING",
+      "scheduleType": "DAILY",
+      "scheduleJson": {},
+      "status": "ACTIVE",
+      "startDate": "",
+      "endDate": "",
+      "price": null
+    }
+  ],
+  "deliveries": [
+    {
+      "deliveryId": "D1",
+      "subId": "",
+      "customerId": "CUST_C1",
+      "productId": "P1",
+      "date": "2026-02-14",
+      "qty": 1,
+      "status": "DONE",
+      "notes": "",
+      "shift": "MORNING"
+    }
+  ],
+  "calendarOverrides": [
+    {
+      "overrideId": "OVR_000001",
+      "subId": "SUB_S1",
+      "date": "2026-02-15",
+      "action": "SKIP",
+      "qty": null,
+      "reason": "Holiday",
+      "createdBy": "",
+      "createdAt": ""
+    }
+  ],
+  "requests": [
+    {
+      "requestId": "DSP_X2002",
+      "customerId": "CUST_C2",
+      "type": "DISPUTE",
+      "status": "PENDING",
+      "details": "wrong qty",
+      "source": "",
+      "createdBy": "",
+      "createdAt": "",
+      "effectiveDate": "",
+      "note": ""
+    },
+    {
+      "requestId": "REQ_R1001",
+      "customerId": "CUST_C1",
+      "type": "PAUSE",
+      "status": "PENDING",
+      "details": "pause for one day",
+      "source": "",
+      "createdBy": "",
+      "createdAt": "",
+      "effectiveDate": "",
+      "note": ""
+    }
+  ],
+  "payments": [
+    {
+      "paymentId": "PAY1",
+      "customerId": "CUST_C1",
+      "amount": 100,
+      "date": "2026-02-14",
+      "method": "CASH",
+      "notes": "",
+      "approved": true
+    }
+  ],
+  "bills": [
+    {
+      "billId": "B1",
+      "customerId": "CUST_C1",
+      "month": "2026-02",
+      "totalQty": 10,
+      "amount": 600,
+      "paidAmount": 100,
+      "balance": 500,
+      "status": "OPEN",
+      "generatedAt": "",
+      "opening": 0,
+      "subAmount": 0,
+      "oneTime": 0,
+      "adjustment": 0,
+      "total": 600,
+      "paid": 100,
+      "closing": 500
+    }
+  ],
+  "billingSnapshots": [
+    {
+      "snapshotId": "SNAP_2026_02_CUST_C1_0001",
+      "customerId": "CUST_C1",
+      "month": "2026-02",
+      "snapshotJson": {
+        "source": "DERIVED_FROM_BILLS",
+        "billId": "B1",
+        "opening": 0,
+        "subAmount": 0,
+        "oneTime": 0,
+        "adjustment": 0,
+        "total": 600,
+        "paid": 100,
+        "closing": 500
+      },
+      "createdAt": ""
+    }
+  ]
+}

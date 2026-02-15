@@ -80,45 +80,29 @@ firebase emulators:start
 
 ## Project Structure
 
-```
+`
 earlybirdrealapp/
-├── firebase.json           # Firebase config
-├── firestore.rules         # Security rules
-├── firestore.indexes.json  # Composite indexes
-├── functions/
-│   ├── index.js            # Express API entry point
-│   ├── middleware/auth.js   # Firebase Auth verification
-│   ├── routes/
-│   │   ├── customers.js    # Customer CRUD + search
-│   │   ├── subscriptions.js # Subscription management
-│   │   ├── deliveries.js   # Daily delivery operations
-│   │   ├── billing.js      # Monthly billing & payments
-│   │   ├── mastersheet.js  # 31-day grid endpoint
-│   │   ├── marketing.js    # Marketing dashboard & onboarding
-│   │   ├── products.js     # Product management
-│   │   ├── areas.js        # Area management
-│   │   ├── users.js        # User management
-│   │   ├── config.js       # System config
-│   │   └── analytics.js    # Business analytics
-│   ├── scheduled/
-│   │   ├── deliveries.js   # Auto-generate daily deliveries
-│   │   └── billing.js      # Auto-generate monthly bills
-│   └── utils/helpers.js    # Shared utilities
-├── public/
-│   ├── index.html          # Login page
-│   ├── mastersheet.html    # Admin dashboard (all tabs)
-│   ├── marketing.html      # Marketing view
-│   ├── delivery.html       # Delivery person view
-│   ├── customer.html       # Customer portal
-│   ├── css/styles.css      # Shared styles
-│   └── js/
-│       ├── api.js          # API client (replaces google.script.run)
-│       ├── auth.js         # Firebase Auth
-│       └── utils.js        # Shared helpers
-└── scripts/
-    └── migrate-sheets.js   # Data migration script
-```
+|-- backend/                  # Local runtime + domain services + split route modules
+|   |-- serve-local-v7.js
+|   |-- services/
+|   -- routes/
+|-- frontend/public/          # Static frontend
+|-- functions/                # Firebase deployment runtime
+|-- data/
+|   |-- backups/
+|   |-- logs/
+|   |-- reports/
+|   -- tmp/
+|-- scripts/
+|   |-- diagnostics/
+|   -- sandbox/
+|-- docs/
+|   |-- schema/
+|   -- COMPATIBILITY_PATH_MAP.md
+-- serve-local-v7.js         # Root proxy to backend runtime
+`
 
+Canonical path migrations and compatibility wrappers are documented in docs/COMPATIBILITY_PATH_MAP.md.
 ## Key Differences from Google Apps Script
 
 | Feature | Old (GAS) | New (Firebase) |
@@ -140,3 +124,21 @@ earlybirdrealapp/
 | MARKETING | Marketing | Onboard customers, view own data |
 | DELIVERY | Delivery | Mark deliveries done/skip |
 | CUSTOMER | Portal | View own subscriptions & balance |
+
+## Release Gate (Phase 8)
+
+Canonical runtime is `serve-local-v7.js`.
+
+Run full quality gate before release:
+
+```bash
+npm run test:release:full-gate
+```
+
+Included CI workflow:
+
+- `.github/workflows/release-gate.yml`
+
+Operational sign-off checklist:
+
+- `RELEASE_CHECKLIST_PHASE8.md`

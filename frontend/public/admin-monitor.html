@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EarlyBird — Admin Monitor</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        .tg {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600
+        }
+
+        .tg-g {
+            background: var(--ok-lt);
+            color: #065f46
+        }
+
+        .tg-r {
+            background: var(--err-lt);
+            color: #991b1b
+        }
+
+        .tg-y {
+            background: var(--warn-lt);
+            color: #92400e
+        }
+
+        .monitor-card {
+            background: #fff;
+            border: 1px solid var(--bd);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px
+        }
+
+        .monitor-card h4 {
+            margin: 0 0 8px;
+            font-size: 14px
+        }
+
+        .error-item {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--bd);
+            font-size: 12px
+        }
+
+        .error-item:last-child {
+            border: none
+        }
+
+        .error-item .fn {
+            font-weight: 700;
+            color: var(--err)
+        }
+
+        .error-item .msg {
+            color: #64748b;
+            margin-top: 2px
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: end;
+            margin-bottom: 16px
+        }
+
+        .filter-bar .fi label {
+            font-size: 11px
+        }
+
+        .filter-bar select,
+        .filter-bar input {
+            padding: 6px 10px;
+            border: 1px solid var(--bd);
+            border-radius: 8px;
+            font-size: 12px
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-shell">
+        <div class="app-header">
+            <div class="logo">🖥️ EarlyBird <span>Admin Monitor</span></div>
+            <div class="header-actions">
+                <span id="userInfo" style="font-size:11px;color:#94a3b8"></span>
+                <button onclick="window.location.href='/'">Home</button>
+                <button onclick="Auth.signOut()">Sign Out</button>
+            </div>
+        </div>
+        <div class="tab-bar">
+            <div class="tab act" data-tab="pMonitor">📊 Monitor</div>
+            <div class="tab" data-tab="pErrors">🐛 Errors</div>
+            <div class="tab" data-tab="pSystem">⚙️ System</div>
+        </div>
+
+        <!-- DAILY MONITOR -->
+        <div class="panel show" id="pMonitor" style="padding:24px">
+            <div class="filter-bar">
+                <div class="fi"><label>Date</label><input type="date" id="monDate"></div>
+                <div class="fi"><label>Shift</label><select id="monShift">
+                        <option value="">All</option>
+                        <option value="morning">Morning</option>
+                        <option value="evening">Evening</option>
+                    </select></div>
+                <button class="btn bp" onclick="loadMonitor()">Refresh</button>
+            </div>
+            <div class="kpis" id="monitorKPIs">
+                <div class="ld">
+                    <div class="sp"></div> Loading...
+                </div>
+            </div>
+            <div id="monitorDetails" style="margin-top:16px"></div>
+        </div>
+
+        <!-- ERRORS -->
+        <div class="panel" id="pErrors" style="padding:24px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+                <h2>🐛 Error Log</h2>
+                <div>
+                    <button class="btn bp" onclick="checkErrors()">🔍 Check Errors</button>
+                    <button class="btn" style="background:var(--err-lt);color:#991b1b;margin-left:6px"
+                        onclick="clearOldErrors()">🗑 Clear Old</button>
+                </div>
+            </div>
+            <div id="errorList">
+                <div class="ld">
+                    <div class="sp"></div> Loading...
+                </div>
+            </div>
+            <div class="C" style="margin-top:16px;padding:16px" id="errorReport"></div>
+        </div>
+
+        <!-- SYSTEM -->
+        <div class="panel" id="pSystem" style="padding:24px">
+            <h2>⚙️ System Info</h2>
+            <div class="kpis" id="systemKPIs">
+                <div class="ld">
+                    <div class="sp"></div> Loading...
+                </div>
+            </div>
+            <div class="C" style="margin-top:16px;padding:16px">
+                <h4>Test Function</h4>
+                <div style="display:flex;gap:10px;align-items:end">
+                    <div class="fi" style="flex:1"><label>Function Name</label><input id="testFnName"
+                            placeholder="e.g. getMasterSheetGrid"></div>
+                    <button class="btn bp" onclick="runTestFunction()">Run Test</button>
+                </div>
+                <div id="testResult" style="margin-top:10px"></div>
+            </div>
+            <div class="C" style="margin-top:12px;padding:16px">
+                <h4>System Access Test</h4>
+                <button class="btn bg" onclick="testSystemAccess()">Run Access Test</button>
+                <div id="accessResult" style="margin-top:10px"></div>
+            </div>
+        </div>
+    </div>
+    <div class="ta" id="toasts"></div>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/utils.js"></script>
+    <script>
+        async function init() {
+            const user = await Auth.init();
+            if (!user) { window.location.href = '/'; return; }
+            $('userInfo').textContent = user.email;
+            $('monDate').value = new Date().toISOString().slice(0, 10);
+            document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(x => x.classList.remove('act'));
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('show'));
+                $(t.dataset.tab).classList.add('show'); t.classList.add('act');
+                if (t.dataset.tab === 'pErrors') loadErrors();
+                if (t.dataset.tab === 'pSystem') loadSystem();
+            }));
+            loadMonitor();
+        }
+
+        async function loadMonitor() {
+            try {
+                const d = await API.getDailyMonitor($('monDate').value, $('monShift').value);
+                $('monitorKPIs').innerHTML = `
+                    <div class="kpi"><div class="l">Total Deliveries</div><div class="v" style="color:var(--pri)">${d.totalDeliveries || 0}</div></div>
+                    <div class="kpi"><div class="l">Completed</div><div class="v" style="color:var(--ok)">${d.completed || 0}</div></div>
+                    <div class="kpi"><div class="l">Pending</div><div class="v" style="color:var(--warn)">${d.pending || 0}</div></div>
+                    <div class="kpi"><div class="l">Boys Active</div><div class="v">${d.boysActive || 0}</div></div>
+                    <div class="kpi"><div class="l">Revenue Today</div><div class="v" style="color:var(--pri)">₹${fmt(d.revenueToday || 0)}</div></div>
+                    <div class="kpi"><div class="l">New Customers</div><div class="v" style="color:var(--ok)">${d.newCustomers || 0}</div></div>`;
+                $('monitorDetails').innerHTML = `
+                    <div class="monitor-card"><h4>📊 Delivery Completion Rate</h4>
+                        <div style="background:#e2e8f0;border-radius:8px;height:24px;overflow:hidden"><div style="width:${d.completionRate || 0}%;height:100%;background:linear-gradient(90deg,var(--pri),var(--ok));border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700">${d.completionRate || 0}%</div></div>
+                    </div>
+                    <div class="monitor-card"><h4>👥 Active Delivery Boys</h4>
+                        <p style="font-size:13px;color:var(--muted)">${(d.deliveryBoys || []).map(b => esc(b)).join(', ') || 'No data'}</p></div>`;
+            } catch (e) { $('monitorKPIs').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+        }
+
+        async function loadErrors() {
+            try {
+                const [errors, report] = await Promise.all([API.checkErrors(), API.getErrorReport()]);
+                if (errors.errors && errors.errors.length) {
+                    $('errorList').innerHTML = '<div class="C">' + errors.errors.map(e => `
+                        <div class="error-item"><div class="fn">${esc(e.functionName || e.function)}</div>
+                        <div class="msg">${esc(e.message)}</div>
+                        <div style="font-size:10px;color:var(--muted);margin-top:2px">${e.timestamp || ''}</div></div>`).join('') + '</div>';
+                } else { $('errorList').innerHTML = '<div class="muted" style="text-align:center;padding:20px">✅ No errors found!</div>'; }
+                $('errorReport').innerHTML = `<h4>Error Report Summary</h4>
+                    <div class="metric-row" style="display:flex;justify-content:space-between;padding:6px 0"><span>Total Errors</span><b>${report.total || 0}</b></div>
+                    <div class="metric-row" style="display:flex;justify-content:space-between;padding:6px 0"><span>Last 24h</span><b>${report.last24h || 0}</b></div>
+                    <div class="metric-row" style="display:flex;justify-content:space-between;padding:6px 0"><span>Critical</span><b style="color:var(--err)">${report.critical || 0}</b></div>`;
+            } catch (e) { $('errorList').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+        }
+
+        async function checkErrors() { loadErrors(); toast('Errors checked', 'ok'); }
+        async function clearOldErrors() {
+            if (!confirm('Clear errors older than 30 days?')) return;
+            try { await API.clearOldErrors(30); toast('Old errors cleared', 'ok'); loadErrors(); } catch (e) { alert(e.message); }
+        }
+
+        async function loadSystem() {
+            try {
+                const d = await API.getAdminInitData();
+                $('systemKPIs').innerHTML = `
+                    <div class="kpi"><div class="l">Customers</div><div class="v">${d.totalCustomers || 0}</div></div>
+                    <div class="kpi"><div class="l">Products</div><div class="v">${d.totalProducts || 0}</div></div>
+                    <div class="kpi"><div class="l">Users</div><div class="v">${d.totalUsers || 0}</div></div>
+                    <div class="kpi"><div class="l">Server</div><div class="v" style="color:var(--ok);font-size:14px">Online</div></div>`;
+            } catch (e) { $('systemKPIs').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+        }
+
+        async function runTestFunction() {
+            try {
+                const result = await API.testFunction($('testFnName').value);
+                $('testResult').innerHTML = `<div class="C" style="padding:10px;font-size:12px"><span class="tg tg-g">✓ ${result.status || 'OK'}</span> <pre style="margin:6px 0;white-space:pre-wrap;font-size:11px">${JSON.stringify(result.result, null, 2)}</pre></div>`;
+            } catch (e) { $('testResult').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+        }
+
+        async function testSystemAccess() {
+            try {
+                const result = await API.testAccess();
+                $('accessResult').innerHTML = `<span class="tg tg-g">✓ Access OK</span> <span style="font-size:12px;color:var(--muted)">${JSON.stringify(result)}</span>`;
+            } catch (e) { $('accessResult').innerHTML = `<span class="tg tg-r">✕ Failed</span> <span style="font-size:12px;color:var(--err)">${e.message}</span>`; }
+        }
+        init();
+    </script>
+</body>
+
+</html>

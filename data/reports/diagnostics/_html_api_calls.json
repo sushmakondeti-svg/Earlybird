@@ -1,0 +1,160 @@
+{
+  "admin-monitor.html": [
+    "checkErrors",
+    "clearOldErrors",
+    "getAdminInitData",
+    "getDailyMonitor",
+    "getErrorReport",
+    "testAccess",
+    "testFunction"
+  ],
+  "alerts.html": [
+    "dismissAlert",
+    "getAlertStats",
+    "getAlerts",
+    "getDailyEveningSummary",
+    "getDailyMorningSummary",
+    "getMonthlyRevenueSummary",
+    "getUnreadAlertCount",
+    "markAlertRead",
+    "post",
+    "runEveningAlerts",
+    "runMorningAlerts",
+    "setupAlertTriggers"
+  ],
+  "analytics.html": [
+    "getAreaWiseBreakdown",
+    "getCollectionEfficiency",
+    "getCustomerGrowthStats",
+    "getDeliveryPerformanceStats",
+    "getProductSalesBreakdown"
+  ],
+  "attendance.html": [
+    "getAdminNotifications",
+    "getMyDutyStatus",
+    "listAttendance",
+    "logDutyEnd",
+    "logDutyStart"
+  ],
+  "backup.html": [
+    "autoBackup",
+    "createBackup",
+    "listBackups",
+    "restoreFromBackup"
+  ],
+  "customer.html": [
+    "generateQRCode",
+    "getBills",
+    "getCustomerDetail",
+    "getCustomers",
+    "getDeliveries",
+    "getPayments",
+    "submitRequest",
+    "uploadHousePhoto"
+  ],
+  "delivery.html": [
+    "getCustomers",
+    "getDeliveries",
+    "getPendingBills",
+    "logDutyEnd",
+    "logDutyStart",
+    "markAllDone",
+    "markDeliveryDone",
+    "recordPayment",
+    "skipDelivery",
+    "submitRequest"
+  ],
+  "import-export.html": [
+    "importData"
+  ],
+  "index.html": [
+    "getMyRole"
+  ],
+  "marketing.html": [
+    "getActiveProducts",
+    "getAreas",
+    "getMarketingDashboard",
+    "getMyRequests",
+    "onboardCustomer",
+    "recordPayment"
+  ],
+  "mastersheet.html": [
+    "changeSubscriptionStatus",
+    "createArea",
+    "createCustomer",
+    "createProduct",
+    "createSubscription",
+    "createUser",
+    "generateBills",
+    "generateDeliveries",
+    "getAllConfig",
+    "getAnalytics",
+    "getAreas",
+    "getCustomerDetail",
+    "getDeliveries",
+    "getDeliverySummary",
+    "getGridSummary",
+    "getMasterSheetGrid",
+    "getProducts",
+    "getUsers",
+    "saveAllConfig",
+    "updateCell"
+  ],
+  "qr-billing.html": [
+    "generateBulkQRCodes",
+    "generateQRCode",
+    "getCustomers",
+    "getQRConfig",
+    "getUPIDeepLink"
+  ],
+  "reconciliation.html": [
+    "applyReconciledPayments",
+    "detectBankFormat",
+    "exportUnmatched",
+    "getRecentReconciliations",
+    "getReconciliationSummary",
+    "manualMatchPayment",
+    "matchPayments",
+    "parseStatement"
+  ],
+  "routes.html": [
+    "getAreaWiseBreakdown",
+    "getAreas",
+    "getUsers",
+    "optimizeRoute",
+    "saveRoute"
+  ],
+  "smart-import.html": [
+    "autoCreatePendingEntities",
+    "bulkResolveErrors",
+    "commitImport",
+    "deleteImportRecord",
+    "detectNewEntities",
+    "detectSpellingDuplicates",
+    "finalizePendingEntity",
+    "getImportHistory",
+    "getPendingEntities",
+    "parseImport",
+    "validateImportRows"
+  ],
+  "suppliers.html": [
+    "addSupplier",
+    "getActiveProducts",
+    "getStockSummary",
+    "getSupplierPayments",
+    "getSuppliers",
+    "getSupplyLog",
+    "recordSupplierPayment",
+    "recordSupply"
+  ],
+  "whatsapp.html": [
+    "createWaTemplate",
+    "deleteWaTemplate",
+    "getWaNotifications",
+    "getWaTemplates",
+    "sendBulkBillNotifications",
+    "sendWaMedia",
+    "sendWaMessage",
+    "updateWaTemplate"
+  ]
+}

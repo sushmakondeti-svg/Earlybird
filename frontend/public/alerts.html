@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EarlyBird — Alerts</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        .alert-item {
+            background: #fff;
+            border: 1px solid var(--bd);
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all .2s
+        }
+
+        .alert-item.unread {
+            border-left: 4px solid var(--pri);
+            background: #f0f4ff
+        }
+
+        .alert-item .info {
+            flex: 1
+        }
+
+        .alert-item .type {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-right: 6px
+        }
+
+        .type-FINANCIAL {
+            background: #fef3c7;
+            color: #92400e
+        }
+
+        .type-OPERATIONAL {
+            background: #dbeafe;
+            color: #1e40af
+        }
+
+        .type-SUPPLY {
+            background: #d1fae5;
+            color: #065f46
+        }
+
+        .type-ADMIN {
+            background: #ede9fe;
+            color: #5b21b6
+        }
+
+        .alert-item .time {
+            font-size: 11px;
+            color: var(--muted)
+        }
+
+        .alert-item .msg {
+            font-size: 13px;
+            margin-top: 4px
+        }
+
+        .alert-actions button {
+            margin-left: 6px;
+            padding: 4px 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600
+        }
+
+        .btn-read {
+            background: #dbeafe;
+            color: #1e40af
+        }
+
+        .btn-dismiss {
+            background: #fee2e2;
+            color: #991b1b
+        }
+
+        .trigger-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 12px
+        }
+
+        .trigger-btn {
+            background: #fff;
+            border: 1px solid var(--bd);
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: all .2s
+        }
+
+        .trigger-btn:hover {
+            background: var(--pri-lt);
+            border-color: var(--pri)
+        }
+
+        .trigger-btn .emoji {
+            font-size: 10px;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            display: inline-block;
+            margin-bottom: 8px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            border: 1px solid var(--bd);
+            color: #475569;
+            background: #f8fafc
+        }
+
+        .trigger-btn .label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #334155
+        }
+
+        .trigger-note {
+            margin-top: 12px;
+            font-size: 12px;
+            color: var(--muted)
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+            align-items: center
+        }
+
+        .filter-bar select,
+        .filter-bar input {
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--bd);
+            font-size: 12px
+        }
+
+        .trigger-tools {
+            margin-top: 16px;
+            display: grid;
+            gap: 12px
+        }
+
+        .trigger-config-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 8px
+        }
+
+        .trigger-config-grid .fi label {
+            font-size: 11px;
+            color: var(--muted)
+        }
+
+        .trigger-config-grid .fi input,
+        .trigger-config-grid .fi select {
+            width: 100%;
+            padding: 7px 9px;
+            border-radius: 8px;
+            border: 1px solid var(--bd);
+            font-size: 12px
+        }
+
+        .trigger-meta {
+            font-size: 12px;
+            color: var(--muted)
+        }
+
+        .trigger-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px
+        }
+
+        .trigger-table th,
+        .trigger-table td {
+            border-bottom: 1px solid var(--bd);
+            text-align: left;
+            padding: 8px
+        }
+
+        .trigger-status {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 700
+        }
+
+        .trigger-status.SUCCESS {
+            background: #dcfce7;
+            color: #166534
+        }
+
+        .trigger-status.FAILED {
+            background: #fee2e2;
+            color: #991b1b
+        }
+
+        .trigger-status.RUNNING {
+            background: #dbeafe;
+            color: #1e40af
+        }
+
+        .trigger-status.SKIPPED {
+            background: #fef3c7;
+            color: #92400e
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-shell">
+        <div class="app-header">
+            <div class="logo">🔔 EarlyBird <span>Alerts</span></div>
+            <div class="header-actions">
+                <span id="unreadBadge"
+                    style="background:var(--err);color:#fff;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:700"></span>
+                <span id="userInfo" style="font-size:11px;color:#94a3b8"></span>
+                <button onclick="window.location.href='/'">Home</button>
+                <button onclick="Auth.signOut()">Sign Out</button>
+            </div>
+        </div>
+
+        <div class="tab-bar">
+            <div class="tab act" data-tab="pInbox">📥 Inbox</div>
+            <div class="tab" data-tab="pTriggers">⚡ Triggers</div>
+            <div class="tab" data-tab="pSummary">📊 Summary</div>
+            <div class="tab" data-tab="pStats">📈 Stats</div>
+        </div>
+
+        <!-- INBOX -->
+        <div class="panel show" id="pInbox" style="padding:24px">
+            <div class="filter-bar">
+                <select id="fStatus" onchange="loadAlerts()">
+                    <option value="">All Status</option>
+                    <option value="UNREAD">Unread</option>
+                    <option value="READ">Read</option>
+                    <option value="DISMISSED">Dismissed</option>
+                </select>
+                <select id="fType" onchange="loadAlerts()">
+                    <option value="">All Types</option>
+                    <option value="HIGH_BALANCE">High Balance</option>
+                    <option value="OVERDUE_40">Overdue 40d</option>
+                    <option value="CONSECUTIVE_MISS">Consecutive Miss</option>
+                    <option value="DELIVERY_DELAYED">Delivery Delayed</option>
+                    <option value="LOW_STOCK">Low Stock</option>
+                    <option value="NEW_REQUEST">New Request</option>
+                </select>
+                <button class="btn bp" onclick="loadAlerts()">Refresh</button>
+            </div>
+            <div id="alertList">
+                <div class="ld">
+                    <div class="sp"></div> Loading...
+                </div>
+            </div>
+        </div>
+        <!-- TRIGGERS -->
+        <div class="panel" id="pTriggers" style="padding:24px">
+            <h2>Alert Triggers</h2>
+            <p style="color:var(--muted);font-size:13px">Click a trigger to scan data and generate alerts automatically.</p>
+            <div class="trigger-grid">
+                <div class="trigger-btn" onclick="runTrigger('high-balance')"><span class="emoji">financial</span><span class="label">High Balance</span></div>
+                <div class="trigger-btn" onclick="runTrigger('overdue-40')"><span class="emoji">financial</span><span class="label">Overdue 40 Days</span></div>
+                <div class="trigger-btn" onclick="runTrigger('consecutive-misses')"><span class="emoji">ops</span><span class="label">Consecutive Misses</span></div>
+                <div class="trigger-btn" onclick="runTrigger('delivery-delayed')"><span class="emoji">ops</span><span class="label">Delivery Delayed</span></div>
+                <div class="trigger-btn" onclick="runTrigger('low-stock')"><span class="emoji">supply</span><span class="label">Low Stock</span></div>
+                <div class="trigger-btn" onclick="runMorning()"><span class="emoji">batch</span><span class="label">Run Morning Alerts</span></div>
+                <div class="trigger-btn" onclick="runEvening()"><span class="emoji">batch</span><span class="label">Run Evening Alerts</span></div>
+                <div class="trigger-btn" onclick="setupTriggers()"><span class="emoji">setup</span><span class="label">Setup Auto-Triggers</span></div>
+            </div>
+            <div class="C" style="padding:14px;margin-top:12px">
+                <h3 style="margin:0">Manual Trigger Options</h3>
+                <div class="trigger-config-grid" style="margin-top:10px">
+                    <div class="fi"><label>Low Stock Date</label><input id="tgLowStockDate" type="date"></div>
+                    <div class="fi"><label>Low Stock Threshold %</label><input id="tgLowStockThreshold" type="number" min="1" max="100" value="80"></div>
+                </div>
+                <div class="trigger-note">These options are used only for the <b>Low Stock</b> trigger run.</div>
+            </div>
+
+            <div class="trigger-tools">
+                <div class="C" style="padding:14px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                        <h3 style="margin:0">Scheduler Config</h3>
+                        <div class="trigger-meta" id="triggerMeta">-</div>
+                    </div>
+                    <div class="trigger-config-grid" style="margin-top:10px">
+                        <div class="fi"><label><input type="checkbox" id="tgEnabled"> Enabled</label></div>
+                        <div class="fi"><label>Timezone</label><input id="tgTimezone" placeholder="Asia/Kolkata"></div>
+                        <div class="fi"><label>Morning 6AM</label><input id="tgMorning" placeholder="0 6 * * *"></div>
+                        <div class="fi"><label>Mid Morning 8AM</label><input id="tgMidMorning" placeholder="0 8 * * *"></div>
+                        <div class="fi"><label>Evening 8PM</label><input id="tgEvening" placeholder="0 20 * * *"></div>
+                        <div class="fi"><label>Monthly 1st 10AM</label><input id="tgMonthly" placeholder="0 10 1 * *"></div>
+                        <div class="fi"><label>Auto Backup 2AM</label><input id="tgBackup" placeholder="0 2 * * *"></div>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+                        <button class="btn bp" onclick="saveTriggerConfig()">Save Config</button>
+                        <button class="btn" onclick="loadTriggerConfig()">Reload Config</button>
+                        <select id="tgRunJob">
+                            <option value="MORNING_6AM">MORNING_6AM</option>
+                            <option value="MID_MORNING_8AM">MID_MORNING_8AM</option>
+                            <option value="EVENING_8PM">EVENING_8PM</option>
+                            <option value="MONTHLY_1ST">MONTHLY_1ST</option>
+                            <option value="AUTO_BACKUP_2AM">AUTO_BACKUP_2AM</option>
+                        </select>
+                        <button class="btn bg" onclick="runScheduledJob()">Run Selected Job</button>
+                    </div>
+                </div>
+
+                <div class="C" style="padding:14px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                        <h3 style="margin:0">Recent Scheduler Runs</h3>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap">
+                            <select id="tgFilterJob">
+                                <option value="">All Jobs</option>
+                                <option value="MORNING_6AM">MORNING_6AM</option>
+                                <option value="MID_MORNING_8AM">MID_MORNING_8AM</option>
+                                <option value="EVENING_8PM">EVENING_8PM</option>
+                                <option value="MONTHLY_1ST">MONTHLY_1ST</option>
+                                <option value="AUTO_BACKUP_2AM">AUTO_BACKUP_2AM</option>
+                            </select>
+                            <select id="tgFilterStatus">
+                                <option value="">All Status</option>
+                                <option value="SUCCESS">SUCCESS</option>
+                                <option value="FAILED">FAILED</option>
+                                <option value="RUNNING">RUNNING</option>
+                                <option value="SKIPPED">SKIPPED</option>
+                            </select>
+                            <select id="tgHistLimit">
+                                <option value="20">20</option>
+                                <option value="50" selected>50</option>
+                                <option value="100">100</option>
+                            </select>
+                            <button class="btn" onclick="loadTriggerHistory()">Refresh History</button>
+                        </div>
+                    </div>
+                    <div style="margin-top:10px;overflow:auto">
+                        <table class="trigger-table">
+                            <thead>
+                                <tr>
+                                    <th>When</th>
+                                    <th>Job</th>
+                                    <th>Status</th>
+                                    <th>Source</th>
+                                    <th>Duration</th>
+                                    <th>Info</th>
+                                </tr>
+                            </thead>
+                            <tbody id="triggerHistoryRows">
+                                <tr><td colspan="6" style="color:var(--muted)">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- SUMMARY -->
+        <div class="panel" id="pSummary" style="padding:24px">
+            <h2>📊 Daily Summary</h2>
+            <div class="kpis" id="summaryKPIs">
+                <div class="ld">
+                    <div class="sp"></div> Loading...
+                </div>
+            </div>
+            <div style="margin-top:20px">
+                <h3>🌅 Morning Summary</h3>
+                <div id="morningSummary" class="C" style="padding:16px">—</div>
+            </div>
+            <div style="margin-top:16px">
+                <h3>🌇 Evening Summary</h3>
+                <div id="eveningSummary" class="C" style="padding:16px">—</div>
+            </div>
+            <div style="margin-top:16px">
+                <h3>💰 Monthly Revenue</h3>
+                <div id="revenueSummary" class="C" style="padding:16px">—</div>
+            </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="panel" id="pStats" style="padding:24px">
+            <h2>📈 Alert Statistics</h2>
+            <div class="kpis" id="alertStatsKPIs">
+                <div class="ld">
+                    <div class="sp"></div> Loading...
+                </div>
+            </div>
+            <div class="C" style="margin-top:16px">
+                <h3>By Type</h3>
+                <div id="alertsByType"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="ta" id="toasts"></div>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/utils.js"></script>
+    <script>
+        function isTriggerTabVisible() {
+            return $('pTriggers') && $('pTriggers').classList.contains('show');
+        }
+
+        async function init() {
+            const user = await Auth.init();
+            if (!user) { window.location.href = '/'; return; }
+            $('userInfo').textContent = user.email;
+            setupTabs();
+            setTriggerControlHandlers();
+            if ($('tgLowStockDate')) $('tgLowStockDate').value = new Date().toISOString().slice(0, 10);
+            loadAlerts();
+            loadUnreadCount();
+        }
+
+        function setupTabs() {
+            document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(x => x.classList.remove('act'));
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('show'));
+                $(t.dataset.tab).classList.add('show');
+                t.classList.add('act');
+                if (t.dataset.tab === 'pTriggers') loadTriggerOps();
+                if (t.dataset.tab === 'pSummary') loadSummaries();
+                if (t.dataset.tab === 'pStats') loadAlertStats();
+            }));
+        }
+
+        function setTriggerControlHandlers() {
+            ['tgFilterJob', 'tgFilterStatus', 'tgHistLimit'].forEach((id) => {
+                const el = $(id);
+                if (!el) return;
+                el.addEventListener('change', () => {
+                    if (isTriggerTabVisible()) loadTriggerHistory();
+                });
+            });
+        }
+
+        async function loadUnreadCount() {
+            try {
+                const r = await API.getUnreadAlertCount();
+                $('unreadBadge').textContent = r.count + ' unread';
+            } catch (_e) { }
+        }
+
+        async function loadAlerts() {
+            try {
+                const params = {};
+                if ($('fStatus').value) params.status = $('fStatus').value;
+                if ($('fType').value) params.type = $('fType').value;
+                const alerts = await API.getAlerts(params);
+                if (!alerts.length) {
+                    $('alertList').innerHTML = '<div class="muted" style="text-align:center;padding:40px">No alerts found</div>';
+                    return;
+                }
+                $('alertList').innerHTML = alerts.map(a => `
+                    <div class="alert-item ${a.status === 'UNREAD' || !a.status ? 'unread' : ''}">
+                        <div class="info">
+                            <span class="type type-${a.category || 'ADMIN'}">${a.type || 'ALERT'}</span>
+                            <span class="time">${new Date(a.createdAt).toLocaleString()}</span>
+                            <div class="msg">${a.customerId ? 'Customer: ' + a.customerId : ''} ${a.data ? JSON.stringify(a.data).slice(0, 120) : ''}</div>
+                        </div>
+                        <div class="alert-actions">
+                            ${a.status !== 'READ' ? `<button class="btn-read" onclick="markRead('${a.alertId}')">Read</button>` : ''}
+                            ${a.status !== 'DISMISSED' ? `<button class="btn-dismiss" onclick="dismissIt('${a.alertId}')">Dismiss</button>` : ''}
+                        </div>
+                    </div>`).join('');
+            } catch (e) {
+                $('alertList').innerHTML = `<div style="color:var(--err)">${e.message}</div>`;
+            }
+        }
+
+        async function markRead(id) {
+            try {
+                await API.markAlertRead(id);
+                toast('Marked read', 'ok');
+                loadAlerts();
+                loadUnreadCount();
+            } catch (e) { alert(e.message); }
+        }
+
+        async function dismissIt(id) {
+            try {
+                await API.dismissAlert(id);
+                toast('Dismissed', 'ok');
+                loadAlerts();
+                loadUnreadCount();
+            } catch (e) { alert(e.message); }
+        }
+
+        async function runTrigger(type) {
+            try {
+                let r;
+                if (type === 'high-balance') r = await API.triggerHighBalance();
+                else if (type === 'overdue-40') r = await API.triggerOverdue40();
+                else if (type === 'consecutive-misses') r = await API.triggerConsecutiveMisses();
+                else if (type === 'delivery-delayed') r = await API.triggerDeliveryDelayed();
+                else if (type === 'low-stock') {
+                    const options = {};
+                    const dateVal = ($('tgLowStockDate')?.value || '').trim();
+                    const thresholdVal = Number(($('tgLowStockThreshold')?.value || '').trim());
+                    if (dateVal) options.date = dateVal;
+                    if (Number.isFinite(thresholdVal) && thresholdVal > 0) options.thresholdPct = thresholdVal;
+                    r = await API.triggerLowStock(options);
+                }
+                else throw new Error('Unsupported trigger type: ' + type);
+                toast(`Generated ${r.generated || 0} alerts`, 'ok');
+                loadAlerts();
+                loadUnreadCount();
+                if (isTriggerTabVisible()) loadTriggerHistory();
+            } catch (e) { alert(e.message); }
+        }
+
+        async function runMorning() {
+            try {
+                await API.runMorningAlerts();
+                toast('Morning alerts run', 'ok');
+                if (isTriggerTabVisible()) loadTriggerHistory();
+                loadAlerts();
+                loadUnreadCount();
+            } catch (e) { alert(e.message); }
+        }
+
+        async function runEvening() {
+            try {
+                await API.runEveningAlerts();
+                toast('Evening alerts run', 'ok');
+                if (isTriggerTabVisible()) loadTriggerHistory();
+                loadAlerts();
+                loadUnreadCount();
+            } catch (e) { alert(e.message); }
+        }
+
+        async function setupTriggers() {
+            try {
+                await API.setupAlertTriggers();
+                toast('Triggers configured', 'ok');
+                if (isTriggerTabVisible()) loadTriggerOps();
+            } catch (e) { alert(e.message); }
+        }
+
+        function summarizeResult(result) {
+            if (result == null) return '-';
+            if (typeof result !== 'object') return String(result);
+            if (result.error) return String(result.error);
+            if (result.reason) return String(result.reason);
+            if (result.name && result.durationMs !== undefined) {
+                return `${result.name} ${result.durationMs}ms`;
+            }
+            const keys = Object.keys(result).slice(0, 3);
+            if (!keys.length) return '-';
+            return keys.map(k => `${k}=${JSON.stringify(result[k]).slice(0, 40)}`).join(' | ');
+        }
+
+        function renderHistoryRows(runs) {
+            if (!runs || !runs.length) {
+                $('triggerHistoryRows').innerHTML = '<tr><td colspan="6" style="color:var(--muted)">No scheduler runs found</td></tr>';
+                return;
+            }
+
+            $('triggerHistoryRows').innerHTML = runs.map(r => {
+                const status = String(r.status || 'UNKNOWN').toUpperCase();
+                const info = r.errorMessage ? esc(String(r.errorMessage)) : esc(summarizeResult(r.result));
+                return `
+                    <tr>
+                        <td>${new Date(r.startedAt).toLocaleString()}</td>
+                        <td>${esc(r.jobName || '-')}</td>
+                        <td><span class="trigger-status ${status}">${status}</span></td>
+                        <td>${esc(r.source || '-')}</td>
+                        <td>${Number(r.durationMs || 0)} ms</td>
+                        <td>${info}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function loadTriggerConfig() {
+            try {
+                const [cfg, status] = await Promise.all([API.getTriggerConfig(), API.getTriggerStatus()]);
+                $('tgEnabled').checked = cfg.enabled !== false;
+                $('tgTimezone').value = cfg.timezone || 'Asia/Kolkata';
+                const sc = cfg.schedules || {};
+                $('tgMorning').value = sc.MORNING_6AM || '';
+                $('tgMidMorning').value = sc.MID_MORNING_8AM || '';
+                $('tgEvening').value = sc.EVENING_8PM || '';
+                $('tgMonthly').value = sc.MONTHLY_1ST || '';
+                $('tgBackup').value = sc.AUTO_BACKUP_2AM || '';
+
+                const startedAt = status.startedAt ? new Date(status.startedAt).toLocaleString() : '-';
+                $('triggerMeta').textContent = `State: ${status.enabled ? 'Running' : 'Stopped'} | Jobs: ${status.jobCount || 0} | Started: ${startedAt}`;
+            } catch (e) {
+                $('triggerMeta').textContent = `Scheduler config unavailable: ${e.message}`;
+            }
+        }
+
+        async function saveTriggerConfig() {
+            try {
+                const payload = {
+                    enabled: $('tgEnabled').checked,
+                    timezone: ($('tgTimezone').value || '').trim(),
+                    schedules: {
+                        MORNING_6AM: ($('tgMorning').value || '').trim(),
+                        MID_MORNING_8AM: ($('tgMidMorning').value || '').trim(),
+                        EVENING_8PM: ($('tgEvening').value || '').trim(),
+                        MONTHLY_1ST: ($('tgMonthly').value || '').trim(),
+                        AUTO_BACKUP_2AM: ($('tgBackup').value || '').trim()
+                    }
+                };
+                await API.updateTriggerConfig(payload);
+                toast('Trigger config saved', 'ok');
+                await loadTriggerConfig();
+                await loadTriggerHistory();
+            } catch (e) {
+                alert(e.message);
+            }
+        }
+
+        async function runScheduledJob() {
+            try {
+                const job = $('tgRunJob').value;
+                if (!job) throw new Error('Select a job first');
+                await API.runTriggerJob(job);
+                toast(`Ran ${job}`, 'ok');
+                await loadTriggerHistory();
+                loadAlerts();
+                loadUnreadCount();
+            } catch (e) {
+                alert(e.message);
+            }
+        }
+
+        async function loadTriggerHistory() {
+            try {
+                const params = { limit: Number($('tgHistLimit').value || 50) };
+                if ($('tgFilterJob').value) params.job = $('tgFilterJob').value;
+                if ($('tgFilterStatus').value) params.status = $('tgFilterStatus').value;
+                const data = await API.getTriggerHistory(params);
+                renderHistoryRows(data.runs || []);
+            } catch (e) {
+                $('triggerHistoryRows').innerHTML = `<tr><td colspan="6" style="color:var(--err)">${esc(e.message)}</td></tr>`;
+            }
+        }
+
+        async function loadTriggerOps() {
+            await Promise.all([loadTriggerConfig(), loadTriggerHistory()]);
+        }
+
+        async function loadSummaries() {
+            try {
+                const [m, e, r] = await Promise.all([API.getDailyMorningSummary(), API.getDailyEveningSummary(), API.getMonthlyRevenueSummary()]);
+                $('summaryKPIs').innerHTML = `
+                    <div class="kpi"><div class="l">Today's Deliveries</div><div class="v" style="color:var(--pri)">${m.totalDeliveries}</div></div>
+                    <div class="kpi"><div class="l">Pending</div><div class="v" style="color:var(--warn)">${m.pendingDeliveries}</div></div>
+                    <div class="kpi"><div class="l">Active Subs</div><div class="v" style="color:var(--ok)">${m.activeSubscriptions}</div></div>
+                    <div class="kpi"><div class="l">Overdue Custs</div><div class="v" style="color:var(--err)">${m.overdueCustomers}</div></div>`;
+                $('morningSummary').innerHTML = `<b>Date:</b> ${m.date} | <b>Total Deliveries:</b> ${m.totalDeliveries} | <b>Pending:</b> ${m.pendingDeliveries} | <b>Active Subs:</b> ${m.activeSubscriptions}`;
+                $('eveningSummary').innerHTML = `<b>Date:</b> ${e.date} | <b>Completed:</b> ${e.completed} | <b>Pending:</b> ${e.pending} | <b>Qty Delivered:</b> ${e.totalQtyDelivered}`;
+                $('revenueSummary').innerHTML = `<b>Month:</b> ${r.month} | <b>Billed:</b> Rs ${fmt(r.totalBilled)} | <b>Collected:</b> Rs ${fmt(r.totalCollected)} | <b>Outstanding:</b> Rs ${fmt(r.outstanding)}`;
+            } catch (e) {
+                $('summaryKPIs').innerHTML = `<div style="color:var(--err)">${e.message}</div>`;
+            }
+        }
+
+        async function loadAlertStats() {
+            try {
+                const s = await API.getAlertStats();
+                $('alertStatsKPIs').innerHTML = `
+                    <div class="kpi"><div class="l">Total</div><div class="v">${s.total}</div></div>
+                    <div class="kpi"><div class="l">Unread</div><div class="v" style="color:var(--err)">${s.unread}</div></div>
+                    <div class="kpi"><div class="l">Read</div><div class="v" style="color:var(--ok)">${s.read}</div></div>
+                    <div class="kpi"><div class="l">Dismissed</div><div class="v" style="color:var(--muted)">${s.dismissed}</div></div>`;
+                let h = '<table><thead><tr><th>Type</th><th>Count</th></tr></thead><tbody>';
+                Object.entries(s.byType || {}).forEach(([t, c]) => {
+                    h += `<tr><td>${esc(t)}</td><td><b>${c}</b></td></tr>`;
+                });
+                h += '</tbody></table>';
+                $('alertsByType').innerHTML = h;
+            } catch (e) {
+                $('alertStatsKPIs').innerHTML = `<div style="color:var(--err)">${e.message}</div>`;
+            }
+        }
+
+        init();
+    </script>
+</body>
+
+</html>
+
+

@@ -1,0 +1,185 @@
+{
+  "generatedAt": "2026-02-14T22:05:19.371Z",
+  "phase": "A7a Baseline Certification Pass (non-final)",
+  "commitSha": "UNKNOWN",
+  "baselineEvidenceReady": true,
+  "staticSecurity": {
+    "scannedFile": "serve-local-v7.js",
+    "totalRoutesDetected": 222,
+    "mutatingRoutesDetected": 128,
+    "mutatingDecoratorUnguarded": 32,
+    "authSignals": {
+      "allowInsecureDevJwtFlag": true,
+      "nonProdInsecureFallbackDefault": true,
+      "publicMutationAllowlistDefined": true
+    },
+    "hardeningMiddlewareSignals": {
+      "helmet": false,
+      "rateLimit": false,
+      "csrf": false
+    },
+    "sampleUnguardedMutations": [
+      {
+        "method": "POST",
+        "endpoint": "/api/auth/check-role",
+        "guarded": false
+      },
+      {
+        "method": "POST",
+        "endpoint": "/api/auth/invalidate-cache",
+        "guarded": false
+      },
+      {
+        "method": "POST",
+        "endpoint": "/api/subscriptions",
+        "guarded": false
+      },
+      {
+        "method": "PUT",
+        "endpoint": "/api/subscriptions/:id/status",
+        "guarded": false
+      },
+      {
+        "method": "POST",
+        "endpoint": "/api/subscriptions/templates/apply",
+        "guarded": false
+      },
+      {
+        "method": "POST",
+        "endpoint": "/api/billing/payment",
+        "guarded": false
+      },
+      {
+        "method": "POST",
+        "endpoint": "/api/deliveries/generate",
+        "guarded": false
+      },
+      {
+        "method": "POST",
+        "endpoint": "/api/deliveries",
+        "guarded": false
+      },
+      {
+        "method": "POST",
+        "endpoint": "/api/subscriptions/:id/override",
+        "guarded": false
+      },
+      {
+        "method": "POST",
+        "endpoint": "/api/subscriptions/:id/pause-range",
+        "guarded": false
+      },
+      {
+        "method": "PUT",
+        "endpoint": "/api/subscriptions/:id/day-qty",
+        "guarded": false
+      },
+      {
+        "method": "DELETE",
+        "endpoint": "/api/subscriptions/:id/override/:date",
+        "guarded": false
+      }
+    ]
+  },
+  "dependencyAudit": {
+    "status": "UNAVAILABLE",
+    "code": 0,
+    "stderr": ""
+  },
+  "loadProfile": {
+    "routes": [
+      {
+        "name": "auth.users.me",
+        "endpoint": "/users/me",
+        "method": "GET",
+        "totalRequests": 150,
+        "concurrency": 10,
+        "ok": 150,
+        "error": 0,
+        "errorRatePct": 0,
+        "throughputReqPerSec": 1093.35,
+        "latencyMs": {
+          "avg": 9.06,
+          "p50": 8.26,
+          "p95": 18.76,
+          "p99": 19.56,
+          "max": 19.67
+        },
+        "statusBuckets": {
+          "200": 150
+        }
+      },
+      {
+        "name": "billing.list",
+        "endpoint": "/billing?month=2026-02&customerId=CUST_P10_1771106718373",
+        "method": "GET",
+        "totalRequests": 150,
+        "concurrency": 10,
+        "ok": 150,
+        "error": 0,
+        "errorRatePct": 0,
+        "throughputReqPerSec": 1203,
+        "latencyMs": {
+          "avg": 8.29,
+          "p50": 8.06,
+          "p95": 10.78,
+          "p99": 10.89,
+          "max": 10.92
+        },
+        "statusBuckets": {
+          "200": 150
+        }
+      },
+      {
+        "name": "deliveries.list",
+        "endpoint": "/deliveries?date=2026-02-14&customerId=CUST_P10_1771106718373",
+        "method": "GET",
+        "totalRequests": 150,
+        "concurrency": 10,
+        "ok": 150,
+        "error": 0,
+        "errorRatePct": 0,
+        "throughputReqPerSec": 1070.75,
+        "latencyMs": {
+          "avg": 9.32,
+          "p50": 8.17,
+          "p95": 24.22,
+          "p99": 24.3,
+          "max": 24.52
+        },
+        "statusBuckets": {
+          "200": 150
+        }
+      },
+      {
+        "name": "requests.pending",
+        "endpoint": "/requests/pending",
+        "method": "GET",
+        "totalRequests": 150,
+        "concurrency": 10,
+        "ok": 150,
+        "error": 0,
+        "errorRatePct": 0,
+        "throughputReqPerSec": 968.48,
+        "latencyMs": {
+          "avg": 10.31,
+          "p50": 9.74,
+          "p95": 15.15,
+          "p99": 15.73,
+          "max": 15.83
+        },
+        "statusBuckets": {
+          "200": 150
+        }
+      }
+    ]
+  },
+  "backupRestore": {
+    "passed": true,
+    "backupId": "BK1771106719332",
+    "postBackupRolledBack": true,
+    "basePreserved": true,
+    "restoredFrom": "BK1771106719332",
+    "safetyBackup": "BK1771106719352"
+  }
+}

@@ -3,20 +3,18 @@ FROM node:18-slim
 
 WORKDIR /app
 
-# Copy function dependencies
-COPY functions/package.json functions/package-lock.json* ./functions/
-RUN cd functions && npm install --production
+# Copy package files
+COPY package.json package-lock.json* ./
 
-# Copy function code
-COPY functions/ ./functions/
-
-# Copy server
-COPY server.js .
-COPY package.json .
-
-# Install server dependencies
+# Install dependencies
 RUN npm install --production
 
-EXPOSE 8080
+# Copy public assets
+COPY public/ ./public/
 
-CMD ["node", "server.js"]
+# Copy server
+COPY serve-local-v7.js ./
+
+EXPOSE 5016
+
+CMD ["node", "serve-local-v7.js"]

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EarlyBird — Import/Export</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        .box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .box h3 {
+            margin-bottom: 10px;
+        }
+
+        .box p {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 200px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-shell">
+        <div class="app-header">
+            <div class="logo">🔃 EarlyBird <span>Data Tools</span></div>
+            <div class="header-actions">
+                <button onclick="window.location.href='/'">Home</button>
+            </div>
+        </div>
+
+        <div class="panel show" style="padding:24px; max-width:800px; margin:0 auto;">
+
+            <!-- EXPORT -->
+            <h2>📤 Export Data</h2>
+            <p class="muted">Download your data as CSV files for backup or analysis.</p>
+            <div class="fg" style="grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); margin-top:20px">
+                <div class="box">
+                    <h3>👥 Customers</h3>
+                    <button class="btn bp" onclick="doExport('CUSTOMERS')">Download CSV</button>
+                </div>
+                <div class="box">
+                    <h3>📦 Products</h3>
+                    <button class="btn bp" onclick="doExport('PRODUCTS')">Download CSV</button>
+                </div>
+                <div class="box">
+                    <h3>📍 Areas</h3>
+                    <button class="btn bp" onclick="doExport('AREAS')">Download CSV</button>
+                </div>
+                <div class="box">
+                    <h3>🔄 Subscriptions</h3>
+                    <button class="btn bp" onclick="doExport('SUBSCRIPTIONS')">Download CSV</button>
+                </div>
+                <div class="box">
+                    <h3>🚚 Deliveries</h3>
+                    <button class="btn bp" onclick="doExport('DELIVERIES')">Download (30d)</button>
+                </div>
+            </div>
+
+            <hr style="margin:40px 0; border:0; border-top:1px solid var(--border)">
+
+            <!-- IMPORT -->
+            <h2>📥 Import Data</h2>
+            <p class="muted">Paste CSV data to bulk import. <strong>Warning:</strong> This will overwrite existing
+                records with the same IDs.</p>
+
+            <div class="fg">
+                <div class="fi">
+                    <label>Data Type</label>
+                    <select id="impType">
+                        <option value="CUSTOMERS">Customers</option>
+                        <option value="PRODUCTS">Products</option>
+                        <option value="AREAS">Areas</option>
+                    </select>
+                </div>
+            </div>
+
+            <textarea id="csvInput"
+                placeholder="Paste CSV content here...&#10;customerId,name,mobile,address..."></textarea>
+
+            <div class="brow">
+                <button class="btn bg" onclick="doImport()">Start Import</button>
+                <button class="btn bm" onclick="$('csvInput').value=''">Clear</button>
+            </div>
+            <div id="impMsg" style="margin-top:10px"></div>
+
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/utils.js"></script>
+
+    <script>
+        async function doExport(type) {
+            try {
+                // Determine URL directly since API.exportData returns a Promise<JSON> usually, 
+                // but we want to trigger a browser download.
+                // Actually API.js logic: request() does res.json(). 
+                // We need a way to just open the URL.
+
+                const token = await Auth.getToken();
+                const url = (API.baseUrl || '/api') + '/import-export/export?type=' + type;
+
+                // Fetch with auth header to get blob
+                const res = await fetch(url, { headers: { 'Authorization': 'Bearer ' + token } });
+                if (!res.ok) throw new Error("Export failed");
+                const blob = await res.blob();
+
+                const a = document.createElement('a');
+                a.href = window.URL.createObjectURL(blob);
+                a.download = type.toLowerCase() + '.csv';
+                a.click();
+
+            } catch (e) { alert(e.message); }
+        }
+
+        async function doImport() {
+            const type = $('impType').value;
+            const data = $('csvInput').value.trim();
+            if (!data) return alert("Please paste CSV data");
+
+            $('impMsg').innerHTML = '<div class="ld"><div class="sp"></div> Importing...</div>';
+
+            try {
+                const res = await API.importData(type, data);
+                $('impMsg').innerHTML = `<span style="color:var(--ok)">✓ Imported ${res.count} rows successfully.</span>`;
+                toast('Import complete', 'ok');
+            } catch (e) {
+                $('impMsg').innerHTML = `<span style="color:var(--err)">${e.message}</span>`;
+            }
+        }
+    </script>
+</body>
+
+</html>

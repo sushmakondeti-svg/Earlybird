@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EarlyBird — Admin Dashboard</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/mastersheet.css">
+</head>
+
+<body>
+    <div class="app-shell">
+
+        <!-- ═══ HEADER ═══ -->
+        <div class="app-header">
+            <div class="logo">🐄 EarlyBird <span>Admin</span></div>
+            <div class="header-actions">
+                <span id="userInfo" style="font-size:11px; color:#94a3b8"></span>
+                <button onclick="Auth.signOut()">Sign Out</button>
+            </div>
+        </div>
+
+        <!-- ═══ TABS ═══ -->
+        <div class="tab-bar" id="tabBar">
+            <div class="tab act" data-tab="pGrid">📊 Grid</div>
+            <div class="tab" data-tab="pMonitor">📈 Monitor</div>
+            <div class="tab" data-tab="pAreas">📍 Areas</div>
+            <div class="tab" data-tab="pProducts">🥛 Products</div>
+            <div class="tab" data-tab="pUsers">👥 Users</div>
+            <div class="tab" data-tab="pTrack">🔍 Track</div>
+            <div class="tab" data-tab="pAnalytics">📉 Analytics</div>
+            <div class="tab" data-tab="pRequests" onclick="loadRequests()">📝 Requests <span id="reqBadge"
+                    style="background:var(--err);color:#fff;padding:2px 6px;border-radius:10px;font-size:10px;display:none">0</span>
+            </div>
+            <div class="tab admin-only" data-tab="settings" onclick="showTab('settings')">Settings</div>
+            <div class="tab" style="margin-left:auto;background:var(--pri);color:#fff;border:none"
+                onclick="openNewCustModal()">➕ Add Customer</div>
+        </div>
+
+        <!-- ═══ KPI BAR (GAS STYLE) ═══ -->
+        <div class="kpi-hdr-bar" id="kpiBar">
+            <div class="kh-item">CUSTOMERS <span id="kpiCust">-</span></div>
+            <div class="kh-item">ACTIVE <span id="kpiActive">-</span></div>
+            <div class="kh-item rd">OVERDUE <span id="kpiOverdue">-</span></div>
+            <div class="kh-item rd">TOTAL OUTSTANDING <span id="kpiOut">-</span></div>
+            <div class="kh-item bl">TODAY DELIVERY <span id="kpiTodayTotal">-</span></div>
+            <div class="kh-item gn">TODAY DONE <span id="kpiTodayDone">-</span></div>
+            <div class="kh-item">MONTH BILL <span id="kpiBill">-</span></div>
+            <div class="kh-item gn">MONTH PAID <span id="kpiPaid">-</span></div>
+        </div>
+
+        <!-- ═══ TOOLBAR (GAS STYLE) ═══ -->
+        <div class="toolbar-v2" id="gridToolbar">
+            <!-- Row 1: Filters -->
+            <div class="t-row t-filters">
+                <input class="tb-search" id="searchBox" placeholder="🔍 Search name, mobile, area..."
+                    oninput="loadGrid()">
+                <select class="tb-sel" id="areaSel" onchange="loadGrid()">
+                    <option value="">All Areas</option>
+                </select>
+                <select class="tb-sel" id="shiftSel" onchange="loadGrid()">
+                    <option value="">All Shifts</option>
+                    <option value="MORNING">Morning</option>
+                    <option value="EVENING">Evening</option>
+                </select>
+                <select class="tb-sel" id="dboySel" onchange="loadGrid()">
+                    <option value="">All D-Boys</option>
+                </select>
+                <select class="tb-sel" id="statusSel" onchange="loadGrid()">
+                    <option value="">All Status</option>
+                    <option value="ACTIVE">Active</option>
+                    <option value="PAUSED">Paused</option>
+                    <option value="STOPPED">Stopped</option>
+                </select>
+                <select class="tb-sel" id="productSel" onchange="loadGrid()">
+                    <option value="">All Products</option>
+                </select>
+                <select class="tb-sel" id="monthSel" onchange="loadGrid()"></select>
+
+                <div style="margin-left:auto; display:flex; gap:8px">
+                    <button class="t-badge-btn gn" onclick="sendAllBills()">📨 Send All Bills</button>
+                    <button class="t-badge-btn yw" onclick="showPendingBills()">💰 Pending Bills</button>
+                    <button class="t-badge-btn rd" onclick="showOverdue()">🚨 Overdue <span
+                            id="badgeOverdue">0</span></button>
+                    <button class="t-badge-btn bl" onclick="showRequests()">📝 Requests <span
+                            id="badgeReq">0</span></button>
+                </div>
+            </div>
+
+            <!-- Row 2: Actions -->
+            <div class="t-row t-actions">
+                <button class="t-act-btn gn" onclick="doExport()">↓ Export</button>
+                <button class="t-act-btn yw" onclick="doImport()">↑ Import</button>
+                <button class="t-act-btn bl" onclick="toggleAdvancedFilter()">⚡ Filter</button>
+
+                <div class="t-pg">
+                    <button onclick="prevPage()">◀</button>
+                    <span id="pgInfo">Page 1</span>
+                    <button onclick="nextPage()">▶</button>
+                </div>
+
+                <div class="t-count" id="rowCounter">0 Customers</div>
+
+                <button class="t-add-btn" onclick="openNewCustModal()">+ Add Customer</button>
+            </div>
+        </div>
+
+        <!-- ═══ GRID PANEL ═══ -->
+        <div class="panel show" id="pGrid">
+            <div class="ld" id="gridLoading">
+                <div class="sp"></div> Loading data...
+            </div>
+            <div class="sheet-wrap" id="sheetWrap" style="display:none"></div>
+        </div>
+
+        <!-- ═══ MONITOR PANEL ═══ -->
+        <div class="panel" id="pMonitor" style="padding:24px">
+            <h2>📈 Monitor</h2>
+            <div id="monitorContent">
+                <div class="ld">
+                    <div class="sp"></div> Loading...
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ AREAS PANEL ═══ -->
+        <div class="panel" id="pAreas" style="padding:24px">
+            <h2>📍 Area Management</h2>
+            <div class="C" style="margin-top:16px">
+                <div class="fg">
+                    <div class="fi"><label>Area ID</label><input id="newAreaId" placeholder="e.g., AREA_01"></div>
+                    <div class="fi"><label>Name</label><input id="newAreaName" placeholder="Area name"></div>
+                </div>
+                <button class="btn bp" onclick="addArea()">+ Add Area</button>
+            </div>
+            <div id="areaList">
+                <div class="ld">
+                    <div class="sp"></div> Loading...
+                </div>
+            </div>
+            <!-- LEDGER MODAL -->
+            <div class="modal-bg" id="ledgerModal">
+                <div class="modal">
+                    <h3>📜 Payment History</h3>
+                    <div id="ledgerContent" style="max-height:400px;overflow-y:auto;margin-top:10px">
+                        <div class="ld">
+                            <div class="sp"></div> Loading...
+                        </div>
+                    </div>
+                    <div style="margin-top:16px;text-align:right">
+                        <button class="btn bm" onclick="$('#ledgerModal').classList.remove('open')">Close</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EDIT AREA MODAL -->
+            <div class="modal-bg" id="editAreaModal">
+                <div class="modal">
+                    <h3>Edit Area</h3>
+                    <div class="fi"><label>Area ID</label><input id="eaId" disabled style="background:#f1f5f9"></div>
+                    <div class="fi"><label>Name</label><input id="eaName"></div>
+                    <div style="margin-top:16px;display:flex;gap:8px">
+                        <button class="btn bp" onclick="saveAreaEdit()">Save Changes</button>
+                        <button class="btn bm" onclick="$('#editAreaModal').classList.remove('open')">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ PRODUCTS PANEL ═══ -->
+        <div class="panel" id="pProducts" style="padding:24px">
+            <h2>🥛 Product Management</h2>
+            <div class="C" style="margin-top:16px">
+                <div class="fg">
+                    <div class="fi"><label>Product ID</label><input id="newProdId" placeholder="e.g., COW_MILK"></div>
+                    <div class="fi"><label>Name</label><input id="newProdName" placeholder="Cow Milk"></div>
+                    <div class="fi"><label>Unit</label><input id="newProdUnit" placeholder="LTR" value="LTR"></div>
+                    <div class="fi"><label>Price</label><input id="newProdPrice" type="number" placeholder="70"></div>
+                    <div class="fi"><label>Category</label>
+                        <select id="newProdCat">
+                            <option>Dairy</option>
+                            <option>Bakery</option>
+                            <option>Vegetables</option>
+                            <option>Grocery</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn bp" onclick="addProduct()">+ Add Product</button>
+            </div>
+            <div id="prodList">
+                <div class="ld">
+                    <div class="sp"></div> Loading...
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ USERS PANEL ═══ -->
+        <div class="panel" id="pUsers" style="padding:24px">
+            <h2>👥 User Management</h2>
+            <div class="C" style="margin-top:16px">
+                <div class="fg">
+                    <div class="fi"><label>Email</label><input id="newUserEmail" type="email"
+                            placeholder="user@gmail.com"></div>
+                    <div class="fi"><label>Name</label><input id="newUserName" placeholder="Full Name"></div>
+                    <div class="fi"><label>Role</label>
+                        <select id="newUserRole">
+                            <option>DELIVERY</option>
+                            <option>MARKETING</option>
+                            <option>ADMIN</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn bp" onclick="addUser()">+ Add User</button>
+            </div>
+            <div id="userList">
+                <div class="ld">
+                    <div class="sp"></div> Loading...
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ REQUESTS PANEL ═══ -->
+        <div class="panel" id="pRequests" style="padding:24px">
+            <h2>📝 Customer Requests</h2>
+            <div style="margin-top:16px;display:flex;gap:10px">
+                <button class="btn bp" onclick="loadRequests()">⟳ Refresh</button>
+            </div>
+            <div id="reqList" style="margin-top:16px">
+                <div class="ld">
+                    <div class="sp"></div> Loading...
+                </div>
+            </div>
+        </div>
+        <!-- EDIT USER MODAL -->
+        <div class="modal-bg" id="editUserModal">
+            <div class="modal">
+                <h3>Edit User</h3>
+                <div class="fi"><label>Email</label><input id="euEmail" disabled style="background:#f1f5f9"></div>
+                <div class="fi"><label>Name</label><input id="euName"></div>
+                <div class="fi"><label>Role</label><select id="euRole">
+                        <option>DELIVERY</option>
+                        <option>MARKETING</option>
+                        <option>ADMIN</option>
+                    </select></div>
+                <div class="fi"><label>Status</label><select id="euStatus">
+                        <option>ACTIVE</option>
+                        <option>INACTIVE</option>
+                    </select></div>
+                <div style="margin-top:16px;display:flex;gap:8px">
+                    <button class="btn bp" onclick="saveUserEdit()">Save Changes</button>
+                    <button class="btn bm" onclick="$('#editUserModal').classList.remove('open')">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ TRACK PANEL ═══ -->
+    <div class="panel" id="pTrack" style="padding:24px">
+        <h2>🔍 Delivery Tracking</h2>
+        <div class="C" style="margin-top:16px">
+            <div class="fg">
+                <div class="fi"><label>Date</label><input id="trackDate" type="date"></div>
+                <div class="fi"><label>Delivery User</label><select id="trackUser">
+                        <option value="">All</option>
+                    </select></div>
+            </div>
+            <button class="btn bp" onclick="loadTracking()">Load</button>
+        </div>
+        <div id="trackContent"></div>
+    </div>
+
+    <!-- ═══ ANALYTICS PANEL ═══ -->
+    <div class="panel" id="pAnalytics">
+        <div class="an" id="analyticsContent">
+            <div class="ld">
+                <div class="sp"></div> Loading...
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ SETTINGS PANEL ═══ -->
+    <div class="panel" id="pSettings">
+        <div class="stg" id="cfgForm">
+            <div class="ld">
+                <div class="sp"></div> Loading...
+            </div>
+        </div>
+    </div>
+
+    </div><!-- end app-shell -->
+
+    <!-- ═══ CUSTOMER DETAIL MODAL ═══ -->
+    <div class="modal-bg" id="custDetailModal">
+        <div class="modal"><button class="mclose" onclick="closeModal()">×</button>
+            <div id="cdView">
+                <div class="ld">
+                    <div class="sp"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ NEW CUSTOMER MODAL (GAS STYLE) ═══ -->
+    <div class="modal-bg" id="newCustModal">
+        <div class="modal" style="max-width:800px">
+            <button class="mclose" onclick="closeModal()">×</button>
+            <h2 style="margin-bottom:20px; border-bottom:1px solid #e2e8f0; padding-bottom:10px">➕ Add New Customer</h2>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px">
+                <!-- Left Column -->
+                <div class="m-col">
+                    <div class="fi"><label>Full Name *</label><input id="ncName" placeholder="Customer Name"></div>
+                    <div class="fi"><label>Address</label><textarea id="ncAddr" rows="3"
+                            placeholder="Full address..."></textarea></div>
+                    <div class="fi"><label>Area *</label><select id="ncArea">
+                            <option value="">-- Select Area --</option>
+                        </select></div>
+                    <div class="fi"><label>Delivery Boy</label><select id="ncDboy">
+                            <option value="">-- Select D-Boy --</option>
+                        </select></div>
+                    <div class="fi"><label>Payment Mode</label>
+                        <select id="ncPay">
+                            <option value="CASH">CASH</option>
+                            <option value="UPI">UPI</option>
+                            <option value="BANK">BANK</option>
+                        </select>
+                    </div>
+                    <div class="fi"><label>Email (Optional)</label><input id="ncEmail" type="email"
+                            placeholder="email@gmail.com"></div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="m-col">
+                    <div class="fi"><label>Mobile Number *</label><input id="ncMobile" placeholder="10-digit mobile">
+                    </div>
+                    <div class="fi"><label>Sub Area / Landmark</label><input id="ncSubArea"
+                            placeholder="Near water tank, etc."></div>
+                    <div class="fi"><label>Marketing By</label><select id="ncMarket">
+                            <option value="">-- Select Agency/Person --</option>
+                        </select></div>
+                    <div class="fi"><label>Customer Status</label>
+                        <select id="ncStatus">
+                            <option value="TRIAL">TRIAL (7 Days)</option>
+                            <option value="REGULAR" selected>REGULAR</option>
+                        </select>
+                    </div>
+                    <div class="fi"><label>Starting Balance</label><input id="ncBal" type="number" value="0"></div>
+
+                    <!-- Widgets Row -->
+                    <div style="display:flex; gap:12px; margin-top:20px">
+                        <div class="m-widget" onclick="getGPS()">
+                            <div class="mw-icon">📍</div>
+                            <div class="mw-txt">GPS Location<br><span id="gpsStatus"
+                                    style="font-size:9px;color:var(--muted)">Not Set</span></div>
+                            <input type="hidden" id="ncLat"><input type="hidden" id="ncLng">
+                        </div>
+                        <div class="m-widget" onclick="takePhoto()">
+                            <div class="mw-icon">📷</div>
+                            <div class="mw-txt">House Photo<br><span id="photoStatus"
+                                    style="font-size:9px;color:var(--muted)">Not Captured</span></div>
+                            <input type="hidden" id="ncPhoto">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div
+                style="margin-top:30px; border-top:1px solid #e2e8f0; padding-top:20px; display:flex; justify-content: flex-end; gap:12px">
+                <button class="btn bm" style="padding:10px 24px" onclick="closeModal()">Cancel</button>
+                <button class="btn bp" style="padding:10px 32px; font-size:14px" onclick="createCustomer()">SAVE
+                    CUSTOMER</button>
+            </div>
+            <div id="ncMsg" style="margin-top:8px"></div>
+        </div>
+    </div>
+
+    <!-- ═══ GENERATE MODAL ═══ -->
+    <div class="modal-bg" id="genModal">
+        <div class="modal">
+            <button class="mclose" onclick="closeModal()">×</button>
+            <h2>⚡ Generate Deliveries</h2>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Create daily delivery records for all active
+                subscriptions.</p>
+            <div class="fg">
+                <div class="fi"><label>Date</label><input id="genDate" type="date"></div>
+                <div class="fi"><label>Shift</label><select id="genShift">
+                        <option value="">Both (Morning + Evening)</option>
+                        <option value="MORNING">Morning Only</option>
+                        <option value="EVENING">Evening Only</option>
+                    </select></div>
+            </div>
+            <div class="brow"><button class="btn bp" onclick="generateDel()">Generate Deliveries</button></div>
+
+            <hr style="margin:24px 0;border:0;border-top:1px solid #e2e8f0">
+
+            <h3>📄 Monthly Bills</h3>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Calculate bills for all customers based on
+                deliveries.</p>
+            <div class="fg">
+                <div class="fi"><label>Month</label><input id="genMonth" type="month"></div>
+            </div>
+            <div class="brow"><button class="btn bp" onclick="generateBills()">Generate Bills</button></div>
+
+            <div id="genMsg" style="margin-top:16px"></div>
+        </div>
+    </div>
+
+    <!-- ═══ ADD SUBSCRIPTION MODAL ═══ -->
+    <div class="modal-bg" id="addSubModal">
+        <div class="modal">
+            <button class="mclose" onclick="closeModal()">×</button>
+            <h2>➕ Add Subscription</h2>
+            <input type="hidden" id="asCid">
+            <div class="fg">
+                <div class="fi"><label>Product</label><select id="asProd"></select></div>
+                <div class="fi"><label>Qty</label><input id="asQty" type="number" value="1" min="0.5" step="0.5"></div>
+                <div class="fi"><label>Shift</label><select id="asShift">
+                        <option>MORNING</option>
+                        <option>EVENING</option>
+                    </select></div>
+            </div>
+            <div class="brow"><button class="btn bp" onclick="saveNewSub()">Add Subscription</button></div>
+        </div>
+    </div>
+
+    <!-- ═══ SUBSCRIPTION CALENDAR MODAL ═══ -->
+    <div class="modal-bg" id="subCalModal">
+        <div class="modal" style="max-width:600px">
+            <button class="mclose" onclick="closeModal()">×</button>
+            <h2 id="subCalTitle">📅 Subscription Calendar</h2>
+            <div id="subCalGrid" style="margin-top:12px"></div>
+            <div style="margin-top:10px;font-size:11px;color:var(--muted)">Tip: click a product entry on a day to add/edit override with reason.</div>
+        </div>
+    </div>
+
+    <!-- ═══ QUICK PAY MODAL ═══ -->
+        <!-- DAY OVERRIDE MODAL -->
+    <div class="modal-bg" id="dayOverrideModal">
+        <div class="modal" style="max-width:560px">
+            <button class="mclose" onclick="closeDayOverride()">×</button>
+            <h2 id="ovTitle">Day Override</h2>
+            <div id="ovMeta" style="font-size:11px;color:var(--muted);margin-bottom:10px"></div>
+
+            <div class="fg">
+                <div class="fi">
+                    <label>Action</label>
+                    <select id="ovAction" onchange="onOverrideActionChange()">
+                        <option value="QTY_CHANGE">Qty Change</option>
+                        <option value="SKIP">Skip Day</option>
+                        <option value="PAUSE">Pause Day</option>
+                        <option value="CLEAR_OVERRIDE">Clear Override</option>
+                    </select>
+                </div>
+                <div class="fi" id="ovQtyWrap">
+                    <label>Qty</label>
+                    <input id="ovQty" type="number" step="0.5" min="0">
+                </div>
+            </div>
+
+            <div class="fi">
+                <label>Reason</label>
+                <input id="ovReason" type="text" placeholder="Optional reason">
+            </div>
+
+            <div class="brow">
+                <button class="btn bp" id="ovSaveBtn" onclick="saveDayOverride()">Save</button>
+                <button class="btn bm" onclick="closeDayOverride()">Cancel</button>
+            </div>
+            <div id="ovMsg" style="margin-top:8px"></div>
+        </div>
+    </div>
+    <div class="modal-bg" id="payModal">
+        <div class="modal">
+            <button class="mclose" onclick="closeModal()">×</button>
+            <h2>₹ Record Payment</h2>
+            <div class="fg">
+                <input type="hidden" id="payCid">
+                <div class="fi"><label>Amount</label><input id="payAmt" type="number" step="1"></div>
+                <div class="fi"><label>Method</label><select id="payMethod">
+                        <option>CASH</option>
+                        <option>UPI</option>
+                        <option>BANK</option>
+                    </select></div>
+                <div class="fi"><label>Notes</label><input id="payNotes" type="text" placeholder="Optional notes...">
+                </div>
+            </div>
+            <div class="brow"><button class="btn bp" onclick="savePayment()">Record Payment</button></div>
+        </div>
+    </div>
+
+    <!-- ═══ TOASTS ═══ -->
+    <div class="ta" id="toasts"></div>
+
+    <!-- ═══ SCRIPTS ═══ -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/utils.js"></script>
+
+    <script>
+        /* ═══ STATE ═══ */
+        const _s = {
+            page: 1, pageSize: 50, gridData: null, role: null,
+            subCalCtx: null,
+            overrideCtx: null
+        };
+
+        /* ═══ INIT ═══ */
+        async function init() {
+            const user = await Auth.init();
+            if (!user) { window.location.href = '/'; return; }
+
+            $('userInfo').textContent = user.email;
+
+            // Populate month selector (last 12 months)
+            const sel = $('monthSel');
+            for (let i = 0; i < 12; i++) {
+                const d = new Date(); d.setMonth(d.getMonth() - i);
+                const m = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+                sel.innerHTML += '<option value="' + m + '">' + m + '</option>';
+            }
+
+            // Load Areas
+            try {
+                const areas = await API.getAreas();
+                const ncArea = $('ncArea');
+                const areaSel = $('areaSel');
+                areas.forEach(a => {
+                    const opt = '<option value="' + a.areaId + '">' + esc(a.name || a.areaId) + '</option>';
+                    if (ncArea) ncArea.innerHTML += opt;
+                    if (areaSel) areaSel.innerHTML += opt;
+                });
+            } catch (e) { console.error('Areas load error:', e); }
+
+            // Load Users (for D-Boys and Marketing)
+            try {
+                const users = await API.getUsers();
+                const dboySel = $('dboySel');
+                const ncDboy = $('ncDboy');
+                const ncMarket = $('ncMarket');
+                users.forEach(u => {
+                    if (u.role === 'DELIVERY') {
+                        const opt = '<option value="' + u.email + '">' + esc(u.name || u.email) + '</option>';
+                        if (dboySel) dboySel.innerHTML += opt;
+                        if (ncDboy) ncDboy.innerHTML += opt;
+                    }
+                    if (ncMarket) {
+                        ncMarket.innerHTML += '<option value="' + u.email + '">' + esc(u.name || u.email) + '</option>';
+                    }
+                });
+            } catch (e) { console.error('Users load error:', e); }
+
+            // Load Products
+            try {
+                const prods = await API.getProducts();
+                const psel = $('productSel');
+                const ncProd = $('ncProd');
+                prods.forEach(p => {
+                    const opt = '<option value="' + p.productId + '">' + esc(p.name) + '</option>';
+                    psel.innerHTML += opt;
+                    if (ncProd) ncProd.innerHTML += opt;
+                });
+            } catch (e) { console.error('Products load error:', e); }
+
+            // Tab setup
+            document.querySelectorAll('.tab').forEach(t => {
+                t.addEventListener('click', () => showTab(t.dataset.tab));
+            });
+
+            // Set today for track date
+            $('trackDate').value = new Date().toISOString().slice(0, 10);
+
+            // Load data
+            loadGrid();
+            loadKPIs();
+        }
+
+        /* ═══ TABS ═══ */
+        function showTab(id) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('act'));
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('show'));
+            $(id).classList.add('show');
+            document.querySelector('[data-tab="' + id + '"]').classList.add('act');
+
+            // Toggle toolbar visibility
+            $('gridToolbar').style.display = id === 'pGrid' ? 'flex' : 'none';
+            $('kpiBar').style.display = id === 'pGrid' || id === 'pMonitor' ? 'flex' : 'none';
+
+            // Lazy load panel content
+            if (id === 'pMonitor') loadMonitor();
+            if (id === 'pAreas') loadAreas();
+            if (id === 'pProducts') loadProducts();
+            if (id === 'pUsers') loadUsers();
+            if (id === 'pAnalytics') loadAnalytics();
+            if (id === 'pSettings') loadCfg();
+        }
+
+        /* ═══ KPIs ═══ */
+        async function loadKPIs() {
+            try {
+                const month = $('monthSel').value;
+                const s = await API.getGridSummary(month);
+                $('kpiCust').textContent = fmt(s.totalCustomers || 0);
+                $('kpiActive').textContent = fmt(s.activeCustomers || 0);
+                $('kpiOverdue').textContent = fmt(s.overdueCount || 0);
+                $('kpiOut').textContent = '₹' + fmt(s.outstanding || 0);
+                $('kpiTodayTotal').textContent = fmt(s.todayDeliveries || 0);
+                $('kpiTodayDone').textContent = fmt(s.todayDone || 0);
+                $('kpiBill').textContent = '₹' + fmt(s.monthBill || 0);
+                $('kpiPaid').textContent = '₹' + fmt(s.monthPaid || 0);
+
+                if ($('badgeOverdue')) $('badgeOverdue').textContent = s.overdueCount || 0;
+            } catch (e) { console.error('KPI error:', e); }
+        }
+
+        /* ═══ GRID ═══ */
+        async function loadGrid() {
+            const month = $('monthSel').value;
+            const productId = $('productSel').value;
+            const areaId = $('areaSel') ? $('areaSel').value : '';
+            const shift = $('shiftSel') ? $('shiftSel').value : '';
+            const status = $('statusSel') ? $('statusSel').value : '';
+            const dboy = $('dboySel') ? $('dboySel').value : '';
+
+            $('gridLoading').style.display = 'flex';
+            $('sheetWrap').style.display = 'none';
+
+            try {
+                const searchTerm = ($('searchBox').value || '').trim();
+                const params = {
+                    productId,
+                    area: areaId,
+                    shift,
+                    status,
+                    deliveryUserId: dboy,
+                    search: searchTerm
+                };
+                const data = await API.getMasterSheetGrid(month, params, _s.page, _s.pageSize);
+                _s.gridData = data;
+                renderGrid(data);
+
+                const totalFiltered = data.totalCustomers;
+                $('pgInfo').textContent = 'Page ' + data.page + ' of ' + Math.max(1, Math.ceil(totalFiltered / _s.pageSize));
+                if ($('rowCounter')) $('rowCounter').textContent = totalFiltered + ' Records';
+
+                $('gridLoading').style.display = 'none';
+                $('sheetWrap').style.display = 'block';
+                loadKPIs(); // Refresh KPIs on filter change
+            } catch (e) {
+                $('gridLoading').innerHTML = '<div style="color:var(--err)">' + e.message + '</div>';
+                console.error('Grid error:', e);
+            }
+        }
+
+        function renderGrid(data) {
+            const dim = data.daysInMonth;
+            const today = new Date().getDate();
+            const curMonth = new Date().getFullYear() + '-' + String(new Date().getMonth() + 1).padStart(2, '0');
+            const isCurrentMonth = data.month === curMonth;
+
+            let h = '<table class="sheet"><thead><tr>';
+            h += '<th>#</th><th>Name</th><th>Mobile</th><th>Area</th><th>Product</th><th>Qty</th>';
+            for (let d = 1; d <= dim; d++) {
+                const dt = new Date(data.month + '-' + String(d).padStart(2, '0'));
+                const isSun = dt.getDay() === 0;
+                const isToday = isCurrentMonth && d === today;
+                h += '<th class="day-hdr' + (isToday ? ' today' : '') + (isSun ? ' sun' : '') + '">' + d + '</th>';
+            }
+            h += '<th>Total</th><th>₹</th><th>Prev</th><th>Paid</th><th>Bal</th><th style="width:80px">Action</th></tr></thead><tbody>';
+
+            if (!data.customers || !Array.isArray(data.customers)) {
+                h += '<tr><td colspan="' + (dim + 10) + '" style="text-align:center;padding:20px;color:var(--muted)">No customers found for this selection.</td></tr>';
+                h += '</tbody></table>';
+                $('sheetWrap').innerHTML = h;
+                return;
+            }
+
+            data.customers.forEach((c, idx) => {
+                const rowNum = (data.page - 1) * _s.pageSize + idx + 1;
+                const stCls = c.status === 'ACTIVE' ? 'st-a' : c.status === 'PAUSED' ? 'st-p' : 'st-s';
+                h += '<tr>';
+                h += '<td style="font-size:10px;color:var(--muted)">' + rowNum + '</td>';
+                h += '<td class="name" style="cursor:pointer" onclick="openSubCal(\'' + c.customerId + '\', \'' + esc(c.name).replace(/'/g, "\\'") + '\')">' +
+                    esc(c.name) + ' <span class="st ' + stCls + '">' + (c.status || '')[0] + '</span></td>';
+                h += '<td>' + esc(c.mobile) + '</td>';
+                h += '<td style="font-size:10px">' + esc(c.areaId) + '</td>';
+                h += '<td style="font-size:10px">' + esc(c.productName) + '</td>';
+                h += '<td class="num">' + (c.defaultQty || (c.subscription ? c.subscription.default_qty : 0)) + '</td>';
+
+                for (let d = 1; d <= dim; d++) {
+                    const day = c.days[d - 1] || {};
+                    const q = day.qty || 0;
+                    let cls = 'dc';
+                    if (q === 0) cls += ' z';
+                    else cls += ' v';
+                    if (day.ov) cls += ' ov';
+                    if (day.status === 'EXPECTED' || day.status === 'AUTO') cls += ' fu';
+                    const meta = [];
+                    if (day.status) meta.push('Status: ' + day.status);
+                    if (day.expectedQty !== undefined) meta.push('Expected: ' + day.expectedQty);
+                    if (day.ov) {
+                        meta.push('Override: ' + (day.action || 'YES'));
+                        if (day.reason) meta.push('Reason: ' + day.reason);
+                    }
+                    const titleAttr = meta.length ? ' title="' + esc(meta.join(' | ')) + '"' : '';
+                    const ovMarker = day.ov ? '<span class="ov-dot">•</span>' : '';
+
+                    // Add click handler for editing
+                    h += '<td class="' + cls + ' editable"' + titleAttr + ' onclick="editCell(this, \'' + c.customerId + '\', \'' + (c.productId || '').replace(/'/g, "\\'") + '\', \'' + (c.subscriptionId || '').replace(/'/g, "\\'") + '\', ' + d + ')">' + (q || '') + ovMarker + '</td>';
+                }
+
+                const balCls = c.balance > 0 ? 'bal-pos' : 'bal-zero';
+                h += '<td class="num" style="font-weight:700">' + c.totalQty + '</td>';
+                h += '<td class="num bill-col">₹' + fmt(c.totalAmount) + '</td>';
+                h += '<td class="num">' + fmt(c.prevBalance) + '</td>';
+                h += '<td class="num" style="color:var(--ok)">' + fmt(c.monthPaid) + '</td>';
+                h += '<td class="num ' + balCls + '">' + fmt(c.balance || 0) + '</td>';
+                h += '<td class="actions-cell" style="display:flex;gap:4px">';
+                h += '<button class="qb qb-pay" onclick="openPayModal(\'' + c.customerId + '\',' + (c.balance || 0) + ')" title="Quick Pay">₹</button>';
+                h += '<button class="qb qb-cal" onclick="openSubCal(\'' + c.customerId + '\', \'' + esc(c.name).replace(/'/g, "\\'") + '\')" title="Monthly Calendar">📅</button>';
+                h += '<button class="qb qb-pause" onclick="togglePause(\'' + c.customerId + '\')" title="Pause/Resume">⏸</button>';
+                h += '</td>';
+                h += '</tr>';
+            });
+
+            h += '</tbody></table>';
+            $('sheetWrap').innerHTML = h;
+        }
+
+        async function openPayModal(cid, bal) {
+            $('payModal').classList.add('open');
+            $('payCid').value = cid;
+            $('payAmt').value = bal > 0 ? Math.ceil(bal) : '';
+            $('payAmt').focus();
+        }
+
+        async function savePayment() {
+            const cid = $('payCid').value;
+            const amt = Number($('payAmt').value);
+            const method = $('payMethod').value;
+            const notes = $('payNotes').value;
+
+            if (!amt || amt <= 0) { toast('Valid amount required', 'er'); return; }
+
+            try {
+                await API.recordPayment({ customerId: cid, amount: amt, method: method, notes: notes });
+                toast('Payment recorded!', 'ok');
+                closeModal();
+                loadGrid();
+                loadKPIs();
+            } catch (e) {
+                toast(e.message, 'er');
+            }
+        }
+
+        async function togglePause(cid) {
+            try {
+                const c = await API.getCustomerDetail(cid);
+                const sub = (c.subscriptions && c.subscriptions.length) ? c.subscriptions[0] : null;
+                if (!sub) { toast('No subscription found', 'wa'); return; }
+
+                const newStatus = sub.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE';
+                await API.changeSubscriptionStatus(sub.subId || sub.id, newStatus, 'Grid quick toggle');
+                toast('Customer ' + newStatus.toLowerCase(), 'ok');
+                loadGrid();
+            } catch (e) {
+                toast(e.message, 'er');
+            }
+        }
+
+        /* ═══ INLINE EDITING ═══ */
+        let _editing = null;
+
+        function editCell(td, cid, productId, subscriptionId, day) {
+            if (_editing === td) return;
+            if (_editing) saveCell(_editing); // Save previous
+
+            _editing = td;
+            td.classList.add('editing');
+            const val = td.textContent.trim();
+            td.innerHTML = '<input id="cellInput" type="number" step="0.5" value="' + val + '" onblur="saveCell(this.parentNode)" onkeydown="if(event.key===\'Enter\') saveCell(this.parentNode)">';
+            const inp = $('cellInput');
+            inp.focus();
+            inp.select();
+
+            // Store metadata on the cell for saving
+            td.dataset.cid = cid;
+            td.dataset.productId = productId || '';
+            td.dataset.subscriptionId = subscriptionId || '';
+            td.dataset.day = day;
+            td.dataset.oldVal = val;
+        }
+
+        async function saveCell(td) {
+            if (!td || !td.classList.contains('editing')) return;
+
+            const inp = td.querySelector('input');
+            const newVal = inp.value.trim();
+            const cid = td.dataset.cid;
+            const productId = td.dataset.productId || '';
+            const subscriptionId = td.dataset.subscriptionId || '';
+            const day = td.dataset.day;
+            const oldVal = td.dataset.oldVal;
+
+            if (newVal === oldVal) {
+                td.innerHTML = oldVal || ''; // Revert if no change
+                td.classList.remove('editing');
+                _editing = null;
+                return;
+            }
+
+            // Optimistic update
+            td.innerHTML = newVal || '';
+            td.classList.remove('editing');
+            _editing = null;
+            if (newVal !== '0') td.classList.remove('z');
+
+            // Show loading indicator usually, but here we just toast on error
+            try {
+                const month = $('monthSel').value;
+                const fullDate = month + '-' + String(day).padStart(2, '0');
+
+                // Call API (we need to make sure this API method exists)
+                // We'll use a generic 'updateCell' method in API
+                await API.updateCell(cid, fullDate, newVal, productId, subscriptionId);
+
+                // Recalculate row totals (simple version)
+                // Ideally refresh grid or update local model, but for now simple toast
+                toast('Saved', 'ok');
+            } catch (e) {
+                td.innerHTML = oldVal; // Revert
+                td.classList.add('editing'); // Keep editing? Or just show error
+                toast(e.message, 'er');
+            }
+        }
+
+        let _searchDebounce = null;
+        function filterGrid() {
+            if (_searchDebounce) clearTimeout(_searchDebounce);
+            _searchDebounce = setTimeout(() => {
+                _s.page = 1;
+                loadGrid();
+            }, 300);
+        }
+
+        function prevPage() { if (_s.page > 1) { _s.page--; loadGrid(); } }
+        function nextPage() {
+            if (_s.gridData && _s.page < Math.ceil(_s.gridData.totalCustomers / _s.pageSize)) { _s.page++; loadGrid(); }
+        }
+
+        /* ═══ CUSTOMER DETAIL ═══ */
+        async function openDetail(cid) {
+            $('custDetailModal').classList.add('open');
+            $('cdView').innerHTML = '<div class="ld"><div class="sp"></div> Loading...</div>';
+            try {
+                const c = await API.getCustomerDetail(cid);
+                let h = '<h2>' + esc(c.name) + '</h2>';
+                h += '<div class="fg">';
+                h += '<div class="fi"><label>Customer ID</label><div>' + esc(c.customerId) + '</div></div>';
+                h += '<div class="fi"><label>Mobile</label><div>' + esc(c.mobile) + '</div></div>';
+                h += '<div class="fi"><label>Address</label><div>' + esc(c.address) + '</div></div>';
+                h += '<div class="fi"><label>Area</label><div>' + esc(c.areaId) + '</div></div>';
+                h += '<div class="fi"><label>Status</label><div><span class="st ' + (c.status === 'ACTIVE' ? 'st-a' : 'st-s') + '">' + c.status + '</span></div></div>';
+                h += '<div class="fi"><label>Balance</label><div>₹' + fmt(c.balance || 0) + '</div></div>';
+                h += '</div>';
+
+                h += '<div style="margin-top:10px">';
+                h += '<button class="btn bp" style="width:100%" onclick="showLedger(\'' + cid + '\')">📜 View Payment History</button>';
+                h += '</div>';
+
+                if (c.subscriptions && c.subscriptions.length) {
+                    h += '<h3 style="margin-top:16px">Subscriptions</h3>';
+                    c.subscriptions.forEach(s => {
+                        h += '<div class="C" style="margin-top:8px">';
+                        h += '<strong>' + esc(s.productName || s.productId) + '</strong> — ' + s.defaultQty + ' ' + (s.shift || '');
+                        h += ' <span class="st ' + (s.status === 'ACTIVE' ? 'st-a' : s.status === 'PAUSED' ? 'st-p' : 'st-s') + '">' + s.status + '</span>';
+                        h += '<div class="brow">';
+                        if (s.status === 'ACTIVE') h += '<button class="ib ib-y" onclick="changeSubStatus(\'' + s.subId + '\',\'PAUSED\',\'' + cid + '\')">Pause</button> ';
+                        if (s.status === 'PAUSED') h += '<button class="ib ib-g" onclick="changeSubStatus(\'' + s.subId + '\',\'ACTIVE\',\'' + cid + '\')">Resume</button> ';
+                        h += '<button class="ib ib-r" onclick="changeSubStatus(\'' + s.subId + '\',\'STOPPED\',\'' + cid + '\')">Stop</button> ';
+                        h += '<button class="ib" style="background:#e0e7ff;color:#3730a3" onclick="openSubCal(\'' + cid + '\',\'' + esc(c.name) + '\')">📅 Calendar</button>';
+                        h += '</div></div>';
+                    });
+                    h += '<div style="margin-top:12px"><button class="btn" style="width:100%;background:#f1f5f9;color:#334155" onclick="openAddSub(\'' + cid + '\')">➕ Add Another Subscription</button></div>';
+                } else {
+                    h += '<div style="margin-top:20px;padding:20px;background:#f8fafc;border-radius:8px;text-align:center">';
+                    h += '<div style="color:var(--muted);margin-bottom:12px">No active subscriptions</div>';
+                    h += '<button class="btn bp" onclick="openAddSub(\'' + cid + '\')">➕ Add Subscription</button>';
+                    h += '</div>';
+                }
+
+                $('cdView').innerHTML = h;
+            } catch (e) {
+                $('cdView').innerHTML = '<div style="color:var(--err)">' + e.message + '</div>';
+            }
+        }
+
+        async function changeSubStatus(subId, status, cid) {
+            try {
+                await API.changeSubscriptionStatus(subId, status, 'Admin action');
+                toast('Subscription ' + status.toLowerCase(), 'ok');
+                openDetail(cid);
+            } catch (e) { toast(e.message, 'er'); }
+        }
+
+        /* ═══ CREATE CUSTOMER ═══ */
+        function openNewCustModal() {
+            $('newCustModal').classList.add('open');
+            $('ncBal').value = 0;
+            const radios = document.getElementsByName('custType');
+            radios[0].checked = true; // Default New
+            toggleCustType();
+        }
+
+        function toggleCustType() {
+            const type = document.querySelector('input[name="custType"]:checked').value;
+            $('divNcBal').style.display = type === 'existing' ? 'block' : 'none';
+        }
+
+        async function createCustomer() {
+            try {
+                const data = {
+                    name: $('ncName').value.trim(),
+                    mobile: $('ncMobile').value.trim(),
+                    address: $('ncAddr').value.trim(),
+                    areaId: $('ncArea').value,
+                    subArea: $('ncSubArea').value.trim(),
+                    deliveryUserId: $('ncDboy').value,
+                    marketingBy: $('ncMarket').value,
+                    status: $('ncStatus').value,
+                    paymentMode: $('ncPay').value,
+                    initialBalance: Number($('ncBal').value) || 0,
+                    lat: $('ncLat').value ? Number($('ncLat').value) : null,
+                    lng: $('ncLng').value ? Number($('ncLng').value) : null,
+                    housePhotoUrl: $('ncPhoto').value || null,
+                    email: $('ncEmail').value.trim()
+                };
+
+                if (!data.name || !data.mobile || !data.areaId) {
+                    $('ncMsg').innerHTML = '<span style="color:var(--err)">Name, Mobile and Area are required</span>';
+                    return;
+                }
+
+                $('ncMsg').innerHTML = '<span style="color:var(--pri)">⏳ Creating customer...</span>';
+                const result = await API.createCustomer(data);
+
+                $('ncMsg').innerHTML = '<span style="color:var(--ok)">✓ Created: ' + result.customerId + '</span>';
+                toast('Customer created!', 'ok');
+                setTimeout(() => { closeModal(); loadGrid(); }, 1000);
+            } catch (e) {
+                $('ncMsg').innerHTML = '<span style="color:var(--err)">' + e.message + '</span>';
+            }
+        }
+
+        // Stubs for GPS and Photo (GAS parity)
+        function getGPS() {
+            if (!navigator.geolocation) { toast('Geolocation not supported', 'er'); return; }
+            $('gpsStatus').textContent = '📍 Fetching...';
+            navigator.geolocation.getCurrentPosition(pos => {
+                $('ncLat').value = pos.coords.latitude;
+                $('ncLng').value = pos.coords.longitude;
+                $('gpsStatus').textContent = '📍 Linked (' + pos.coords.latitude.toFixed(4) + ')';
+                toast('Location captured!', 'ok');
+            }, err => {
+                $('gpsStatus').textContent = '❌ Failed';
+                toast('GPS Error: ' + err.message, 'er');
+            });
+        }
+
+        function takePhoto() {
+            toast('Camera widget coming soon. Using placeholder link.', 'in');
+            $('ncPhoto').value = 'https://via.placeholder.com/300?text=House+Photo';
+            $('photoStatus').textContent = '✅ Captured';
+        }
+
+        /* ═══ ADD SUBSCRIPTION ═══ */
+        async function openAddSub(cid) {
+            $('addSubModal').classList.add('open');
+            $('asCid').value = cid;
+            // Populate products
+            const prods = await API.getProducts();
+            const sel = $('asProd');
+            sel.innerHTML = '';
+            prods.forEach(p => sel.innerHTML += `<option value="${p.productId}">${p.name}</option>`);
+        }
+
+        async function saveNewSub() {
+            try {
+                const cid = $('asCid').value;
+                await API.createSubscription({
+                    customerId: cid,
+                    productId: $('asProd').value,
+                    defaultQty: Number($('asQty').value) || 1,
+                    shift: $('asShift').value
+                });
+                toast('Subscription added!', 'ok');
+                closeModal();
+                openDetail(cid); // Refresh details
+                loadGrid(); // Refresh grid
+            } catch (e) { toast(e.message, 'er'); }
+        }
+
+        /* ═══ EDIT PRODUCT ═══ */
+        function openEditProd(pid, name, cat, unit, price, status) {
+            $('editProdModal').classList.add('open');
+            $('epId').value = pid;
+            $('epName').value = name;
+            $('epCat').value = cat || 'Dairy';
+            $('epUnit').value = unit;
+            $('epPrice').value = price;
+            $('epStatus').value = status;
+        }
+
+        async function saveProdEdit() {
+            try {
+                await API.updateProduct($('epId').value, {
+                    name: $('epName').value,
+                    category: $('epCat').value,
+                    unit: $('epUnit').value,
+                    price: Number($('epPrice').value),
+                    status: $('epStatus').value
+                });
+                toast('Product updated!', 'ok');
+                closeModal();
+                loadProducts();
+            } catch (e) { toast(e.message, 'er'); }
+        }
+
+        /* ═══ GENERATE DELIVERIES ═══ */
+        function openGenModal() {
+            $('genModal').classList.add('open');
+            $('genDate').value = new Date().toISOString().slice(0, 10);
+            $('genMonth').value = new Date().toISOString().slice(0, 7); // YYYY-MM
+            $('genMsg').innerHTML = '';
+        }
+
+        async function generateDel() {
+            const date = $('genDate').value;
+            const shift = $('genShift').value;
+            $('genMsg').innerHTML = '<div class="ld"><div class="sp"></div> Generating Deliveries...</div>';
+
+            try {
+                const res = await API.generateDeliveries(date, shift);
+                $('genMsg').innerHTML = '<span style="color:var(--ok)">✓ Generated ' + res.generated + ' deliveries</span>';
+                toast('Delivery generation complete!', 'ok');
+                setTimeout(() => { loadKPIs(); }, 1500);
+            } catch (e) {
+                $('genMsg').innerHTML = '<span style="color:var(--err)">' + e.message + '</span>';
+            }
+        }
+
+        async function generateBills() {
+            const month = $('genMonth').value;
+            $('genMsg').innerHTML = '<div class="ld"><div class="sp"></div> Generating Bills...</div>';
+
+            try {
+                const res = await API.generateBills(month);
+                $('genMsg').innerHTML = '<span style="color:var(--ok)">✓ Generated ' + res.billsGenerated + ' bills</span>';
+                toast('Bill generation complete!', 'ok');
+                setTimeout(() => { loadKPIs(); }, 1500);
+            } catch (e) {
+                $('genMsg').innerHTML = '<span style="color:var(--err)">' + e.message + '</span>';
+            }
+        }
+
+        /* ═══ MONITOR ═══ */
+        async function loadMonitor() {
+            try {
+                const s = await API.getGridSummary($('monthSel').value);
+                $('monitorContent').innerHTML = '<div class="kpis">' +
+                    '<div class="sb"><span class="kl">Total Customers</span><span class="kv" style="color:var(--pri)">' + fmt(s.totalCustomers) + '</span></div>' +
+                    '<div class="sb"><span class="kl">Active</span><span class="kv" style="color:var(--ok)">' + fmt(s.activeCustomers) + '</span></div>' +
+                    '<div class="sb"><span class="kl">Month Bill</span><span class="kv">₹' + fmt(s.monthBill) + '</span></div>' +
+                    '<div class="sb"><span class="kl">Paid</span><span class="kv" style="color:var(--ok)">₹' + fmt(s.monthPaid) + '</span></div>' +
+                    '<div class="sb"><span class="kl">Outstanding</span><span class="kv" style="color:var(--err)">₹' + fmt(s.outstanding) + '</span></div>' +
+                    '<div class="sb"><span class="kl">Today Done</span><span class="kv">' + s.todayDone + '/' + s.todayDeliveries + '</span></div>' +
+                    '</div>';
+            } catch (e) { $('monitorContent').innerHTML = '<div style="color:var(--err)">' + e.message + '</div>'; }
+        }
+
+        /* ═══ AREAS ═══ */
+        async function loadAreas() {
+            try {
+                const areas = await API.getAreas();
+                let h = '<table><thead><tr><th>ID</th><th>Name</th><th>Edit</th></tr></thead><tbody>';
+                areas.forEach(a => {
+                    h += `<tr><td>${esc(a.areaId)}</td><td>${esc(a.name || '-')}</td>
+                    <td><button class="tb-btn" onclick="openEditArea('${a.areaId}','${esc(a.name || '')}')">✏️</button></td></tr>`;
+                });
+                h += '</tbody></table>';
+                $('areaList').innerHTML = h;
+            } catch (e) { $('areaList').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+        }
+
+        async function addArea() {
+            try {
+                await API.createArea({ areaId: $('newAreaId').value.trim(), name: $('newAreaName').value.trim() });
+                toast('Area added!', 'ok'); loadAreas();
+            } catch (e) { toast(e.message, 'er'); }
+        }
+
+        function openEditArea(id, name) {
+            $('editAreaModal').classList.add('open');
+            $('eaId').value = id;
+            $('eaName').value = name;
+        }
+
+        async function saveAreaEdit() {
+            try {
+                await API.updateArea($('eaId').value, { name: $('eaName').value });
+                toast('Area updated', 'ok');
+                $('#editAreaModal').classList.remove('open');
+                loadAreas();
+            } catch (e) { toast(e.message, 'er'); }
+        }
+
+        /* ═══ EXPORT ═══ */
+        function doExport() {
+            if (!_s.gridData || !_s.gridData.customers) { toast('No data to export', 'wa'); return; }
+            const month = $('monthSel').value;
+            const dim = new Date(parseInt(month.split('-')[0]), parseInt(month.split('-')[1]), 0).getDate();
+            let csv = 'Name,Mobile,Area,Product,Qty';
+            for (let d = 1; d <= dim; d++) csv += ',' + d;
+            csv += ',Total,Amount,PrevBal,Paid,Balance\n';
+            _s.gridData.customers.forEach(c => {
+                csv += '"' + (c.name || '').replace(/"/g, '""') + '",' + c.mobile + ',' + c.areaId + ',' + (c.productName || '') + ',' + c.defaultQty;
+                for (let d = 1; d <= dim; d++) { csv += ',' + ((c.days[d - 1] && c.days[d - 1].qty) || ''); }
+                csv += ',' + c.totalQty + ',' + c.totalAmount + ',' + (c.prevBalance || 0) + ',' + (c.monthPaid || 0) + ',' + (c.balance || 0) + '\n';
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = 'EarlyBird_' + month + '.csv'; a.click();
+            URL.revokeObjectURL(url);
+            toast('Exported ' + _s.gridData.customers.length + ' rows', 'ok');
+        }
+
+        /* ═══ SUBSCRIPTION CALENDAR ═══ */
+        function buildCalProductMeta(p) {
+            const parts = [];
+            parts.push((p.productName || 'Product') + ' (' + (p.shift || 'MORNING') + ')');
+            parts.push('Status: ' + (p.status || 'N/A'));
+            parts.push('Expected: ' + Number(p.expectedQty || 0));
+            if (p.actualQty !== null && p.actualQty !== undefined) parts.push('Actual: ' + Number(p.actualQty || 0));
+            if (p.hasOverride) {
+                parts.push('Override: ' + (p.overrideType || 'QTY_CHANGE'));
+                if (p.overrideReason) parts.push('Reason: ' + p.overrideReason);
+            }
+            return parts.join(' | ');
+        }
+
+        function getCalChipDisplay(p) {
+            let color = '#64748b';
+            let icon = String(p.expectedQty || 0);
+            let bg = '#f8fafc';
+            let line = '';
+            if (p.status === 'DONE') { color = '#166534'; icon = '? ' + p.expectedQty; bg = '#dcfce7'; }
+            else if (p.status === 'SKIPPED' || p.status === 'SKIPPED_OV') { color = '#991b1b'; icon = '?'; bg = '#fee2e2'; line = 'text-decoration:line-through'; }
+            else if (p.status === 'PAUSED') { color = '#ea580c'; icon = '?'; bg = '#ffedd5'; }
+            else if (p.status === 'OVERRIDE' || p.hasOverride) { color = '#7c3aed'; icon = '? ' + p.expectedQty; bg = '#f3e8ff'; }
+            else if (p.status === 'MISSED') { color = '#991b1b'; icon = '! ' + p.expectedQty; bg = '#fee2e2'; }
+            return { color, icon, bg, line };
+        }
+
+        function openDayOverride(payloadEncoded) {
+            try {
+                const payload = JSON.parse(decodeURIComponent(payloadEncoded));
+                _s.overrideCtx = payload;
+                $('dayOverrideModal').classList.add('open');
+                $('ovTitle').textContent = 'Day Override - ' + (payload.date || '');
+                $('ovMeta').innerHTML =
+                    '<b>' + esc(payload.productName || payload.productId || '') + '</b> | Sub: ' + esc(payload.subId || '-') +
+                    ' | Status: ' + esc(payload.status || '-') +
+                    (payload.hasOverride ? ' | Existing: <b>' + esc(payload.overrideType || 'QTY_CHANGE') + '</b>' : '');
+
+                const defaultAction = payload.hasOverride && (payload.overrideType === 'SKIP' || payload.overrideType === 'PAUSE')
+                    ? payload.overrideType
+                    : 'QTY_CHANGE';
+                $('ovAction').value = defaultAction;
+                $('ovQty').value = Number(payload.expectedQty || 0);
+                $('ovReason').value = payload.overrideReason || '';
+                $('ovMsg').innerHTML = '';
+                onOverrideActionChange();
+            } catch (_e) {
+                toast('Could not open override editor', 'er');
+            }
+        }
+
+        function onOverrideActionChange() {
+            const action = $('ovAction').value;
+            $('ovQtyWrap').style.display = action === 'QTY_CHANGE' ? '' : 'none';
+            $('ovReason').placeholder = action === 'QTY_CHANGE'
+                ? 'Optional reason for qty change'
+                : 'Reason (recommended)';
+        }
+
+        function closeDayOverride() {
+            $('dayOverrideModal').classList.remove('open');
+            _s.overrideCtx = null;
+            if ($('ovMsg')) $('ovMsg').innerHTML = '';
+        }
+
+        async function saveDayOverride() {
+            if (!_s.overrideCtx) return;
+            const action = $('ovAction').value;
+            const reason = ($('ovReason').value || '').trim();
+            const qtyVal = Number($('ovQty').value);
+            const ctx = _s.overrideCtx;
+
+            if (action === 'QTY_CHANGE' && !Number.isFinite(qtyVal)) {
+                $('ovMsg').innerHTML = '<span style="color:var(--err)">Valid qty is required</span>';
+                return;
+            }
+
+            $('ovSaveBtn').disabled = true;
+            try {
+                if (action === 'CLEAR_OVERRIDE') {
+                    await API.removeCalendarOverride(ctx.subId, ctx.date);
+                } else if (action === 'SKIP') {
+                    await API.skipDay(ctx.subId, ctx.date, reason || 'Skipped by admin');
+                } else if (action === 'PAUSE') {
+                    await API.setCalendarOverride(ctx.subId, { date: ctx.date, action: 'PAUSE', reason: reason || null });
+                } else {
+                    await API.editDayQty(ctx.subId, ctx.date, qtyVal, reason || null);
+                }
+
+                toast('Override saved', 'ok');
+                closeDayOverride();
+                if (_s.subCalCtx) {
+                    await openSubCal(_s.subCalCtx.customerId, _s.subCalCtx.customerName);
+                }
+                loadGrid();
+            } catch (e) {
+                $('ovMsg').innerHTML = '<span style="color:var(--err)">' + esc(e.message) + '</span>';
+            } finally {
+                $('ovSaveBtn').disabled = false;
+            }
+        }
+
+        async function openSubCal(cid, name) {
+            $('subCalModal').classList.add('open');
+            $('subCalTitle').textContent = '?? ' + name + ' � Calendar';
+            $('subCalGrid').innerHTML = '<div class="ld"><div class="sp"></div> Loading...</div>';
+
+            _s.subCalCtx = {
+                customerId: cid,
+                customerName: name,
+                month: $('monthSel').value
+            };
+
+            try {
+                const month = $('monthSel').value;
+                const cal = await API.getCustomerCalendar(cid, month);
+                const days = cal.days || [];
+                _s.subCalCtx.calendar = cal;
+
+                let h = '<div style="margin-bottom:10px;font-size:11px;color:var(--muted)">Click a product line to edit override. Existing override shows as ?.</div>';
+                h += '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center">';
+                ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].forEach(d => h += '<div style="font-weight:700;font-size:11px;color:var(--muted)">' + d + '</div>');
+
+                const y = parseInt(month.split('-')[0], 10);
+                const m = parseInt(month.split('-')[1], 10) - 1;
+                const firstDay = new Date(y, m, 1).getDay();
+                for (let i = 0; i < firstDay; i++) h += '<div></div>';
+
+                days.forEach(d => {
+                    let content = '';
+                    let bg = '#f8fafc';
+                    let overrideCount = 0;
+
+                    if (d.products && d.products.length > 0) {
+                        d.products.forEach(p => {
+                            const chip = getCalChipDisplay(p);
+                            bg = chip.bg;
+                            if (p.hasOverride) overrideCount++;
+                            const payload = encodeURIComponent(JSON.stringify({
+                                date: d.date,
+                                subId: p.subId,
+                                productId: p.productId,
+                                productName: p.productName,
+                                expectedQty: p.expectedQty,
+                                actualQty: p.actualQty,
+                                status: p.status,
+                                hasOverride: !!p.hasOverride,
+                                overrideType: p.overrideType || '',
+                                overrideReason: p.overrideReason || ''
+                            }));
+                            const shortName = esc((p.productName || p.productId || '').substring(0, 3));
+                            content += '<button type="button" class="cal-chip' + (p.hasOverride ? ' ov' : '') + '" title="' + esc(buildCalProductMeta(p)) + '" onclick="openDayOverride(\'' + payload + '\')" style="color:' + chip.color + ';' + chip.line + '">' + shortName + ': ' + chip.icon + '</button>';
+                        });
+                    } else {
+                        content = '<div style="font-size:10px;color:#cbd5e1">-</div>';
+                    }
+
+                    h += '<div class="cal-day" style="background:' + bg + '">';
+                    h += '<div style="font-weight:700;font-size:11px;color:#334155;display:flex;justify-content:space-between;align-items:center"><span>' + d.dayNum + '</span>' +
+                        (overrideCount > 0 ? '<span class="cal-ov-count">' + overrideCount + ' ov</span>' : '') + '</div>';
+                    h += '<div class="cal-chip-wrap">' + content + '</div>';
+                    h += '</div>';
+                });
+
+                h += '</div>';
+                $('subCalGrid').innerHTML = h;
+            } catch (e) {
+                $('subCalGrid').innerHTML = '<div style="color:var(--err)">' + e.message + '</div>';
+            }
+        }
+async function loadProducts() {
+            try {
+                const prods = await API.getProducts();
+                let h = '<table><thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Unit</th><th>Price</th><th>Status</th><th>Edit</th></tr></thead><tbody>';
+                prods.forEach(p => {
+                    h += '<tr><td>' + esc(p.productId) + '</td><td>' + esc(p.name) + '</td><td>' + (p.category || '-') + '</td><td>' + (p.unit || '') + '</td>';
+                    h += '<td>₹' + (p.price || 0) + '</td><td><span class="st ' + (p.status === 'ACTIVE' ? 'st-a' : 'st-s') + '">' + p.status + '</span></td>';
+                    h += '<td><button class="tb-btn" onclick="openEditProd(\'' + p.productId + '\',\'' + esc(p.name) + '\',\'' + (p.category || '') + '\',\'' + (p.unit || '') + '\',' + (p.price || 0) + ',\'' + p.status + '\')">✏️</button></td></tr>';
+                });
+                h += '</tbody></table>';
+                $('prodList').innerHTML = h;
+            } catch (e) { $('prodList').innerHTML = '<div style="color:var(--err)">' + e.message + '</div>'; }
+        }
+
+        async function addProduct() {
+            try {
+                await API.createProduct({
+                    productId: $('newProdId').value.trim(), name: $('newProdName').value.trim(),
+                    unit: $('newProdUnit').value.trim(), price: Number($('newProdPrice').value) || 0,
+                    category: $('newProdCat').value
+                });
+                toast('Product added!', 'ok'); loadProducts();
+            } catch (e) { toast(e.message, 'er'); }
+        }
+
+        /* ═══ USERS ═══ */
+        async function loadUsers() {
+            try {
+                const users = await API.getUsers();
+                let h = '<table><thead><tr><th>Email</th><th>Name</th><th>Role</th><th>Status</th><th>Edit</th></tr></thead><tbody>';
+                users.forEach(u => {
+                    h += `<tr><td>${esc(u.email)}</td><td>${esc(u.name || '')}</td><td>${u.role}</td>
+                    <td><span class="st ${u.status === 'ACTIVE' ? 'st-a' : 'st-s'}">${u.status}</span></td>
+                    <td><button class="tb-btn" onclick="openEditUser('${u.email}','${esc(u.name || '')}', '${u.role}', '${u.status}')">✏️</button></td></tr>`;
+                });
+                h += '</tbody></table>';
+                $('userList').innerHTML = h;
+            } catch (e) { $('userList').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+        }
+
+        async function addUser() {
+            try {
+                await API.createUser({ email: $('newUserEmail').value.trim(), name: $('newUserName').value.trim(), role: $('newUserRole').value });
+                toast('User added!', 'ok'); loadUsers();
+            } catch (e) { toast(e.message, 'er'); }
+        }
+
+        function openEditUser(email, name, role, status) {
+            $('editUserModal').classList.add('open');
+            $('euEmail').value = email;
+            $('euName').value = name;
+            $('euRole').value = role;
+            $('euStatus').value = status;
+        }
+
+        async function saveUserEdit() {
+            try {
+                await API.updateUser($('euEmail').value, {
+                    name: $('euName').value,
+                    role: $('euRole').value,
+                    status: $('euStatus').value
+                });
+                toast('User updated', 'ok');
+                $('#editUserModal').classList.remove('open');
+                loadUsers();
+            } catch (e) { toast(e.message, 'er'); }
+        }
+
+        /* ═══ TRACKING ═══ */
+        async function loadTracking() {
+            try {
+                const date = $('trackDate').value;
+                const summary = await API.getDeliverySummary(date);
+                let h = '<div class="kpis" style="margin-top:12px">';
+                h += '<div class="sb"><span class="kl">Total</span><span class="kv">' + summary.total + '</span></div>';
+                h += '<div class="sb"><span class="kl">Done</span><span class="kv" style="color:var(--ok)">' + summary.done + '</span></div>';
+                h += '<div class="sb"><span class="kl">Pending</span><span class="kv" style="color:var(--warn)">' + summary.pending + '</span></div>';
+                h += '<div class="sb"><span class="kl">Skipped</span><span class="kv" style="color:var(--err)">' + summary.skipped + '</span></div>';
+                h += '<div class="sb"><span class="kl">Qty Delivered</span><span class="kv">' + summary.totalQty + '</span></div>';
+                h += '</div>';
+
+                // By delivery user
+                h += '<div class="C" style="margin-top:12px"><h3>By Delivery User</h3><table><thead><tr><th>User</th><th>Total</th><th>Done</th><th>%</th></tr></thead><tbody>';
+                Object.entries(summary.byDeliveryUser).forEach(([u, d]) => {
+                    h += '<tr><td>' + esc(u) + '</td><td>' + d.total + '</td><td>' + d.done + '</td>';
+                    h += '<td>' + (d.total > 0 ? Math.round(d.done / d.total * 100) : 0) + '%</td></tr>';
+                });
+                h += '</tbody></table></div>';
+                $('trackContent').innerHTML = h;
+            } catch (e) { $('trackContent').innerHTML = '<div style="color:var(--err)">' + e.message + '</div>'; }
+        }
+
+        /* ═══ ANALYTICS ═══ */
+        async function loadAnalytics() {
+            try {
+                const a = await API.getAnalytics();
+                let h = '';
+                h += '<div class="ac"><h3>Customers</h3><div class="bn">' + fmt(a.customers.total) + '</div><div class="sn">Active: ' + a.customers.active + ' | Paused: ' + a.customers.paused + '</div></div>';
+                h += '<div class="ac"><h3>Revenue</h3><div class="bn">₹' + fmt(a.revenue.monthBill) + '</div><div class="sn">Paid: ₹' + fmt(a.revenue.monthPaid) + ' | Outstanding: ₹' + fmt(a.revenue.outstanding) + '</div></div>';
+                h += '<div class="ac"><h3>Deliveries</h3><div class="bn">' + a.deliveries.rate + '%</div><div class="sn">' + a.deliveries.done + '/' + a.deliveries.total + ' completed</div></div>';
+
+                h += '<div class="ac"><h3>By Area</h3><table><thead><tr><th>Area</th><th>Customers</th><th>Active</th></tr></thead><tbody>';
+                Object.entries(a.areaStats).forEach(([area, s]) => {
+                    h += '<tr><td>' + esc(area) + '</td><td>' + s.customers + '</td><td>' + s.active + '</td></tr>';
+                });
+                h += '</tbody></table></div>';
+
+                h += '<div class="ac"><h3>By Category</h3><table><thead><tr><th>Category</th><th>Revenue</th><th>Qty</th></tr></thead><tbody>';
+                Object.entries(a.categoryStats || {}).forEach(([cat, s]) => {
+                    h += '<tr><td><b>' + esc(cat) + '</b></td><td>₹' + fmt(s.revenue) + '</td><td>' + fmt(s.qty) + '</td></tr>';
+                });
+                h += '</tbody></table></div>';
+
+                h += '<div class="ac"><h3>By Product</h3><table><thead><tr><th>Product</th><th>Subscribers</th><th>Revenue</th></tr></thead><tbody>';
+                Object.entries(a.productStats || {}).forEach(([pid, s]) => {
+                    h += '<tr><td>' + esc(s.name) + '</td><td>' + s.subscribers + '</td><td>₹' + fmt(s.revenue || 0) + '</td></tr>';
+                });
+                h += '</tbody></table></div>';
+
+                $('analyticsContent').innerHTML = h;
+            } catch (e) { $('analyticsContent').innerHTML = '<div style="color:var(--err)">' + e.message + '</div>'; }
+        }
+
+        /* ═══ SETTINGS ═══ */
+        function cfr(key, val, label) {
+            return '<div class="cr"><label>' + esc(label || key) + '</label><input id="cfg_' + key + '" value="' + esc(val || '') + '" data-key="' + key + '"/></div>';
+        }
+
+        async function loadCfg() {
+            try {
+                const c = await API.getAllConfig();
+                let h = '<h2>⚙️ Settings</h2>';
+                h += '<h3>WhatsApp</h3>' + cfr('WHATSAPP_PHONE_ID', c.WHATSAPP_PHONE_ID, 'Phone ID') + cfr('WHATSAPP_TOKEN', c.WHATSAPP_TOKEN, 'Token') + cfr('WHATSAPP_BUSINESS_ID', c.WHATSAPP_BUSINESS_ID, 'Business ID');
+                h += '<h3>UPI</h3>' + cfr('UPI_VPA', c.UPI_VPA, 'UPI VPA') + cfr('UPI_PAYEE_NAME', c.UPI_PAYEE_NAME, 'Payee Name');
+                h += '<h3>Backup</h3>' + cfr('BACKUP_FOLDER_ID', c.BACKUP_FOLDER_ID, 'Folder ID');
+                h += '<div style="margin-top:16px"><button class="btn bp" onclick="saveCfg()">Save Settings</button></div>';
+                $('cfgForm').innerHTML = h;
+            } catch (e) { $('cfgForm').innerHTML = '<div style="color:var(--err)">' + e.message + '</div>'; }
+        }
+
+        async function saveCfg() {
+            const inputs = document.querySelectorAll('#cfgForm input[data-key]');
+            const updates = {};
+            inputs.forEach(inp => { updates[inp.getAttribute('data-key')] = inp.value; });
+            try {
+                await API.saveAllConfig(updates);
+                toast('Settings saved!', 'ok');
+            } catch (e) { toast(e.message, 'er'); }
+        }
+
+        /* ═══ MODAL HELPERS ═══ */
+        function closeModal() { document.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open')); }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+        /* ═══ START ═══ */
+        init();
+        async function showLedger(cid) {
+            $('ledgerModal').classList.add('open');
+            $('ledgerContent').innerHTML = '<div class="ld"><div class="sp"></div> Loading...</div>';
+            try {
+                const payments = await API.getCustomerLedger(cid);
+                if (!payments.length) {
+                    $('ledgerContent').innerHTML = '<div class="muted">No payment history found.</div>';
+                    return;
+                }
+                let h = '<table><thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Notes</th></tr></thead><tbody>';
+                payments.forEach(p => {
+                    h += '<tr>';
+                    h += '<td>' + new Date(p.date).toLocaleDateString() + '</td>';
+                    h += '<td style="font-weight:bold;color:var(--ok)">₹' + p.amount + '</td>';
+                    h += '<td>' + (p.method || '-') + '</td>';
+                    h += '<td style="font-size:11px;color:var(--muted)">' + (p.notes || '') + '</td>';
+                    h += '</tr>';
+                });
+                h += '</tbody></table>';
+                $('ledgerContent').innerHTML = h;
+            } catch (e) { $('ledgerContent').innerHTML = '<div style="color:var(--err)">' + e.message + '</div>'; }
+        }
+    </script>
+</body>
+
+</html>
+
+

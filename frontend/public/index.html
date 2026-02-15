@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EarlyBird — Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'DM Sans', sans-serif;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .login-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 40px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
+            text-align: center
+        }
+
+        .login-card .logo {
+            font-size: 40px;
+            margin-bottom: 8px
+        }
+
+        .login-card h1 {
+            font-size: 24px;
+            margin: 0;
+            color: #1e293b
+        }
+
+        .login-card p {
+            color: #64748b;
+            font-size: 13px;
+            margin: 8px 0 24px
+        }
+
+        .g-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e0e4ea;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            background: #fff;
+            color: #1e293b;
+            transition: all .2s;
+            font-family: inherit
+        }
+
+        .g-btn:hover {
+            background: #f8fafc;
+            border-color: #4f46e5;
+            box-shadow: 0 2px 8px rgba(79, 70, 229, .15)
+        }
+
+        .g-btn img {
+            width: 20px;
+            height: 20px
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 20px 0;
+            color: #94a3b8;
+            font-size: 12px
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e0e4ea
+        }
+
+        .fi {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 12px;
+            text-align: left
+        }
+
+        .fi label {
+            font-size: 10px;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: .3px
+        }
+
+        .fi input {
+            padding: 10px;
+            border: 1px solid #e0e4ea;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit
+        }
+
+        .fi input:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 2px rgba(79, 70, 229, .15)
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: #4f46e5;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: opacity .2s
+        }
+
+        .login-btn:hover {
+            opacity: .9
+        }
+
+        .err {
+            color: #dc2626;
+            font-size: 12px;
+            margin-top: 8px;
+            min-height: 18px
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            font-size: 14px;
+            color: #64748b
+        }
+
+        .loading.show {
+            display: block
+        }
+
+        #loginForm.hide {
+            display: none
+        }
+
+        .nav-links {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px
+        }
+
+        .nav-link {
+            display: block;
+            padding: 10px 16px;
+            background: #f0f2f5;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #1e293b;
+            font-weight: 600;
+            font-size: 13px;
+            transition: background .2s
+        }
+
+        .nav-link:hover {
+            background: #e0e4ea
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-card">
+        <div class="logo">🐄</div>
+        <h1>EarlyBird</h1>
+        <p>Milk Delivery Management</p>
+
+        <div id="loginForm">
+            <button class="g-btn" onclick="googleSignIn()">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+                Sign in with Google
+            </button>
+
+            <div class="divider">or</div>
+
+            <div class="fi"><label>Email</label><input id="email" type="email" placeholder="you@example.com"></div>
+            <div class="fi"><label>Password</label><input id="password" type="password" placeholder="••••••••"></div>
+            <button class="login-btn" onclick="emailSignIn()">Sign In</button>
+            <div class="err" id="errMsg"></div>
+        </div>
+
+        <div class="loading" id="loadingScreen">
+            <div style="font-size: 32px; margin-bottom: 8px">⏳</div>
+            <div>Signing you in...</div>
+        </div>
+
+        <div id="navPanel" style="display:none">
+            <div style="margin-bottom: 16px; font-size: 14px; color: #64748b">
+                Welcome, <strong id="userName">User</strong>
+                <span style="display:block; font-size: 11px; margin-top: 2px" id="userRole"></span>
+            </div>
+            <div class="nav-links">
+                <a href="/mastersheet.html" class="nav-link" id="navAdmin">📊 Admin Dashboard</a>
+                <a href="/marketing.html" class="nav-link" id="navMarketing">📈 Marketing</a>
+                <a href="/suppliers.html" class="nav-link" id="navSuppliers">🏭 Suppliers</a>
+                <a href="/kirana.html" class="nav-link" id="navKirana">🛒 Kirana</a>
+                <a href="/delivery.html" class="nav-link" id="navDelivery">🚚 Delivery</a>
+                <a href="/customer.html" class="nav-link" id="navCustomer">👤 Customer Portal</a>
+                <a href="/routes.html" class="nav-link" id="navRoutes">🗺️ Route Planner</a>
+                <a href="/whatsapp.html" class="nav-link" id="navWhatsApp">💬 WhatsApp</a>
+                <a href="/import-export.html" class="nav-link" id="navTools">🔃 Data Tools</a>
+            </div>
+            <button class="login-btn" style="margin-top: 16px; background: #64748b" onclick="Auth.signOut()">Sign
+                Out</button>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/utils.js"></script>
+
+    <script>
+        async function init() {
+            $('loadingScreen').classList.add('show');
+            $('loginForm').classList.add('hide');
+
+            const user = await Auth.init();
+            $('loadingScreen').classList.remove('show');
+
+            if (user) {
+                // User is already logged in
+                showNav(user);
+            } else {
+                $('loginForm').classList.remove('hide');
+            }
+        }
+
+        async function googleSignIn() {
+            try {
+                $('errMsg').textContent = '';
+                $('loadingScreen').classList.add('show');
+                $('loginForm').classList.add('hide');
+                const user = await Auth.signInWithGoogle();
+                showNav(user);
+            } catch (e) {
+                $('loadingScreen').classList.remove('show');
+                $('loginForm').classList.remove('hide');
+                $('errMsg').textContent = e.message;
+            }
+        }
+
+        async function emailSignIn() {
+            try {
+                const email = $('email').value.trim();
+                const password = $('password').value;
+                if (!email || !password) { $('errMsg').textContent = 'Enter email and password'; return; }
+                $('errMsg').textContent = '';
+                const user = await Auth.signIn(email, password);
+                showNav(user);
+            } catch (e) {
+                $('errMsg').textContent = e.message;
+            }
+        }
+
+        async function showNav(user) {
+            $('loginForm').classList.add('hide');
+            $('loadingScreen').classList.remove('show');
+            $('navPanel').style.display = 'block';
+            $('userName').textContent = user.displayName || user.email;
+
+            try {
+                const role = await API.getMyRole();
+                $('userRole').textContent = 'Role: ' + role;
+
+                // Show/hide nav links based on role
+                if (role === 'DELIVERY') {
+                    $('navAdmin').style.display = 'none';
+                    $('navMarketing').style.display = 'none';
+                    $('navSuppliers').style.display = 'none';
+                    $('navKirana').style.display = 'none';
+                    $('navTools').style.display = 'none';
+                    $('navRoutes').style.display = 'none';
+                    $('navWhatsApp').style.display = 'none';
+                    $('navCustomer').style.display = 'none';
+                } else if (role === 'MARKETING') {
+                    $('navAdmin').style.display = 'none';
+                    $('navDelivery').style.display = 'none';
+                    $('navSuppliers').style.display = 'none';
+                    $('navKirana').style.display = 'none';
+                    $('navTools').style.display = 'none';
+                    $('navRoutes').style.display = 'none';
+                    $('navWhatsApp').style.display = 'none';
+                    $('navCustomer').style.display = 'none';
+                } else if (role === 'SUPPLIER') {
+                    $('navAdmin').style.display = 'none';
+                    $('navMarketing').style.display = 'none';
+                    $('navDelivery').style.display = 'none';
+                    $('navCustomer').style.display = 'none';
+                    $('navRoutes').style.display = 'none';
+                    $('navWhatsApp').style.display = 'none';
+                    $('navTools').style.display = 'none';
+                } else if (role === 'CUSTOMER') {
+                    $('navAdmin').style.display = 'none';
+                    $('navMarketing').style.display = 'none';
+                    $('navDelivery').style.display = 'none';
+                    $('navSuppliers').style.display = 'none';
+                    $('navKirana').style.display = 'none';
+                    $('navTools').style.display = 'none';
+                    $('navRoutes').style.display = 'none';
+                    $('navWhatsApp').style.display = 'none';
+                }
+                // ADMIN sees all
+            } catch (e) {
+                $('userRole').textContent = 'Error: ' + e.message;
+            }
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

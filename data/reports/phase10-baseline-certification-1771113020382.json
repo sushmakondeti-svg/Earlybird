@@ -1,0 +1,321 @@
+{
+  "generatedAt": "2026-02-14T23:50:21.279Z",
+  "phase": "A7a Baseline Certification Pass (non-final)",
+  "commitSha": "UNKNOWN",
+  "baselineEvidenceReady": true,
+  "staticSecurity": {
+    "scannedFile": "backend/serve-local-v7.js",
+    "totalRoutesDetected": 134,
+    "mutatingRoutesDetected": 75,
+    "mutatingDecoratorUnguarded": 3,
+    "authSignals": {
+      "allowInsecureDevJwtFlag": true,
+      "nonProdInsecureFallbackDefault": false,
+      "publicMutationAllowlistDefined": true
+    },
+    "hardeningMiddlewareSignals": {
+      "helmet": false,
+      "rateLimit": true,
+      "csrf": false
+    },
+    "sampleUnguardedMutations": [
+      {
+        "method": "POST",
+        "endpoint": "/api/portal/login",
+        "guarded": false
+      },
+      {
+        "method": "POST",
+        "endpoint": "/api/portal/order",
+        "guarded": false
+      },
+      {
+        "method": "POST",
+        "endpoint": "/api/portal/request",
+        "guarded": false
+      }
+    ]
+  },
+  "dependencyAudit": {
+    "status": "FAIL",
+    "code": 1,
+    "source": "data/reports/a7a-npm-audit.json",
+    "summary": {
+      "total": 5,
+      "critical": 0,
+      "high": 5,
+      "moderate": 0,
+      "low": 0,
+      "info": 0
+    },
+    "raw": {
+      "auditReportVersion": 2,
+      "vulnerabilities": {
+        "cacache": {
+          "name": "cacache",
+          "severity": "high",
+          "isDirect": false,
+          "via": [
+            "tar"
+          ],
+          "effects": [
+            "make-fetch-happen"
+          ],
+          "range": "14.0.0 - 18.0.4",
+          "nodes": [
+            "node_modules/cacache"
+          ],
+          "fixAvailable": {
+            "name": "sqlite3",
+            "version": "5.0.2",
+            "isSemVerMajor": true
+          }
+        },
+        "make-fetch-happen": {
+          "name": "make-fetch-happen",
+          "severity": "high",
+          "isDirect": false,
+          "via": [
+            "cacache"
+          ],
+          "effects": [
+            "node-gyp"
+          ],
+          "range": "7.1.1 - 14.0.0",
+          "nodes": [
+            "node_modules/make-fetch-happen"
+          ],
+          "fixAvailable": {
+            "name": "sqlite3",
+            "version": "5.0.2",
+            "isSemVerMajor": true
+          }
+        },
+        "node-gyp": {
+          "name": "node-gyp",
+          "severity": "high",
+          "isDirect": false,
+          "via": [
+            "make-fetch-happen",
+            "tar"
+          ],
+          "effects": [
+            "sqlite3"
+          ],
+          "range": "<=10.3.1",
+          "nodes": [
+            "node_modules/node-gyp"
+          ],
+          "fixAvailable": {
+            "name": "sqlite3",
+            "version": "5.0.2",
+            "isSemVerMajor": true
+          }
+        },
+        "sqlite3": {
+          "name": "sqlite3",
+          "severity": "high",
+          "isDirect": true,
+          "via": [
+            "node-gyp",
+            "tar"
+          ],
+          "effects": [],
+          "range": ">=5.0.0",
+          "nodes": [
+            "node_modules/sqlite3"
+          ],
+          "fixAvailable": {
+            "name": "sqlite3",
+            "version": "5.0.2",
+            "isSemVerMajor": true
+          }
+        },
+        "tar": {
+          "name": "tar",
+          "severity": "high",
+          "isDirect": false,
+          "via": [
+            {
+              "source": 1112255,
+              "name": "tar",
+              "dependency": "tar",
+              "title": "node-tar is Vulnerable to Arbitrary File Overwrite and Symlink Poisoning via Insufficient Path Sanitization",
+              "url": "https://github.com/advisories/GHSA-8qq5-rm4j-mr97",
+              "severity": "high",
+              "cwe": [
+                "CWE-22"
+              ],
+              "cvss": {
+                "score": 0,
+                "vectorString": null
+              },
+              "range": "<=7.5.2"
+            },
+            {
+              "source": 1112329,
+              "name": "tar",
+              "dependency": "tar",
+              "title": "Race Condition in node-tar Path Reservations via Unicode Ligature Collisions on macOS APFS",
+              "url": "https://github.com/advisories/GHSA-r6q2-hw4h-h46w",
+              "severity": "high",
+              "cwe": [
+                "CWE-176"
+              ],
+              "cvss": {
+                "score": 8.8,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:H/A:L"
+              },
+              "range": "<=7.5.3"
+            },
+            {
+              "source": 1112659,
+              "name": "tar",
+              "dependency": "tar",
+              "title": "node-tar Vulnerable to Arbitrary File Creation/Overwrite via Hardlink Path Traversal",
+              "url": "https://github.com/advisories/GHSA-34x7-hfp2-rc4v",
+              "severity": "high",
+              "cwe": [
+                "CWE-22",
+                "CWE-59"
+              ],
+              "cvss": {
+                "score": 8.2,
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:L/A:N"
+              },
+              "range": "<7.5.7"
+            }
+          ],
+          "effects": [
+            "cacache",
+            "node-gyp",
+            "sqlite3"
+          ],
+          "range": "<=7.5.6",
+          "nodes": [
+            "node_modules/tar"
+          ],
+          "fixAvailable": {
+            "name": "sqlite3",
+            "version": "5.0.2",
+            "isSemVerMajor": true
+          }
+        }
+      },
+      "metadata": {
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 0,
+          "high": 5,
+          "critical": 0,
+          "total": 5
+        },
+        "dependencies": {
+          "prod": 172,
+          "dev": 0,
+          "optional": 144,
+          "peer": 0,
+          "peerOptional": 0,
+          "total": 315
+        }
+      }
+    }
+  },
+  "loadProfile": {
+    "routes": [
+      {
+        "name": "auth.users.me",
+        "endpoint": "/users/me",
+        "method": "GET",
+        "totalRequests": 150,
+        "concurrency": 10,
+        "ok": 150,
+        "error": 0,
+        "errorRatePct": 0,
+        "throughputReqPerSec": 1261.22,
+        "latencyMs": {
+          "avg": 7.85,
+          "p50": 7.45,
+          "p95": 13.38,
+          "p99": 14.06,
+          "max": 14.15
+        },
+        "statusBuckets": {
+          "200": 150
+        }
+      },
+      {
+        "name": "billing.list",
+        "endpoint": "/billing?month=2026-02&customerId=CUST_P10_1771113020382",
+        "method": "GET",
+        "totalRequests": 150,
+        "concurrency": 10,
+        "ok": 150,
+        "error": 0,
+        "errorRatePct": 0,
+        "throughputReqPerSec": 1417.06,
+        "latencyMs": {
+          "avg": 7.03,
+          "p50": 7.12,
+          "p95": 8.13,
+          "p99": 8.5,
+          "max": 8.5
+        },
+        "statusBuckets": {
+          "200": 150
+        }
+      },
+      {
+        "name": "deliveries.list",
+        "endpoint": "/deliveries?date=2026-02-14&customerId=CUST_P10_1771113020382",
+        "method": "GET",
+        "totalRequests": 150,
+        "concurrency": 10,
+        "ok": 150,
+        "error": 0,
+        "errorRatePct": 0,
+        "throughputReqPerSec": 1113.09,
+        "latencyMs": {
+          "avg": 8.96,
+          "p50": 9.03,
+          "p95": 12.73,
+          "p99": 12.82,
+          "max": 12.86
+        },
+        "statusBuckets": {
+          "200": 150
+        }
+      },
+      {
+        "name": "requests.pending",
+        "endpoint": "/requests/pending",
+        "method": "GET",
+        "totalRequests": 150,
+        "concurrency": 10,
+        "ok": 150,
+        "error": 0,
+        "errorRatePct": 0,
+        "throughputReqPerSec": 1418.15,
+        "latencyMs": {
+          "avg": 7.03,
+          "p50": 6.39,
+          "p95": 11.8,
+          "p99": 12.32,
+          "max": 12.34
+        },
+        "statusBuckets": {
+          "200": 150
+        }
+      }
+    ]
+  },
+  "backupRestore": {
+    "passed": true,
+    "backupId": "BK1771113021239",
+    "postBackupRolledBack": true,
+    "basePreserved": true,
+    "restoredFrom": "BK1771113021239",
+    "safetyBackup": "BK1771113021257"
+  }
+}

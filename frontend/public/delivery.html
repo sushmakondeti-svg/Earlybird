@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EarlyBird — Delivery</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        .del-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: background .15s
+        }
+
+        .del-card:hover {
+            background: #f8fafc
+        }
+
+        .del-card.done {
+            border-left: 3px solid var(--ok)
+        }
+
+        .del-card.pending {
+            border-left: 3px solid var(--warn)
+        }
+
+        .del-card.skipped {
+            border-left: 3px solid #d1d5db
+        }
+
+        .del-info {
+            flex: 1
+        }
+
+        .del-name {
+            font-weight: 700;
+            font-size: 14px
+        }
+
+        .del-sub {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px
+        }
+
+        .del-qty {
+            font-size: 20px;
+            font-weight: 700;
+            min-width: 50px;
+            text-align: center
+        }
+
+        .del-actions {
+            display: flex;
+            gap: 4px
+        }
+
+        .del-actions button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: var(--font)
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            margin: 12px 0;
+            overflow: hidden
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--ok), #34d399);
+            border-radius: 3px;
+            transition: width .5s
+        }
+
+        .shift-tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 16px
+        }
+
+        .shift-tab {
+            padding: 8px 20px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            background: #fff
+        }
+
+        .shift-tab:first-child {
+            border-radius: 8px 0 0 8px
+        }
+
+        .shift-tab:last-child {
+            border-radius: 0 8px 8px 0
+        }
+
+        .shift-tab.act {
+            background: var(--pri);
+            color: #fff;
+            border-color: var(--pri)
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <div class="app-header">
+        <div class="logo">&#x1f69a; EarlyBird <em>DELIVERY</em></div>
+        <div class="header-actions">
+            <button class="bell" onclick="toggleNotif()">&#x1f514;</button>
+            <button id="dutyBtn" class="btn bs" style="background:#fee2e2;color:#991b1b" onclick="toggleDuty()">Off
+                Duty</button>
+            <button class="btn bs" onclick="Auth.signOut()">Sign Out</button>
+        </div>
+    </div>
+
+    <div class="content">
+
+        <!-- === DASHBOARD === -->
+        <section id="dash" class="S act">
+            <div class="kpis">
+                <div class="sb">
+                    <div class="kl">Total</div>
+                    <div class="kv" id="sT">-</div>
+                </div>
+                <div class="sb">
+                    <div class="kl">Done</div>
+                    <div class="kv" style="color:var(--ok)" id="sD">-</div>
+                </div>
+                <div class="sb">
+                    <div class="kl">Pending</div>
+                    <div class="kv" style="color:var(--warn)" id="sP">-</div>
+                </div>
+                <div class="sb">
+                    <div class="kl">Skipped</div>
+                    <div class="kv" id="sS">-</div>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width:0%"></div>
+            </div>
+            <div style="text-align:center;font-size:11px;color:var(--muted);margin-top:-8px;margin-bottom:8px"
+                id="progressLabel">0% complete</div>
+            <div class="C">
+                <h3>&#x26a1; Quick Actions</h3>
+                <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px">
+                    <button class="btn bp" style="width:100%;justify-content:center" onclick="goNav('route')">&#x1f69a;
+                        Start Route</button>
+                    <button class="btn bg" style="width:100%;justify-content:center"
+                        onclick="goNav('collect')">&#x1f4b0; Collect</button>
+                    <button class="btn bw" style="width:100%;justify-content:center" onclick="goNav('map')">&#x1f4cd;
+                        View Map</button>
+                    <button class="btn bm" style="width:100%;justify-content:center" onclick="goNav('req')">&#x1f4dd;
+                        Request</button>
+                    <button class="btn"
+                        style="width:100%;justify-content:center;background:#dcfce7;color:#166534;grid-column:1/-1"
+                        onclick="markAllDone()">✅ Mark All Done</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- === ROUTE === -->
+        <section id="route" class="S">
+            <div class="fbar">
+                <div class="fi"><label>Date</label><input id="rD" type="date" /></div>
+                <div class="fi"><label>Shift</label><select id="rS">
+                        <option value="MORNING">Morning</option>
+                        <option value="EVENING">Evening</option>
+                    </select></div>
+                <div class="fi" style="align-self:end"><button class="btn bp" onclick="loadRoute()">Load</button></div>
+            </div>
+            <div id="routeView"><span class="muted">Click Load to see your route</span></div>
+        </section>
+
+        <!-- === MAP VIEW === -->
+        <section id="map" class="S">
+            <div class="C">
+                <h3>&#x1f5fa; Today's Delivery Map</h3>
+                <div style="background:#e2e8f0;height:200px;display:flex;align-items:center;justify-content:center;">Map
+                    Placeholder<br>(No API Key)</div>
+            </div>
+        </section>
+
+        <!-- === CUSTOMERS === -->
+        <section id="custs" class="S">
+            <div class="fi"><label>Search Customer</label><input id="cQ" placeholder="Name or mobile..."
+                    oninput="debounceDelSearch()" /></div>
+            <div id="custView" style="margin-top:8px"></div>
+        </section>
+
+        <!-- === COLLECT === -->
+        <section id="collect" class="S">
+            <div class="C">
+                <h3>&#x1f4b0; Record Payment</h3>
+                <div class="fi"><label>Customer</label><select id="payC">
+                        <option value="">Select...</option>
+                    </select></div>
+                <div class="fi"><label>Amount</label><input id="payA" type="number" inputmode="numeric" /></div>
+                <div class="fi"><label>Mode</label><select id="payM">
+                        <option>CASH</option>
+                        <option>UPI</option>
+                    </select></div>
+                <div class="fi"><label>Month</label><input id="payMo" /></div>
+                <div class="fi"><label>Notes</label><input id="payN" /></div>
+                <button class="btn bg" style="width:100%" onclick="submitPay()">&#x2714; Submit Payment</button>
+                <div id="payMsg"></div>
+            </div>
+        </section>
+
+        <!-- === REQUEST === -->
+        <section id="req" class="S">
+            <div class="C">
+                <h3>&#x1f4dd; New Request</h3>
+                <div class="fi"><label>Type</label><select id="rqT">
+                        <option value="QTY_CHANGE">Qty Change</option>
+                        <option value="PAUSE">Pause</option>
+                        <option value="STOP">Stop</option>
+                    </select></div>
+                <div class="fi"><label>Customer</label><select id="rqC" onchange="onReqCustChange()">
+                        <option value="">Select...</option>
+                    </select></div>
+                <div class="fi"><label>Product</label><select id="rqP">
+                        <option value="">Select Product...</option>
+                    </select></div>
+                <div class="fi"><label>Note</label><input id="rqN" /></div>
+                <button class="btn bp" style="width:100%" onclick="submitReq()">Submit</button>
+                <div id="rqMsg"></div>
+            </div>
+        </section>
+
+        <!-- === PENDING BILLS === -->
+        <section id="bills" class="S">
+            <div class="C">
+                <h3>💸 Pending Customer Bills</h3>
+                <div id="pendingBillsList">
+                    <div class="ld">
+                        <div class="sp"></div> Loading...
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <div class="bnav"
+        style="position:fixed;bottom:0;left:0;right:0;background:#0f172a;display:flex;justify-content:space-around;padding:8px 0;z-index:100">
+        <a onclick="goNav('dash')" id="b_dash" style="color:#fff;cursor:pointer">Home</a>
+        <a onclick="goNav('route')" id="b_route" style="color:#64748b;cursor:pointer">Route</a>
+        <a onclick="goNav('map')" id="b_map" style="color:#64748b;cursor:pointer">Map</a>
+        <a onclick="goNav('collect')" id="b_collect" style="color:#64748b;cursor:pointer">Pay</a>
+        <a onclick="goNav('bills')" id="b_bills" style="color:#64748b;cursor:pointer">Bills</a>
+        <a onclick="goNav('req')" id="b_req" style="color:#64748b;cursor:pointer">Req</a>
+    </div>
+
+    <div class="ta" id="toasts"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/utils.js"></script>
+
+    <script>
+        let _shift = 'MORNING';
+        let _activeCusts = [];
+
+        async function init() {
+            const user = await Auth.init();
+            if (!user) { window.location.href = '/'; return; }
+            $('rD').value = new Date().toISOString().slice(0, 10);
+            $('payMo').value = new Date().toISOString().slice(0, 7);
+            goNav('dash');
+            loadPendingBills();
+
+            try {
+                // Populate customers
+                API.getCustomers({ page: 1, pageSize: 1000 }).then(res => {
+                    let h = '<option value="">Select...</option>';
+                    _activeCusts = res.items || [];
+                    _activeCusts.forEach(c => { h += '<option value="' + c.customerId + '">' + esc(c.name) + '</option>'; });
+                    $('payC').innerHTML = h;
+                    $('rqC').innerHTML = h;
+
+                    // Render Cust View
+                    renderCusts(_activeCusts);
+                });
+            } catch (e) { }
+        }
+
+        function goNav(id) {
+            document.querySelectorAll('.S').forEach(s => s.classList.remove('act'));
+            $(id).classList.add('act');
+            document.querySelectorAll('.bnav a').forEach(a => a.style.color = '#64748b');
+            if ($('b_' + id)) $('b_' + id).style.color = '#fff';
+
+            if (id === 'dash') loadDash();
+            if (id === 'route' && !document.querySelector('.del-card')) loadRoute();
+            if (id === 'bills') loadPendingBills();
+        }
+
+        async function loadDash() {
+            try {
+                const date = $('rD').value;
+                const shift = $('rS').value;
+                const dels = await API.getDeliveries({ date, shift });
+                const done = dels.filter(d => d.status === 'DONE').length;
+                const skip = dels.filter(d => d.status === 'SKIPPED').length;
+                const total = dels.length;
+                const pending = total - done - skip;
+                $('sT').textContent = total;
+                $('sD').textContent = done;
+                $('sP').textContent = pending;
+                $('sS').textContent = skip;
+                const pct = total ? Math.round(done / total * 100) : 0;
+                $('progressFill').style.width = pct + '%';
+                $('progressLabel').textContent = pct + '% complete (' + done + '/' + total + ')';
+            } catch (e) { }
+        }
+
+        async function loadRoute() {
+            const date = $('rD').value;
+            const shift = $('rS').value;
+            $('routeView').innerHTML = '<div class="ld"><div class="sp"></div> Loading...</div>';
+            try {
+                const dels = await API.getDeliveries({ date, shift });
+                renderRouteList(dels);
+            } catch (e) {
+                $('routeView').innerHTML = '<div style="color:var(--err)">' + e.message + '</div>';
+            }
+        }
+
+        function renderRouteList(dels) {
+            if (!dels.length) { $('routeView').innerHTML = '<div class="muted">No deliveries</div>'; return; }
+
+            // Sort: Pending, then Done
+            dels.sort((a, b) => {
+                if (a.status === b.status) return 0;
+                if (a.status === 'PENDING') return -1;
+                return 1;
+            });
+
+            let h = '';
+            let lastArea = '';
+            dels.forEach(d => {
+                if (d.areaId !== lastArea) {
+                    h += '<div style="background:var(--bg);padding:4px 8px;font-weight:700;font-size:11px;margin-top:8px">' + esc(d.areaId) + '</div>';
+                    lastArea = d.areaId;
+                }
+                const st = d.status || 'PENDING';
+                h += '<div class="C" style="margin-bottom:6px;padding:10px;border-left:3px solid ' + (st === 'DONE' ? 'var(--ok)' : st === 'SKIPPED' ? '#cbd5e1' : 'var(--warn)') + '">';
+                h += '<div style="display:flex;justify-content:space-between"><div><b>' + esc(d.customerName) + '</b><br><span class="muted">' + esc(d.productName) + '</span></div>';
+                h += '<div style="font-size:18px;font-weight:700">' + d.qty + '</div></div>';
+
+                if (st === 'PENDING') {
+                    h += '<div style="display:flex;gap:6px;margin-top:8px">';
+                    h += '<button class="btn bg" style="flex:1" onclick="markDone(\'' + d.id + '\',' + d.qty + ')">Done</button>';
+                    h += '<button class="btn bm" onclick="markSkip(\'' + d.id + '\')">Skip</button>';
+                    h += '</div>';
+                }
+                h += '</div>';
+            });
+            $('routeView').innerHTML = h;
+        }
+
+        async function markDone(id, qty) {
+            try { await API.markDeliveryDone(id, qty, ''); toast('Done', 'ok'); loadRoute(); } catch (e) { toast(e.message, 'er'); }
+        }
+        async function markSkip(id) {
+            if (!confirm("Skip delivery?")) return;
+            try { await API.skipDelivery(id, 'Skipped'); toast('Skipped', 'wa'); loadRoute(); } catch (e) { toast(e.message, 'er'); }
+        }
+
+        /* CUSTOMERS */
+        function renderCusts(list) {
+            let h = '';
+            list.forEach(c => {
+                h += '<div style="padding:8px;border-bottom:1px solid #eee;display:flex;justify-content:space-between"><div><b>' + esc(c.name) + '</b><br><span class="muted">' + c.mobile + '</span></div>';
+                h += '<div style="display:flex;gap:4px"><button class="btn bs bm" onclick="quickPay(\'' + c.customerId + '\')">Pay</button></div></div>';
+            });
+            $('custView').innerHTML = h;
+        }
+
+        let _delSearchTimer = null;
+        function debounceDelSearch() {
+            clearTimeout(_delSearchTimer);
+            _delSearchTimer = setTimeout(filterCusts, 300);
+        }
+
+        function filterCusts() {
+            const q = $('cQ').value.toLowerCase();
+            const res = _activeCusts.filter(c => c.name.toLowerCase().includes(q) || c.mobile.includes(q));
+            renderCusts(res);
+        }
+
+        function quickPay(cid) {
+            $('payC').value = cid;
+            goNav('collect');
+        }
+
+        async function submitPay() {
+            try {
+                const data = {
+                    customerId: $('payC').value,
+                    amount: Number($('payA').value),
+                    mode: $('payM').value,
+                    month: $('payMo').value, // Optional depending on backend
+                    reference: $('payN').value
+                };
+                if (!data.customerId || !data.amount) throw new Error("Customer and Amount required");
+
+                await API.recordPayment(data);
+                toast('Payment Recorded', 'ok');
+                $('payA').value = '';
+                $('payN').value = '';
+                goNav('dash');
+            } catch (e) { toast(e.message, 'er'); }
+        }
+
+        function onReqCustChange() {
+            const cid = $('rqC').value;
+            const cust = _activeCusts.find(c => c.customerId === cid);
+            let h = '<option value="">Select Product...</option>';
+            if (cust && cust.subscriptions) {
+                cust.subscriptions.forEach(s => {
+                    h += '<option value="' + s.productId + '">' + esc(s.name) + '</option>';
+                });
+            }
+            $('rqP').innerHTML = h;
+        }
+
+        async function submitReq() {
+            try {
+                const data = {
+                    type: $('rqT').value,
+                    customerId: $('rqC').value,
+                    productId: $('rqP').value,
+                    notes: $('rqN').value
+                };
+                if (!data.customerId) throw new Error("Customer required");
+                if (!data.productId) throw new Error("Product required");
+
+                await API.submitRequest(data);
+                toast('Request Sent', 'ok');
+                $('rqN').value = '';
+                goNav('dash');
+            } catch (e) { toast(e.message, 'er'); }
+        }
+
+        async function markAllDone() {
+            if (!confirm('Mark ALL pending deliveries as done?')) return;
+            try {
+                const date = $('rD').value;
+                const shift = $('rS').value;
+                await API.markAllDeliveriesDone(date, shift);
+                toast('All marked done!', 'ok');
+                loadDash(); loadRoute();
+            } catch (e) { toast(e.message, 'er'); }
+        }
+
+        async function toggleDuty() {
+            try {
+                const btn = $('dutyBtn');
+                if (btn.textContent.trim().startsWith('Off')) {
+                    await API.logDutyStart('');
+                    btn.textContent = 'On Duty';
+                    btn.style.background = '#dcfce7'; btn.style.color = '#166534';
+                    toast('Duty started!', 'ok');
+                } else {
+                    await API.logDutyEnd('');
+                    btn.textContent = 'Off Duty';
+                    btn.style.background = '#fee2e2'; btn.style.color = '#991b1b';
+                    toast('Duty ended', 'ok');
+                }
+            } catch (e) { toast(e.message, 'er'); }
+        }
+
+        async function loadPendingBills() {
+            try {
+                const bills = await API.getMyPendingBills();
+                if (!bills.length) { $('pendingBillsList').innerHTML = '<div class="muted">No pending bills.</div>'; return; }
+                let h = '';
+                bills.forEach(b => {
+                    h += '<div style="padding:8px;border-bottom:1px solid #eee;display:flex;justify-content:space-between"><div><b>' + esc(b.customerName || b.customerId) + '</b><br><span class="muted">' + (b.month || '') + '</span></div><div style="font-weight:700;color:var(--err)">₹' + b.amount + '</div></div>';
+                });
+                $('pendingBillsList').innerHTML = h;
+            } catch (e) { $('pendingBillsList').innerHTML = '<div style="color:var(--err)">' + e.message + '</div>'; }
+        }
+
+        function toggleNotif() {
+            toast('Notifications: Use the Alerts page for full notifications', 'in');
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

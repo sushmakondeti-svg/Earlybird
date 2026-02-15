@@ -1,0 +1,3 @@
+# Compatibility Note
+
+Canonical schema doc moved to `docs/schema/db-schema.txt`.

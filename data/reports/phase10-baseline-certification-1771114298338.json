@@ -1,0 +1,140 @@
+{
+  "generatedAt": "2026-02-15T00:11:39.128Z",
+  "phase": "A7a Baseline Certification Pass (non-final)",
+  "commitSha": "UNKNOWN",
+  "baselineEvidenceReady": true,
+  "staticSecurity": {
+    "scannedFile": "backend/serve-local-v7.js",
+    "totalRoutesDetected": 136,
+    "mutatingRoutesDetected": 76,
+    "mutatingDecoratorUnguarded": 3,
+    "authSignals": {
+      "allowInsecureDevJwtFlag": true,
+      "nonProdInsecureFallbackDefault": false,
+      "publicMutationAllowlistDefined": true
+    },
+    "hardeningMiddlewareSignals": {
+      "helmet": false,
+      "rateLimit": true,
+      "csrf": false
+    },
+    "sampleUnguardedMutations": [
+      {
+        "method": "POST",
+        "endpoint": "/api/portal/login",
+        "guarded": false
+      },
+      {
+        "method": "POST",
+        "endpoint": "/api/portal/order",
+        "guarded": false
+      },
+      {
+        "method": "POST",
+        "endpoint": "/api/portal/request",
+        "guarded": false
+      }
+    ]
+  },
+  "dependencyAudit": {
+    "status": "UNAVAILABLE",
+    "code": 0,
+    "stderr": ""
+  },
+  "loadProfile": {
+    "routes": [
+      {
+        "name": "auth.users.me",
+        "endpoint": "/users/me",
+        "method": "GET",
+        "totalRequests": 150,
+        "concurrency": 10,
+        "ok": 150,
+        "error": 0,
+        "errorRatePct": 0,
+        "throughputReqPerSec": 1579.89,
+        "latencyMs": {
+          "avg": 6.24,
+          "p50": 5.36,
+          "p95": 10.5,
+          "p99": 11.35,
+          "max": 11.64
+        },
+        "statusBuckets": {
+          "200": 150
+        }
+      },
+      {
+        "name": "billing.list",
+        "endpoint": "/billing?month=2026-02&customerId=CUST_P10_1771114298338",
+        "method": "GET",
+        "totalRequests": 150,
+        "concurrency": 10,
+        "ok": 150,
+        "error": 0,
+        "errorRatePct": 0,
+        "throughputReqPerSec": 1672.6,
+        "latencyMs": {
+          "avg": 5.88,
+          "p50": 5.47,
+          "p95": 10.01,
+          "p99": 10.79,
+          "max": 13.45
+        },
+        "statusBuckets": {
+          "200": 150
+        }
+      },
+      {
+        "name": "deliveries.list",
+        "endpoint": "/deliveries?date=2026-02-15&customerId=CUST_P10_1771114298338",
+        "method": "GET",
+        "totalRequests": 150,
+        "concurrency": 10,
+        "ok": 150,
+        "error": 0,
+        "errorRatePct": 0,
+        "throughputReqPerSec": 1710.83,
+        "latencyMs": {
+          "avg": 5.75,
+          "p50": 5.49,
+          "p95": 8.41,
+          "p99": 8.65,
+          "max": 9.59
+        },
+        "statusBuckets": {
+          "200": 150
+        }
+      },
+      {
+        "name": "requests.pending",
+        "endpoint": "/requests/pending",
+        "method": "GET",
+        "totalRequests": 150,
+        "concurrency": 10,
+        "ok": 150,
+        "error": 0,
+        "errorRatePct": 0,
+        "throughputReqPerSec": 1617.82,
+        "latencyMs": {
+          "avg": 6.09,
+          "p50": 5.46,
+          "p95": 12.7,
+          "p99": 13.57,
+          "max": 13.75
+        },
+        "statusBuckets": {
+          "200": 150
+        }
+      }
+    ]
+  },
+  "backupRestore": {
+    "passed": true,
+    "backupId": "BK1771114299084",
+    "postBackupRolledBack": true,
+    "basePreserved": true,
+    "restoredFrom": "BK1771114299084",
+    "safetyBackup": "BK1771114299108"
+  }
+}

@@ -1,0 +1,994 @@
+{
+  "generatedAt": "2026-02-15T00:40:53.694Z",
+  "source": "backend/serve-local-v7.js",
+  "totalLines": 4947,
+  "functions": [
+    {
+      "line": 135,
+      "name": "authenticate",
+      "type": "async function"
+    },
+    {
+      "line": 177,
+      "name": "requireAdmin",
+      "type": "arrow function"
+    },
+    {
+      "line": 184,
+      "name": "requireAuth",
+      "type": "arrow function"
+    },
+    {
+      "line": 191,
+      "name": "requireRoles",
+      "type": "arrow function"
+    },
+    {
+      "line": 200,
+      "name": "resolveAccessibleCustomerForPreferences",
+      "type": "function"
+    },
+    {
+      "line": 223,
+      "name": "mapCustomerPreferencesRow",
+      "type": "function"
+    },
+    {
+      "line": 273,
+      "name": "inferAuditEntity",
+      "type": "function"
+    },
+    {
+      "line": 494,
+      "name": "log",
+      "type": "function"
+    },
+    {
+      "line": 510,
+      "name": "mapSupplierRow",
+      "type": "function"
+    },
+    {
+      "line": 612,
+      "name": "applySearch",
+      "type": "function"
+    },
+    {
+      "line": 989,
+      "name": "parseProductsJson",
+      "type": "function"
+    },
+    {
+      "line": 1005,
+      "name": "hasTemplateItemPayload",
+      "type": "function"
+    },
+    {
+      "line": 1015,
+      "name": "collectTemplateItemPayload",
+      "type": "function"
+    },
+    {
+      "line": 1033,
+      "name": "normalizeTemplateItems",
+      "type": "function"
+    },
+    {
+      "line": 1079,
+      "name": "toTemplateProductsJson",
+      "type": "function"
+    },
+    {
+      "line": 1089,
+      "name": "getSubscriptionTemplateBundles",
+      "type": "function"
+    },
+    {
+      "line": 1180,
+      "name": "getSubscriptionTemplateBundleById",
+      "type": "function"
+    },
+    {
+      "line": 3381,
+      "name": "csvEscapeCell",
+      "type": "function"
+    },
+    {
+      "line": 3387,
+      "name": "rowsToCsv",
+      "type": "function"
+    },
+    {
+      "line": 3394,
+      "name": "parseCsvText",
+      "type": "function"
+    },
+    {
+      "line": 3398,
+      "name": "parseLine",
+      "type": "arrow function"
+    },
+    {
+      "line": 3441,
+      "name": "normalizeImportExportType",
+      "type": "function"
+    },
+    {
+      "line": 3445,
+      "name": "resolveImportExportSheetName",
+      "type": "function"
+    },
+    {
+      "line": 3460,
+      "name": "buildExportPayloadByType",
+      "type": "function"
+    },
+    {
+      "line": 3586,
+      "name": "importSheetData",
+      "type": "function"
+    },
+    {
+      "line": 3610,
+      "name": "toSnake",
+      "type": "arrow function"
+    },
+    {
+      "line": 3673,
+      "name": "resolveFk",
+      "type": "arrow function"
+    },
+    {
+      "line": 3696,
+      "name": "buildInsertStatement",
+      "type": "function"
+    },
+    {
+      "line": 3882,
+      "name": "getCustomerPkFromExternalId",
+      "type": "function"
+    },
+    {
+      "line": 3888,
+      "name": "createSqlAlert",
+      "type": "function"
+    },
+    {
+      "line": 3905,
+      "name": "isoDate",
+      "type": "function"
+    },
+    {
+      "line": 3909,
+      "name": "currentMonthStr",
+      "type": "function"
+    },
+    {
+      "line": 3916,
+      "name": "buildDefaultTriggerSchedulerConfig",
+      "type": "function"
+    },
+    {
+      "line": 3924,
+      "name": "isValidTimezone",
+      "type": "function"
+    },
+    {
+      "line": 3935,
+      "name": "validateTriggerSchedulerConfig",
+      "type": "function"
+    },
+    {
+      "line": 3952,
+      "name": "normalizeTriggerSchedulerConfig",
+      "type": "function"
+    },
+    {
+      "line": 3978,
+      "name": "mergeTriggerSchedulerConfig",
+      "type": "function"
+    },
+    {
+      "line": 4007,
+      "name": "loadPersistedTriggerSchedulerConfig",
+      "type": "function"
+    },
+    {
+      "line": 4020,
+      "name": "persistTriggerSchedulerConfig",
+      "type": "function"
+    },
+    {
+      "line": 4031,
+      "name": "hasTriggerBlueprintChanged",
+      "type": "function"
+    },
+    {
+      "line": 4039,
+      "name": "encodeSchedulerResult",
+      "type": "function"
+    },
+    {
+      "line": 4049,
+      "name": "markSchedulerRunComplete",
+      "type": "function"
+    },
+    {
+      "line": 4068,
+      "name": "recordSchedulerRunStart",
+      "type": "function"
+    },
+    {
+      "line": 4083,
+      "name": "buildTriggerScheduler",
+      "type": "function"
+    },
+    {
+      "line": 4159,
+      "name": "createSummaryAlert",
+      "type": "function"
+    },
+    {
+      "line": 4170,
+      "name": "runDailyAttendanceAutomation",
+      "type": "function"
+    },
+    {
+      "line": 4188,
+      "name": "getDailyMorningSummary",
+      "type": "function"
+    },
+    {
+      "line": 4231,
+      "name": "getDailyEveningSummary",
+      "type": "function"
+    },
+    {
+      "line": 4258,
+      "name": "getMonthlyRevenueSummary",
+      "type": "function"
+    },
+    {
+      "line": 4284,
+      "name": "getHourInTimezone",
+      "type": "function"
+    },
+    {
+      "line": 4302,
+      "name": "hasAlertForDay",
+      "type": "function"
+    },
+    {
+      "line": 4320,
+      "name": "triggerHighBalanceAlerts",
+      "type": "function"
+    },
+    {
+      "line": 4344,
+      "name": "triggerOverdue40Alerts",
+      "type": "function"
+    },
+    {
+      "line": 4366,
+      "name": "triggerConsecutiveMissesAlerts",
+      "type": "function"
+    },
+    {
+      "line": 4405,
+      "name": "triggerDeliveryDelayedAlert",
+      "type": "function"
+    },
+    {
+      "line": 4489,
+      "name": "triggerLowStockAlerts",
+      "type": "function"
+    },
+    {
+      "line": 4560,
+      "name": "runMorningAutomation",
+      "type": "function"
+    },
+    {
+      "line": 4572,
+      "name": "runMidMorningAutomation",
+      "type": "function"
+    },
+    {
+      "line": 4577,
+      "name": "runEveningAutomation",
+      "type": "function"
+    },
+    {
+      "line": 4593,
+      "name": "runMonthlyAutomation",
+      "type": "function"
+    },
+    {
+      "line": 4605,
+      "name": "runAutoBackupAutomation",
+      "type": "function"
+    },
+    {
+      "line": 4635,
+      "name": "getTriggerSchedulerApiConfig",
+      "type": "function"
+    },
+    {
+      "line": 4644,
+      "name": "resolveTriggerJobName",
+      "type": "function"
+    },
+    {
+      "line": 4669,
+      "name": "setupTriggerScheduler",
+      "type": "async function"
+    },
+    {
+      "line": 4762,
+      "name": "sqlitePathForSql",
+      "type": "function"
+    },
+    {
+      "line": 4766,
+      "name": "createSqliteBackup",
+      "type": "function"
+    },
+    {
+      "line": 4791,
+      "name": "restoreSqliteBackup",
+      "type": "function"
+    }
+  ],
+  "routes": [
+    {
+      "line": 336,
+      "method": "GET",
+      "path": "/api/auth/session",
+      "topGroup": "auth"
+    },
+    {
+      "line": 343,
+      "method": "GET",
+      "path": "/api/auth/csrf-token",
+      "topGroup": "auth"
+    },
+    {
+      "line": 347,
+      "method": "GET",
+      "path": "/api/auth/user-map",
+      "topGroup": "auth"
+    },
+    {
+      "line": 358,
+      "method": "POST",
+      "path": "/api/auth/check-role",
+      "topGroup": "auth"
+    },
+    {
+      "line": 368,
+      "method": "POST",
+      "path": "/api/auth/invalidate-cache",
+      "topGroup": "auth"
+    },
+    {
+      "line": 372,
+      "method": "GET",
+      "path": "/api/health",
+      "topGroup": "health"
+    },
+    {
+      "line": 396,
+      "method": "GET",
+      "path": "/api/admin/outbox/stats",
+      "topGroup": "admin"
+    },
+    {
+      "line": 411,
+      "method": "POST",
+      "path": "/api/admin/outbox/process",
+      "topGroup": "admin"
+    },
+    {
+      "line": 429,
+      "method": "GET",
+      "path": "/api/admin/outbox/worker",
+      "topGroup": "admin"
+    },
+    {
+      "line": 443,
+      "method": "POST",
+      "path": "/api/admin/outbox/worker/run",
+      "topGroup": "admin"
+    },
+    {
+      "line": 457,
+      "method": "GET",
+      "path": "/api/admin/sagas",
+      "topGroup": "admin"
+    },
+    {
+      "line": 533,
+      "method": "GET",
+      "path": "/api/mastersheet/grid",
+      "topGroup": "mastersheet"
+    },
+    {
+      "line": 544,
+      "method": "GET",
+      "path": "/api/mastersheet/summary",
+      "topGroup": "mastersheet"
+    },
+    {
+      "line": 555,
+      "method": "PUT",
+      "path": "/api/mastersheet/cell",
+      "topGroup": "mastersheet"
+    },
+    {
+      "line": 621,
+      "method": "GET",
+      "path": "/api/customers",
+      "topGroup": "customers"
+    },
+    {
+      "line": 632,
+      "method": "GET",
+      "path": "/api/customers/overdue",
+      "topGroup": "customers"
+    },
+    {
+      "line": 642,
+      "method": "GET",
+      "path": "/api/customers/:id",
+      "topGroup": "customers"
+    },
+    {
+      "line": 726,
+      "method": "POST",
+      "path": "/api/customers",
+      "topGroup": "customers"
+    },
+    {
+      "line": 737,
+      "method": "PUT",
+      "path": "/api/customers/:id",
+      "topGroup": "customers"
+    },
+    {
+      "line": 853,
+      "method": "DELETE",
+      "path": "/api/customers/:id",
+      "topGroup": "customers"
+    },
+    {
+      "line": 875,
+      "method": "GET",
+      "path": "/api/customers/:id/ledger",
+      "topGroup": "customers"
+    },
+    {
+      "line": 886,
+      "method": "PUT",
+      "path": "/api/customers/:id/location",
+      "topGroup": "customers"
+    },
+    {
+      "line": 908,
+      "method": "GET",
+      "path": "/api/subscriptions",
+      "topGroup": "subscriptions"
+    },
+    {
+      "line": 920,
+      "method": "POST",
+      "path": "/api/subscriptions",
+      "topGroup": "subscriptions"
+    },
+    {
+      "line": 930,
+      "method": "PUT",
+      "path": "/api/subscriptions/:id/status",
+      "topGroup": "subscriptions"
+    },
+    {
+      "line": 941,
+      "method": "PUT",
+      "path": "/api/subscriptions/:id",
+      "topGroup": "subscriptions"
+    },
+    {
+      "line": 1187,
+      "method": "GET",
+      "path": "/api/subscriptions/templates",
+      "topGroup": "subscriptions"
+    },
+    {
+      "line": 1195,
+      "method": "POST",
+      "path": "/api/subscriptions/templates/apply",
+      "topGroup": "subscriptions"
+    },
+    {
+      "line": 1271,
+      "method": "GET",
+      "path": "/api/products",
+      "topGroup": "products"
+    },
+    {
+      "line": 1280,
+      "method": "GET",
+      "path": "/api/products/active",
+      "topGroup": "products"
+    },
+    {
+      "line": 1294,
+      "method": "GET",
+      "path": "/api/areas",
+      "topGroup": "areas"
+    },
+    {
+      "line": 1308,
+      "method": "GET",
+      "path": "/api/users",
+      "topGroup": "users"
+    },
+    {
+      "line": 1324,
+      "method": "GET",
+      "path": "/api/users/me",
+      "topGroup": "users"
+    },
+    {
+      "line": 1350,
+      "method": "GET",
+      "path": "/api/users/role",
+      "topGroup": "users"
+    },
+    {
+      "line": 1360,
+      "method": "GET",
+      "path": "/api/config",
+      "topGroup": "config"
+    },
+    {
+      "line": 1378,
+      "method": "PUT",
+      "path": "/api/config",
+      "topGroup": "config"
+    },
+    {
+      "line": 1405,
+      "method": "GET",
+      "path": "/api/analytics",
+      "topGroup": "analytics"
+    },
+    {
+      "line": 1513,
+      "method": "GET",
+      "path": "/api/marketing/dashboard",
+      "topGroup": "marketing"
+    },
+    {
+      "line": 1563,
+      "method": "POST",
+      "path": "/api/marketing/onboard",
+      "topGroup": "marketing"
+    },
+    {
+      "line": 1801,
+      "method": "POST",
+      "path": "/api/billing/generate",
+      "topGroup": "billing"
+    },
+    {
+      "line": 1810,
+      "method": "GET",
+      "path": "/api/billing",
+      "topGroup": "billing"
+    },
+    {
+      "line": 1826,
+      "method": "POST",
+      "path": "/api/billing/payment",
+      "topGroup": "billing"
+    },
+    {
+      "line": 1864,
+      "method": "GET",
+      "path": "/api/deliveries",
+      "topGroup": "deliveries"
+    },
+    {
+      "line": 1876,
+      "method": "GET",
+      "path": "/api/deliveries/summary",
+      "topGroup": "deliveries"
+    },
+    {
+      "line": 1888,
+      "method": "POST",
+      "path": "/api/deliveries/generate",
+      "topGroup": "deliveries"
+    },
+    {
+      "line": 1900,
+      "method": "POST",
+      "path": "/api/deliveries",
+      "topGroup": "deliveries"
+    },
+    {
+      "line": 1968,
+      "method": "POST",
+      "path": "/api/subscriptions/:id/override",
+      "topGroup": "subscriptions"
+    },
+    {
+      "line": 1985,
+      "method": "POST",
+      "path": "/api/subscriptions/:id/pause-range",
+      "topGroup": "subscriptions"
+    },
+    {
+      "line": 2001,
+      "method": "PUT",
+      "path": "/api/subscriptions/:id/day-qty",
+      "topGroup": "subscriptions"
+    },
+    {
+      "line": 2017,
+      "method": "DELETE",
+      "path": "/api/subscriptions/:id/override/:date",
+      "topGroup": "subscriptions"
+    },
+    {
+      "line": 2031,
+      "method": "POST",
+      "path": "/api/areas",
+      "topGroup": "areas"
+    },
+    {
+      "line": 2049,
+      "method": "PUT",
+      "path": "/api/areas/:id",
+      "topGroup": "areas"
+    },
+    {
+      "line": 2068,
+      "method": "POST",
+      "path": "/api/users",
+      "topGroup": "users"
+    },
+    {
+      "line": 2091,
+      "method": "PUT",
+      "path": "/api/users/:email",
+      "topGroup": "users"
+    },
+    {
+      "line": 2120,
+      "method": "POST",
+      "path": "/api/products",
+      "topGroup": "products"
+    },
+    {
+      "line": 2144,
+      "method": "PUT",
+      "path": "/api/products/:id",
+      "topGroup": "products"
+    },
+    {
+      "line": 2174,
+      "method": "PUT",
+      "path": "/api/deliveries/:id/done",
+      "topGroup": "deliveries"
+    },
+    {
+      "line": 2213,
+      "method": "PUT",
+      "path": "/api/deliveries/:id/skip",
+      "topGroup": "deliveries"
+    },
+    {
+      "line": 2235,
+      "method": "POST",
+      "path": "/api/marketing/request",
+      "topGroup": "marketing"
+    },
+    {
+      "line": 2269,
+      "method": "POST",
+      "path": "/api/deliveries/optimize",
+      "topGroup": "deliveries"
+    },
+    {
+      "line": 2337,
+      "method": "GET",
+      "path": "/api/payments",
+      "topGroup": "payments"
+    },
+    {
+      "line": 2355,
+      "method": "GET",
+      "path": "/api/billing/dues",
+      "topGroup": "billing"
+    },
+    {
+      "line": 2369,
+      "method": "GET",
+      "path": "/api/mastersheet/export",
+      "topGroup": "mastersheet"
+    },
+    {
+      "line": 2450,
+      "method": "POST",
+      "path": "/api/auth/check-permission",
+      "topGroup": "auth"
+    },
+    {
+      "line": 2458,
+      "method": "POST",
+      "path": "/api/auth/check-area",
+      "topGroup": "auth"
+    },
+    {
+      "line": 2475,
+      "method": "POST",
+      "path": "/api/customers/:id/photo",
+      "topGroup": "customers"
+    },
+    {
+      "line": 2493,
+      "method": "GET",
+      "path": "/api/customers/:id/location",
+      "topGroup": "customers"
+    },
+    {
+      "line": 2515,
+      "method": "GET",
+      "path": "/api/customers/mine",
+      "topGroup": "customers"
+    },
+    {
+      "line": 2559,
+      "method": "GET",
+      "path": "/api/customers/:id/preferences",
+      "topGroup": "customers"
+    },
+    {
+      "line": 2587,
+      "method": "PUT",
+      "path": "/api/customers/:id/preferences",
+      "topGroup": "customers"
+    },
+    {
+      "line": 2679,
+      "method": "DELETE",
+      "path": "/api/customers/clear-all",
+      "topGroup": "customers"
+    },
+    {
+      "line": 2703,
+      "method": "POST",
+      "path": "/api/portal/login",
+      "topGroup": "portal"
+    },
+    {
+      "line": 2742,
+      "method": "GET",
+      "path": "/api/portal/history/:id",
+      "topGroup": "portal"
+    },
+    {
+      "line": 2768,
+      "method": "POST",
+      "path": "/api/portal/order",
+      "topGroup": "portal"
+    },
+    {
+      "line": 2793,
+      "method": "POST",
+      "path": "/api/portal/request",
+      "topGroup": "portal"
+    },
+    {
+      "line": 2828,
+      "method": "PUT",
+      "path": "/api/subscriptions/:id/schedule",
+      "topGroup": "subscriptions"
+    },
+    {
+      "line": 2840,
+      "method": "POST",
+      "path": "/api/subscriptions/:id/skip-day",
+      "topGroup": "subscriptions"
+    },
+    {
+      "line": 2857,
+      "method": "POST",
+      "path": "/api/subscriptions/:id/bulk-update",
+      "topGroup": "subscriptions"
+    },
+    {
+      "line": 2872,
+      "method": "GET",
+      "path": "/api/subscriptions/calendar/:customerId",
+      "topGroup": "subscriptions"
+    },
+    {
+      "line": 2932,
+      "method": "POST",
+      "path": "/api/subscriptions/:id/cost-impact",
+      "topGroup": "subscriptions"
+    },
+    {
+      "line": 2968,
+      "method": "PUT",
+      "path": "/api/billing/payments/:id/approve",
+      "topGroup": "billing"
+    },
+    {
+      "line": 3024,
+      "method": "PUT",
+      "path": "/api/billing/close",
+      "topGroup": "billing"
+    },
+    {
+      "line": 3045,
+      "method": "PUT",
+      "path": "/api/billing/reopen",
+      "topGroup": "billing"
+    },
+    {
+      "line": 3066,
+      "method": "GET",
+      "path": "/api/billing/locks",
+      "topGroup": "billing"
+    },
+    {
+      "line": 3074,
+      "method": "POST",
+      "path": "/api/billing/snapshot",
+      "topGroup": "billing"
+    },
+    {
+      "line": 3155,
+      "method": "GET",
+      "path": "/api/mastersheet/export-excel",
+      "topGroup": "mastersheet"
+    },
+    {
+      "line": 3213,
+      "method": "DELETE",
+      "path": "/api/areas/:id",
+      "topGroup": "areas"
+    },
+    {
+      "line": 3223,
+      "method": "POST",
+      "path": "/api/subareas",
+      "topGroup": "subareas"
+    },
+    {
+      "line": 3250,
+      "method": "GET",
+      "path": "/api/subareas",
+      "topGroup": "subareas"
+    },
+    {
+      "line": 3282,
+      "method": "GET",
+      "path": "/api/config/:key",
+      "topGroup": "config"
+    },
+    {
+      "line": 3299,
+      "method": "PUT",
+      "path": "/api/config/:key",
+      "topGroup": "config"
+    },
+    {
+      "line": 3316,
+      "method": "GET",
+      "path": "/api/admin/init-data",
+      "topGroup": "admin"
+    },
+    {
+      "line": 3332,
+      "method": "GET",
+      "path": "/api/users/delivery",
+      "topGroup": "users"
+    },
+    {
+      "line": 3346,
+      "method": "GET",
+      "path": "/api/users/marketing",
+      "topGroup": "users"
+    }
+  ],
+  "splitCandidates": [
+    {
+      "group": "subscriptions",
+      "routes": 15,
+      "firstLine": 908,
+      "lastLine": 2932,
+      "proposedModule": "backend/routes/subscriptions-routes.js"
+    },
+    {
+      "group": "customers",
+      "routes": 14,
+      "firstLine": 621,
+      "lastLine": 2679,
+      "proposedModule": "backend/routes/customers-routes.js"
+    },
+    {
+      "group": "billing",
+      "routes": 9,
+      "firstLine": 1801,
+      "lastLine": 3074,
+      "proposedModule": "backend/routes/billing-routes.js"
+    },
+    {
+      "group": "auth",
+      "routes": 7,
+      "firstLine": 336,
+      "lastLine": 2458,
+      "proposedModule": "backend/routes/auth-routes.js"
+    },
+    {
+      "group": "users",
+      "routes": 7,
+      "firstLine": 1308,
+      "lastLine": 3346,
+      "proposedModule": "backend/routes/users-routes.js"
+    },
+    {
+      "group": "deliveries",
+      "routes": 7,
+      "firstLine": 1864,
+      "lastLine": 2269,
+      "proposedModule": "backend/routes/deliveries-routes.js"
+    },
+    {
+      "group": "admin",
+      "routes": 6,
+      "firstLine": 396,
+      "lastLine": 3316,
+      "proposedModule": "backend/routes/admin-routes.js"
+    },
+    {
+      "group": "mastersheet",
+      "routes": 5,
+      "firstLine": 533,
+      "lastLine": 3155,
+      "proposedModule": "backend/routes/mastersheet-routes.js"
+    },
+    {
+      "group": "products",
+      "routes": 4,
+      "firstLine": 1271,
+      "lastLine": 2144,
+      "proposedModule": "backend/routes/products-routes.js"
+    },
+    {
+      "group": "areas",
+      "routes": 4,
+      "firstLine": 1294,
+      "lastLine": 3213,
+      "proposedModule": "backend/routes/areas-routes.js"
+    },
+    {
+      "group": "config",
+      "routes": 4,
+      "firstLine": 1360,
+      "lastLine": 3299,
+      "proposedModule": "backend/routes/config-routes.js"
+    },
+    {
+      "group": "portal",
+      "routes": 4,
+      "firstLine": 2703,
+      "lastLine": 2793,
+      "proposedModule": "backend/routes/portal-routes.js"
+    }
+  ]
+}

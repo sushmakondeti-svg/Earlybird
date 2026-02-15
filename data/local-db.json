@@ -1,0 +1,633 @@
+{
+  "customers": [
+    {
+      "customerId": "C101",
+      "name": "Test Updated",
+      "mobile": "9998887771",
+      "areaId": "A1",
+      "address": "123 Local St",
+      "createdAt": "2026-01-01T10:00:00.000Z",
+      "updatedAt": "2026-02-12T23:04:02.273Z"
+    },
+    {
+      "customerId": "C102",
+      "name": "Local User 2",
+      "mobile": "9998887772",
+      "areaId": "A2",
+      "address": "456 Main Rd",
+      "createdAt": "2026-01-02T10:00:00.000Z"
+    },
+    {
+      "customerId": "C1770994754323",
+      "name": "Early bird Delivery",
+      "mobile": "123",
+      "address": "",
+      "areaId": "A1",
+      "paymentMode": "CASH",
+      "createdAt": "2026-02-13T14:59:14.323Z"
+    }
+  ],
+  "subscriptions": [
+    {
+      "subId": "S201",
+      "customerId": "C101",
+      "productId": "P1",
+      "qty": 1,
+      "status": "ACTIVE"
+    },
+    {
+      "subId": "S202",
+      "customerId": "C102",
+      "productId": "P2",
+      "qty": 2,
+      "status": "ACTIVE"
+    },
+    {
+      "subId": "S1770994754329",
+      "customerId": "C1770994754323",
+      "productId": "P1",
+      "defaultQty": 1,
+      "shift": "MORNING",
+      "status": "ACTIVE"
+    }
+  ],
+  "deliveries": [
+    {
+      "id": "D17709349912510.9060941496043143",
+      "date": "2026-02-15",
+      "customerId": "C101",
+      "productId": "P1",
+      "qty": 1,
+      "status": "DONE"
+    },
+    {
+      "id": "D17709349912510.9837570527526949",
+      "date": "2026-02-15",
+      "customerId": "C102",
+      "productId": "P2",
+      "qty": 2,
+      "status": "PENDING"
+    },
+    {
+      "id": "D17709350047500.39948218800089585",
+      "date": "2026-02-15",
+      "customerId": "C101",
+      "productId": "P1",
+      "qty": 1,
+      "status": "PENDING"
+    },
+    {
+      "id": "D17709350047500.739497438473428",
+      "date": "2026-02-15",
+      "customerId": "C102",
+      "productId": "P2",
+      "qty": 2,
+      "status": "PENDING"
+    },
+    {
+      "id": "D17709350223030.06311628741204722",
+      "date": "2026-02-15",
+      "customerId": "C101",
+      "productId": "P1",
+      "qty": 1,
+      "status": "PENDING"
+    },
+    {
+      "id": "D17709350223040.11180242242804184",
+      "date": "2026-02-15",
+      "customerId": "C102",
+      "productId": "P2",
+      "qty": 2,
+      "status": "PENDING"
+    },
+    {
+      "id": "D17709350223180.42970471210412897",
+      "date": "2026-02-16",
+      "customerId": "C101",
+      "productId": "P1",
+      "qty": 1.5,
+      "status": "DONE"
+    },
+    {
+      "id": "D17709350926180.4509706506157509",
+      "date": "2026-02-10",
+      "customerId": "C101",
+      "productId": "P1",
+      "qty": 2,
+      "status": "DONE"
+    },
+    {
+      "id": "D17709350926180.06478024176350394",
+      "date": "2026-02-10",
+      "customerId": "C102",
+      "productId": "P2",
+      "qty": 2,
+      "status": "PENDING"
+    },
+    {
+      "id": "D17709351152000.18082944195571893",
+      "date": "2026-02-10",
+      "customerId": "C101",
+      "productId": "P1",
+      "qty": 1,
+      "status": "PENDING"
+    },
+    {
+      "id": "D17709351152000.7197315127703725",
+      "date": "2026-02-10",
+      "customerId": "C102",
+      "productId": "P2",
+      "qty": 2,
+      "status": "PENDING"
+    },
+    {
+      "id": "D17709351712760.5808223498643821",
+      "date": "2026-02-10",
+      "customerId": "C101",
+      "productId": "P1",
+      "qty": 1,
+      "status": "PENDING"
+    },
+    {
+      "id": "D17709351712760.415026459289378",
+      "date": "2026-02-10",
+      "customerId": "C102",
+      "productId": "P2",
+      "qty": 2,
+      "status": "PENDING"
+    },
+    {
+      "id": "D17709352618250.8481923526500708",
+      "date": "2026-02-10",
+      "customerId": "C101",
+      "productId": "P1",
+      "qty": 1,
+      "status": "PENDING"
+    },
+    {
+      "id": "D17709352618250.3719018605345541",
+      "date": "2026-02-10",
+      "customerId": "C102",
+      "productId": "P2",
+      "qty": 2,
+      "status": "PENDING"
+    },
+    {
+      "id": "D17709353129030.39060960985336557",
+      "date": "2026-02-10",
+      "customerId": "C101",
+      "productId": "P1",
+      "qty": 1,
+      "status": "PENDING"
+    },
+    {
+      "id": "D17709353129030.9091125523874536",
+      "date": "2026-02-10",
+      "customerId": "C102",
+      "productId": "P2",
+      "qty": 2,
+      "status": "PENDING"
+    },
+    {
+      "id": "D17709355509730.3306655489206689",
+      "date": "2026-02-10",
+      "customerId": "C101",
+      "productId": "P1",
+      "qty": 1,
+      "status": "PENDING"
+    },
+    {
+      "id": "D17709355509730.6835544772452697",
+      "date": "2026-02-10",
+      "customerId": "C102",
+      "productId": "P2",
+      "qty": 2,
+      "status": "PENDING"
+    },
+    {
+      "id": "D17709952226170.47932012810593194",
+      "date": "2026-03-01",
+      "customerId": "C102",
+      "productId": "P2",
+      "qty": 2,
+      "status": "PENDING"
+    },
+    {
+      "id": "D17709952226170.8111240150313442",
+      "date": "2026-03-01",
+      "customerId": "C1770994754323",
+      "productId": "P1",
+      "status": "PENDING"
+    },
+    {
+      "id": "D1770996350784wu6d9",
+      "date": "2026-04-01",
+      "customerId": "C101",
+      "productId": "P1",
+      "qty": 5,
+      "status": "PENDING",
+      "notes": "Test Manual Delivery"
+    },
+    {
+      "id": "D1770996387671vkqzk",
+      "date": "2026-04-01",
+      "customerId": "C101",
+      "productId": "P1",
+      "qty": 5,
+      "status": "PENDING",
+      "notes": "Test Manual Delivery"
+    }
+  ],
+  "products": [
+    {
+      "productId": "P1",
+      "name": "Cow Milk",
+      "unit": "LTR",
+      "price": 70,
+      "status": "ACTIVE",
+      "category": "Dairy"
+    },
+    {
+      "productId": "P2",
+      "name": "Buffalo Milk",
+      "unit": "LTR",
+      "price": 80,
+      "status": "ACTIVE",
+      "category": "Dairy"
+    },
+    {
+      "productId": "P3",
+      "name": "Whole Wheat Bread",
+      "unit": "PKT",
+      "price": 50,
+      "status": "ACTIVE",
+      "category": "Bakery"
+    },
+    {
+      "productId": "P4",
+      "name": "Country Eggs",
+      "unit": "DOZ",
+      "price": 120,
+      "status": "ACTIVE",
+      "category": "Eggs"
+    }
+  ],
+  "areas": [
+    {
+      "areaId": "A1",
+      "name": "Sector 1"
+    },
+    {
+      "areaId": "A2",
+      "name": "Sector 2"
+    }
+  ],
+  "users": [
+    {
+      "uid": "admin",
+      "email": "admin@earlybird.com",
+      "role": "admin",
+      "active": true
+    },
+    {
+      "uid": "marketing",
+      "email": "marketing@earlybird.com",
+      "role": "marketing"
+    },
+    {
+      "uid": "delivery",
+      "email": "delivery@earlybird.com",
+      "role": "delivery"
+    },
+    {
+      "email": "new@test.com",
+      "status": "ACTIVE"
+    },
+    {
+      "email": "new2@test.com",
+      "status": "ACTIVE"
+    }
+  ],
+  "config": {},
+  "requests": [
+    {
+      "id": "R1770987680398",
+      "type": "TEST_REQ",
+      "details": "Automated Test",
+      "customerId": "C101"
+    },
+    {
+      "id": "R1770988597043",
+      "type": "TEST",
+      "details": "Test Req",
+      "customerId": "C100"
+    },
+    {
+      "id": "R1770988679183",
+      "type": "TEST",
+      "details": "Test Req",
+      "customerId": "C100"
+    },
+    {
+      "id": "R1770988730178",
+      "type": "TEST",
+      "details": "Test Req",
+      "customerId": "C100"
+    },
+    {
+      "id": "R1770988780386",
+      "type": "TEST",
+      "details": "Test Req",
+      "customerId": "C100"
+    },
+    {
+      "id": "R1770988832723",
+      "type": "TEST",
+      "details": "Test Req",
+      "customerId": "C100"
+    },
+    {
+      "id": "R1770988921626",
+      "type": "TEST",
+      "details": "Test Req",
+      "customerId": "C100"
+    },
+    {
+      "id": "R1770989044066",
+      "type": "TEST",
+      "details": "Test Req",
+      "customerId": "C100"
+    },
+    {
+      "id": "R1770989169399",
+      "type": "TEST",
+      "details": "Test Req",
+      "customerId": "C100"
+    },
+    {
+      "id": "R1770989223122",
+      "type": "TEST",
+      "details": "Test Req",
+      "customerId": "C100"
+    },
+    {
+      "id": "R1770989280162",
+      "type": "TEST",
+      "details": "Test Req",
+      "customerId": "C100"
+    },
+    {
+      "id": "R1770989332020",
+      "type": "TEST",
+      "details": "Test Req",
+      "customerId": "C100"
+    },
+    {
+      "id": "R1770989515790",
+      "type": "TEST",
+      "details": "Test Req",
+      "customerId": "C100"
+    },
+    {
+      "status": "PENDING",
+      "createdAt": "2026-02-12T23:23:13.847Z",
+      "requestId": "REQ1770938593847",
+      "source": "PORTAL",
+      "migratedAt": "2026-02-13T14:33:20.310Z"
+    },
+    {
+      "type": "DISPUTE",
+      "status": "PENDING",
+      "createdAt": "2026-02-12T23:23:13.860Z",
+      "requestId": "DISP1770938593860",
+      "source": "PORTAL",
+      "migratedAt": "2026-02-13T14:33:20.311Z"
+    }
+  ],
+  "bills": [
+    {
+      "billId": "B1770935550988d510d",
+      "customerId": "C101",
+      "month": "2026-02",
+      "totalQty": 102.5,
+      "amount": 6150,
+      "deliveries": 3,
+      "generatedAt": "2026-02-12T22:32:30.988Z",
+      "status": "PARTIAL",
+      "paidAmount": 21,
+      "balance": 6129
+    }
+  ],
+  "payments": [
+    {
+      "paymentId": "PAY1770935550995",
+      "customerId": "C101",
+      "amount": 10,
+      "date": "2026-02-15",
+      "method": "CASH",
+      "notes": ""
+    },
+    {
+      "paymentId": "PAY1770984690498",
+      "customerId": "C101",
+      "amount": 11,
+      "date": "2026-02-13T12:11:30.498Z",
+      "method": "CASH",
+      "notes": ""
+    }
+  ],
+  "suppliers": [
+    {
+      "supplierId": "SUP1770936170309",
+      "name": "Happy Cows Farm",
+      "mobile": "9876543210",
+      "address": "Farm Road 1",
+      "createdAt": "2026-02-12T22:42:50.309Z"
+    },
+    {
+      "supplierId": "SUP1770936511362",
+      "name": "Happy Cows Farm",
+      "mobile": "9876543210",
+      "address": "Farm Road 1",
+      "createdAt": "2026-02-12T22:48:31.362Z"
+    }
+  ],
+  "supplyLogs": [
+    {
+      "logId": "LOG1770936170319",
+      "supplierId": "SUP1770936170309",
+      "date": "2026-02-15",
+      "productId": "P1",
+      "qty": 100,
+      "cost": 5000,
+      "timestamp": "2026-02-12T22:42:50.319Z"
+    },
+    {
+      "logId": "LOG1770936511372",
+      "supplierId": "SUP1770936511362",
+      "date": "2026-02-15",
+      "productId": "P1",
+      "qty": 100,
+      "cost": 5000,
+      "timestamp": "2026-02-12T22:48:31.372Z"
+    }
+  ],
+  "tracking": [
+    {
+      "id": "TRK1770936793262",
+      "driverId": "D1",
+      "lat": 28.6139,
+      "lng": 77.209,
+      "timestamp": "2026-02-12T22:53:13.262Z"
+    }
+  ],
+  "orders": [
+    {
+      "orderId": "ORD1770938593843",
+      "status": "PENDING",
+      "createdAt": "2026-02-12T23:23:13.843Z"
+    }
+  ],
+  "alerts": [
+    {
+      "alertId": "ALR1770938593850",
+      "status": "UNREAD",
+      "createdAt": "2026-02-12T23:23:13.850Z"
+    }
+  ],
+  "dutyLogs": [
+    {
+      "logId": "DL1770938594394",
+      "type": "START",
+      "user": "delivery@earlybird.com",
+      "date": "2026-02-12",
+      "timestamp": "2026-02-12T23:23:14.394Z"
+    },
+    {
+      "logId": "DL1770938594397",
+      "type": "END",
+      "user": "delivery@earlybird.com",
+      "date": "2026-02-12",
+      "timestamp": "2026-02-12T23:23:14.397Z"
+    }
+  ],
+  "backups": [
+    {
+      "backupId": "BK1770938594403",
+      "label": "Manual_2026-02-12",
+      "createdAt": "2026-02-12T23:23:14.403Z",
+      "size": 5146,
+      "type": "MANUAL",
+      "filename": "backup_Manual_2026-02-12.json"
+    },
+    {
+      "backupId": "BK1770938594473",
+      "label": "Auto_2026-02-12T23-23-14-473Z",
+      "createdAt": "2026-02-12T23:23:14.473Z",
+      "size": 5611,
+      "type": "AUTO"
+    }
+  ],
+  "errorLog": [
+    {
+      "errorId": "ERR1770938594408",
+      "timestamp": "2026-02-12T23:23:14.408Z",
+      "severity": "MEDIUM"
+    }
+  ],
+  "importHistory": [
+    {
+      "importId": "IMP1770938594458",
+      "rowCount": 0,
+      "committedAt": "2026-02-12T23:23:14.458Z"
+    }
+  ],
+  "areaAssignments": [
+    {
+      "assignedAt": "2026-02-12T23:23:14.465Z"
+    }
+  ],
+  "calendarOverrides": [
+    {
+      "subId": "S201",
+      "date": "2026-03-01",
+      "action": "SKIP"
+    },
+    {
+      "subId": "S201",
+      "date": "2026-03-05",
+      "action": "PAUSE"
+    },
+    {
+      "subId": "S201",
+      "date": "2026-03-06",
+      "action": "PAUSE"
+    },
+    {
+      "subId": "S201",
+      "date": "2026-03-07",
+      "action": "PAUSE"
+    },
+    {
+      "subId": "S201",
+      "date": "2026-03-08",
+      "action": "PAUSE"
+    },
+    {
+      "subId": "S201",
+      "date": "2026-03-09",
+      "action": "PAUSE"
+    },
+    {
+      "subId": "S201",
+      "date": "2026-03-10",
+      "action": "PAUSE"
+    },
+    {
+      "subId": "S201",
+      "date": "2026-04-10",
+      "action": "PAUSE"
+    },
+    {
+      "subId": "S201",
+      "date": "2026-04-11",
+      "action": "PAUSE"
+    },
+    {
+      "subId": "S201",
+      "date": "2026-04-12",
+      "action": "PAUSE"
+    },
+    {
+      "subId": "S201",
+      "date": "2026-04-15",
+      "action": "QTY_CHANGE",
+      "newQty": 10
+    },
+    {
+      "subId": "SUB_FIX_TEST",
+      "date": "2026-05-01",
+      "action": "PAUSE"
+    },
+    {
+      "subId": "SUB_FIX_TEST",
+      "date": "2026-05-02",
+      "action": "PAUSE"
+    },
+    {
+      "subId": "SUB_FIX_TEST",
+      "date": "2026-05-03",
+      "action": "PAUSE"
+    },
+    {
+      "subId": "SUB_FIX_TEST",
+      "date": "2026-05-04",
+      "action": "PAUSE"
+    },
+    {
+      "subId": "SUB_FIX_TEST",
+      "date": "2026-05-05",
+      "action": "PAUSE"
+    }
+  ]
+}

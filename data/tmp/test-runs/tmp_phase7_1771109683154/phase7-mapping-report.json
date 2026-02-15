@@ -1,0 +1,63 @@
+{
+  "generatedAt": "2026-02-14T22:54:43.186Z",
+  "sourceType": "json",
+  "sourceLabel": "D:\\google script\\EarlyBird_GoogleScript_AllFilesV1\\earlybirdrealapp\\data\\tmp_phase7_1771109683154\\fixture-source.json",
+  "sourceCounts": {
+    "areas": 1,
+    "products": 1,
+    "users": 1,
+    "customers": 2,
+    "subscriptions": 1,
+    "deliveries": 1,
+    "calendarOverrides": 1,
+    "requests": 2,
+    "payments": 1,
+    "bills": 1,
+    "billingSnapshots": 0
+  },
+  "normalizedCounts": {
+    "areas": 1,
+    "products": 1,
+    "users": 1,
+    "customers": 2,
+    "subscriptions": 1,
+    "deliveries": 1,
+    "calendarOverrides": 1,
+    "requests": 2,
+    "payments": 1,
+    "bills": 1,
+    "billingSnapshots": 1
+  },
+  "idDomain": {
+    "rawInvalid": {
+      "customer": 2,
+      "subscription": 1,
+      "request": 2
+    },
+    "transformed": {
+      "customer": 2,
+      "subscription": 1,
+      "request": 2
+    },
+    "normalizedInvalid": {
+      "customer": 0,
+      "subscription": 0,
+      "request": 0
+    }
+  },
+  "duplicates": {
+    "customers": {
+      "duplicateCount": 0,
+      "duplicateKeys": []
+    },
+    "subscriptions": {
+      "duplicateCount": 0,
+      "duplicateKeys": []
+    },
+    "requests": {
+      "duplicateCount": 0,
+      "duplicateKeys": []
+    }
+  },
+  "billingSnapshotsDerivedFromBills": true
+}

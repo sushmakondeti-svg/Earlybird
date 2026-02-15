@@ -1,0 +1,24 @@
+﻿--- CUSTOMER ---
+  Γ£à Update Customer
+  Γ£à Customer Ledger
+  Γ¥î Overdue Customers
+--- SUBSCRIPTIONS ---
+  Γ£à Sub Templates
+--- ROUTES ---
+  Γ£à Route Optimize
+  Γ£à Get Saved Routes
+--- PAYMENTS ---
+  Γ£à Payment History
+  Γ£à Billing Dues
+--- GRID ---
+  Γ£à Grid KPI Summary
+--- ANALYTICS ---
+  Γ£à Real Analytics
+--- HEATMAP ---
+  Γ£à Heatmap Data
+--- WHATSAPP ---
+  Γ£à WhatsApp Stats
+--- SUPPLIER ---
+  Γ£à Supplier Payments
+
+≡ƒÅü RESULTS: 12 passed, 1 failed out of 13 tests

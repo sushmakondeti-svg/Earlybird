@@ -1,0 +1,69 @@
+{
+  "generatedAt": "2026-02-14T20:34:33.296Z",
+  "sourceType": "json",
+  "sourceLabel": "D:\\google script\\EarlyBird_GoogleScript_AllFilesV1\\earlybirdrealapp\\data\\local-db.json",
+  "sourceCounts": {
+    "areas": 2,
+    "products": 4,
+    "users": 5,
+    "customers": 3,
+    "subscriptions": 3,
+    "deliveries": 23,
+    "calendarOverrides": 16,
+    "requests": 15,
+    "payments": 2,
+    "bills": 1,
+    "billingSnapshots": 0
+  },
+  "normalizedCounts": {
+    "areas": 2,
+    "products": 4,
+    "users": 5,
+    "customers": 3,
+    "subscriptions": 3,
+    "deliveries": 23,
+    "calendarOverrides": 16,
+    "requests": 15,
+    "payments": 2,
+    "bills": 1,
+    "billingSnapshots": 1
+  },
+  "idDomain": {
+    "rawInvalid": {
+      "customer": 4,
+      "subscription": 3,
+      "request": 15
+    },
+    "transformed": {
+      "customer": 4,
+      "subscription": 3,
+      "request": 15
+    },
+    "normalizedInvalid": {
+      "customer": 0,
+      "subscription": 0,
+      "request": 0
+    }
+  },
+  "duplicates": {
+    "customers": {
+      "duplicateCount": 0,
+      "duplicateKeys": []
+    },
+    "subscriptions": {
+      "duplicateCount": 0,
+      "duplicateKeys": []
+    },
+    "requests": {
+      "duplicateCount": 0,
+      "duplicateKeys": []
+    }
+  },
+  "billingSnapshotsDerivedFromBills": true,
+  "generatedBy": "scripts/migrate-sheets.js",
+  "mode": "json",
+  "outputFile": "D:\\google script\\EarlyBird_GoogleScript_AllFilesV1\\earlybirdrealapp\\data\\phase7-canonical-source.json",
+  "inputJson": "D:\\google script\\EarlyBird_GoogleScript_AllFilesV1\\earlybirdrealapp\\data\\local-db.json",
+  "inputDir": null,
+  "files": []
+}

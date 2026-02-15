@@ -1,0 +1,141 @@
+{
+  "startedAt": "2026-02-15T01:19:43.362Z",
+  "finishedAt": "2026-02-15T01:19:47.494Z",
+  "mode": "hybrid-parallel",
+  "rationale": {
+    "staticBatch": "Runs in parallel for speed (no live server lifecycle dependency).",
+    "sequentialBatch": "Runs one-by-one for reliability (live server/db/report side effects)."
+  },
+  "config": {
+    "retriesPerScript": 1,
+    "staticParallelBatch": [
+      "check:phase4",
+      "test:phase5:wiring-contract",
+      "test:phase6:whatsapp-contract",
+      "test:phase8:api-contract"
+    ],
+    "sequentialBatch": [
+      "test:phase8:rbac",
+      "test:phase8:smoke",
+      "test:phase10:baseline"
+    ]
+  },
+  "summary": {
+    "total": 7,
+    "passed": 7,
+    "failed": 0,
+    "failedScripts": [],
+    "retriesUsedTotal": 0
+  },
+  "results": {
+    "staticParallel": [
+      {
+        "script": "check:phase4",
+        "ok": true,
+        "retriesUsed": 0,
+        "attempts": [
+          {
+            "attempt": 1,
+            "ok": true,
+            "exitCode": 0,
+            "startedAt": "2026-02-15T01:19:43.362Z",
+            "finishedAt": "2026-02-15T01:19:44.153Z",
+            "durationMs": 791
+          }
+        ]
+      },
+      {
+        "script": "test:phase5:wiring-contract",
+        "ok": true,
+        "retriesUsed": 0,
+        "attempts": [
+          {
+            "attempt": 1,
+            "ok": true,
+            "exitCode": 0,
+            "startedAt": "2026-02-15T01:19:43.376Z",
+            "finishedAt": "2026-02-15T01:19:44.010Z",
+            "durationMs": 634
+          }
+        ]
+      },
+      {
+        "script": "test:phase6:whatsapp-contract",
+        "ok": true,
+        "retriesUsed": 0,
+        "attempts": [
+          {
+            "attempt": 1,
+            "ok": true,
+            "exitCode": 0,
+            "startedAt": "2026-02-15T01:19:43.387Z",
+            "finishedAt": "2026-02-15T01:19:43.978Z",
+            "durationMs": 591
+          }
+        ]
+      },
+      {
+        "script": "test:phase8:api-contract",
+        "ok": true,
+        "retriesUsed": 0,
+        "attempts": [
+          {
+            "attempt": 1,
+            "ok": true,
+            "exitCode": 0,
+            "startedAt": "2026-02-15T01:19:43.398Z",
+            "finishedAt": "2026-02-15T01:19:44.016Z",
+            "durationMs": 618
+          }
+        ]
+      }
+    ],
+    "sequential": [
+      {
+        "script": "test:phase8:rbac",
+        "ok": true,
+        "retriesUsed": 0,
+        "attempts": [
+          {
+            "attempt": 1,
+            "ok": true,
+            "exitCode": 0,
+            "startedAt": "2026-02-15T01:19:44.153Z",
+            "finishedAt": "2026-02-15T01:19:45.141Z",
+            "durationMs": 988
+          }
+        ]
+      },
+      {
+        "script": "test:phase8:smoke",
+        "ok": true,
+        "retriesUsed": 0,
+        "attempts": [
+          {
+            "attempt": 1,
+            "ok": true,
+            "exitCode": 0,
+            "startedAt": "2026-02-15T01:19:45.141Z",
+            "finishedAt": "2026-02-15T01:19:46.018Z",
+            "durationMs": 877
+          }
+        ]
+      },
+      {
+        "script": "test:phase10:baseline",
+        "ok": true,
+        "retriesUsed": 0,
+        "attempts": [
+          {
+            "attempt": 1,
+            "ok": true,
+            "exitCode": 0,
+            "startedAt": "2026-02-15T01:19:46.018Z",
+            "finishedAt": "2026-02-15T01:19:47.493Z",
+            "durationMs": 1475
+          }
+        ]
+      }
+    ]
+  }
+}

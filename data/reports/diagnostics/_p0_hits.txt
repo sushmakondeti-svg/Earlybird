@@ -1,0 +1,9 @@
+delivery.html:L490 -> getPendingBills
+delivery.html:L175 -> markAllDone
+whatsapp.html:L293 -> createWaTemplate
+whatsapp.html:L299 -> deleteWaTemplate
+whatsapp.html:L293 -> updateWaTemplate
+whatsapp.html:L304 -> getWaNotifications
+whatsapp.html:L248 -> sendBulkBillNotifications
+whatsapp.html:L314 -> sendWaMedia
+suppliers.html:L363 -> recordSupplierPayment

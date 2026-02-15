@@ -1,0 +1,104 @@
+{
+  "areas": [
+    {
+      "areaId": "A1",
+      "name": "Alpha"
+    }
+  ],
+  "products": [
+    {
+      "productId": "P1",
+      "name": "Milk",
+      "unit": "L",
+      "price": 60
+    }
+  ],
+  "users": [
+    {
+      "uid": "U1",
+      "email": "admin@example.com",
+      "role": "ADMIN",
+      "active": true,
+      "areas": "A1"
+    }
+  ],
+  "customers": [
+    {
+      "customerId": "C1",
+      "name": "Customer One",
+      "mobile": "9000000001",
+      "areaId": "A1"
+    },
+    {
+      "customerId": "C2",
+      "name": "Customer Two",
+      "mobile": "9000000002",
+      "areaId": "A1"
+    }
+  ],
+  "subscriptions": [
+    {
+      "subId": "S1",
+      "customerId": "C1",
+      "productId": "P1",
+      "qty": 1,
+      "status": "ACTIVE"
+    }
+  ],
+  "deliveries": [
+    {
+      "id": "D1",
+      "date": "2026-02-14",
+      "customerId": "C1",
+      "productId": "P1",
+      "qty": 1,
+      "status": "DONE"
+    }
+  ],
+  "calendarOverrides": [
+    {
+      "subId": "S1",
+      "date": "2026-02-15",
+      "action": "SKIP",
+      "reason": "Holiday"
+    }
+  ],
+  "requests": [
+    {
+      "id": "R1001",
+      "type": "PAUSE",
+      "customerId": "C1",
+      "details": "pause for one day",
+      "status": "PENDING"
+    },
+    {
+      "id": "X2002",
+      "type": "DISPUTE",
+      "customerId": "C2",
+      "details": "wrong qty",
+      "status": "PENDING"
+    }
+  ],
+  "payments": [
+    {
+      "paymentId": "PAY1",
+      "customerId": "C1",
+      "amount": 100,
+      "date": "2026-02-14",
+      "method": "CASH"
+    }
+  ],
+  "bills": [
+    {
+      "billId": "B1",
+      "customerId": "C1",
+      "month": "2026-02",
+      "totalQty": 10,
+      "amount": 600,
+      "paidAmount": 100,
+      "balance": 500,
+      "status": "OPEN"
+    }
+  ],
+  "billingSnapshots": []
+}

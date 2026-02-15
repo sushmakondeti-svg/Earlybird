@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EarlyBird — Smart Import</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        .tg {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600
+        }
+
+        .tg-g {
+            background: var(--ok-lt);
+            color: #065f46
+        }
+
+        .tg-r {
+            background: var(--err-lt);
+            color: #991b1b
+        }
+
+        .tg-y {
+            background: var(--warn-lt);
+            color: #92400e
+        }
+
+        .upload-zone {
+            border: 2px dashed var(--bd);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all .2s
+        }
+
+        .upload-zone:hover {
+            border-color: var(--pri);
+            background: var(--pri-lt)
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px;
+            border: 1px solid var(--bd);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            background: #fff
+        }
+
+        .step .num {
+            width: 32px;
+            height: 32px;
+            background: var(--pri);
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0
+        }
+
+        .step.done .num {
+            background: var(--ok)
+        }
+
+        .step.active .num {
+            background: var(--warn)
+        }
+
+        .step .desc {
+            flex: 1;
+            font-size: 13px
+        }
+
+        .step .status {
+            font-size: 11px;
+            font-weight: 600
+        }
+
+        .dup-item {
+            padding: 10px 14px;
+            border: 1px solid var(--bd);
+            border-radius: 8px;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-shell">
+        <div class="app-header">
+            <div class="logo">🧠 EarlyBird <span>Smart Import</span></div>
+            <div class="header-actions">
+                <span id="userInfo" style="font-size:11px;color:#94a3b8"></span>
+                <button onclick="window.location.href='/'">Home</button>
+                <button onclick="Auth.signOut()">Sign Out</button>
+            </div>
+        </div>
+        <div class="tab-bar">
+            <div class="tab act" data-tab="pImport">📤 Import</div>
+            <div class="tab" data-tab="pPending">🕐 Pending</div>
+            <div class="tab" data-tab="pHistory">📋 History</div>
+        </div>
+
+        <!-- IMPORT -->
+        <div class="panel show" id="pImport" style="padding:24px">
+            <h2>Smart Import Wizard</h2>
+            <div id="steps" style="margin-bottom:20px">
+                <div class="step active" id="s1">
+                    <div class="num">1</div>
+                    <div class="desc">Upload File</div>
+                    <div class="status">Waiting...</div>
+                </div>
+                <div class="step" id="s2">
+                    <div class="num">2</div>
+                    <div class="desc">Validate Rows</div>
+                    <div class="status">—</div>
+                </div>
+                <div class="step" id="s3">
+                    <div class="num">3</div>
+                    <div class="desc">Detect New Entities</div>
+                    <div class="status">—</div>
+                </div>
+                <div class="step" id="s4">
+                    <div class="num">4</div>
+                    <div class="desc">Check Duplicates</div>
+                    <div class="status">—</div>
+                </div>
+                <div class="step" id="s5">
+                    <div class="num">5</div>
+                    <div class="desc">Commit Import</div>
+                    <div class="status">—</div>
+                </div>
+            </div>
+            <div class="upload-zone" onclick="$('fileInput').click()">
+                <div style="font-size:36px">📄</div>
+                <p style="color:var(--muted);font-size:13px;margin:6px 0 0">Upload CSV/Excel — Auto-detects entity type
+                </p>
+            </div>
+            <input type="file" id="fileInput" accept=".csv,.xlsx" style="display:none" onchange="handleFile(event)">
+            <div class="fi" style="margin-top:12px"><label>Entity Type</label>
+                <select id="entityType">
+                    <option value="customer">Customers</option>
+                    <option value="product">Products</option>
+                    <option value="subscription">Subscriptions</option>
+                </select>
+            </div>
+            <div id="previewArea" style="margin-top:16px"></div>
+            <div id="validationArea" style="margin-top:12px"></div>
+            <div id="newEntitiesArea" style="margin-top:12px"></div>
+            <div id="duplicatesArea" style="margin-top:12px"></div>
+            <div id="commitArea" style="margin-top:12px"></div>
+        </div>
+
+        <!-- PENDING -->
+        <div class="panel" id="pPending" style="padding:24px">
+            <h2>🕐 Pending Entities</h2>
+            <div id="pendingList">
+                <div class="ld">
+                    <div class="sp"></div> Loading...
+                </div>
+            </div>
+        </div>
+
+        <!-- HISTORY -->
+        <div class="panel" id="pHistory" style="padding:24px">
+            <h2>📋 Import History</h2>
+            <div id="historyList">
+                <div class="ld">
+                    <div class="sp"></div> Loading...
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="ta" id="toasts"></div>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/utils.js"></script>
+    <script>
+        let _rows = [], _type = 'customer';
+
+        async function init() {
+            const user = await Auth.init();
+            if (!user) { window.location.href = '/'; return; }
+            $('userInfo').textContent = user.email;
+            document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(x => x.classList.remove('act'));
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('show'));
+                $(t.dataset.tab).classList.add('show'); t.classList.add('act');
+                if (t.dataset.tab === 'pPending') loadPending();
+                if (t.dataset.tab === 'pHistory') loadHistory();
+            }));
+        }
+
+        function markStep(n, status, cls) {
+            const s = $('s' + n);
+            s.className = 'step ' + cls;
+            s.querySelector('.status').textContent = status;
+        }
+
+        async function handleFile(e) {
+            const file = e.target.files[0]; if (!file) return;
+            _type = $('entityType').value;
+            const text = await file.text();
+            markStep(1, 'Parsing...', 'active');
+            try {
+                const result = await API.parseImport(text, file.name);
+                _rows = result.rows || [];
+                markStep(1, `${_rows.length} rows`, 'done');
+                $('previewArea').innerHTML = `<div class="C" style="padding:14px"><b>${_rows.length}</b> rows parsed from <b>${esc(file.name)}</b>. <button class="btn bp" onclick="runValidate()">Validate →</button></div>`;
+            } catch (err) { markStep(1, 'Error', ''); $('previewArea').innerHTML = `<div style="color:var(--err)">${err.message}</div>`; }
+        }
+
+        async function runValidate() {
+            markStep(2, 'Validating...', 'active');
+            try {
+                const result = await API.validateImportRows(_rows, _type);
+                const errs = result.errors || [];
+                markStep(2, errs.length ? `${errs.length} errors` : 'OK ✓', errs.length ? 'active' : 'done');
+                if (errs.length) {
+                    $('validationArea').innerHTML = `<div class="C" style="padding:14px"><h4 style="color:var(--err)">⚠️ ${errs.length} Errors</h4>` +
+                        errs.slice(0, 10).map(e => `<div style="font-size:12px;padding:4px 0;border-bottom:1px solid var(--bd)">Row ${e.row}: ${e.message}</div>`).join('') +
+                        `<button class="btn bp" style="margin-top:10px" onclick="bulkResolve()">Auto-Resolve Errors</button></div>`;
+                } else { runDetectNew(); }
+            } catch (err) { markStep(2, 'Error', ''); alert(err.message); }
+        }
+
+        async function bulkResolve() {
+            try { await API.bulkResolveErrors([]); toast('Errors resolved', 'ok'); runDetectNew(); } catch (e) { alert(e.message); }
+        }
+
+        async function runDetectNew() {
+            markStep(3, 'Detecting...', 'active');
+            try {
+                const result = await API.detectNewEntities(_rows, _type);
+                const newOnes = result.newEntities || [];
+                markStep(3, newOnes.length ? `${newOnes.length} new` : 'None', 'done');
+                if (newOnes.length) {
+                    $('newEntitiesArea').innerHTML = `<div class="C" style="padding:14px"><h4>🆕 ${newOnes.length} New Entities</h4>` +
+                        newOnes.map(n => `<div class="dup-item"><span>${esc(n.name || n.id)}</span><span class="tg tg-y">New</span></div>`).join('') +
+                        `<button class="btn bg" style="margin-top:10px" onclick="autoCreate()">Auto-Create All</button></div>`;
+                } else { runDuplicates(); }
+            } catch (err) { markStep(3, 'Error', ''); alert(err.message); }
+        }
+
+        async function autoCreate() {
+            try { await API.autoCreatePendingEntities([], _type); toast('Entities created', 'ok'); runDuplicates(); } catch (e) { alert(e.message); }
+        }
+
+        async function runDuplicates() {
+            markStep(4, 'Checking...', 'active');
+            try {
+                const names = _rows.map(r => r.name || r.customerName || '').filter(Boolean);
+                const result = await API.detectSpellingDuplicates(names);
+                const dups = result.duplicates || [];
+                markStep(4, dups.length ? `${dups.length} found` : 'None', 'done');
+                if (dups.length) {
+                    $('duplicatesArea').innerHTML = `<div class="C" style="padding:14px"><h4>🔀 Possible Duplicates</h4>` +
+                        dups.map(d => `<div class="dup-item"><span>"${esc(d.name1)}" ↔ "${esc(d.name2)}"</span><span class="tg tg-r">Dup?</span></div>`).join('') + '</div>';
+                }
+                $('commitArea').innerHTML = `<div class="C" style="padding:14px;text-align:center"><button class="btn bg" style="font-size:15px;padding:12px 32px" onclick="doCommit()">✅ Commit Import (${_rows.length} rows)</button></div>`;
+            } catch (err) { markStep(4, 'Error', ''); }
+        }
+
+        async function doCommit() {
+            markStep(5, 'Committing...', 'active');
+            try {
+                await API.commitImport(_rows, _type);
+                markStep(5, 'Done ✅', 'done');
+                $('commitArea').innerHTML = '<div class="C" style="padding:20px;text-align:center;color:var(--ok);font-size:16px;font-weight:700">🎉 Import Successful!</div>';
+                toast('Import committed!', 'ok');
+            } catch (e) { markStep(5, 'Error', ''); alert(e.message); }
+        }
+
+        async function loadPending() {
+            try {
+                const list = await API.getPendingEntities();
+                if (!list.length) { $('pendingList').innerHTML = '<div class="muted">No pending entities.</div>'; return; }
+                $('pendingList').innerHTML = list.map(p => `
+                    <div class="dup-item"><span><b>${esc(p.name || p.id)}</b> <span class="tg tg-y">${p.type}</span></span>
+                    <button class="btn bp" onclick="finalize('${p.id}')">Finalize</button></div>`).join('');
+            } catch (e) { $('pendingList').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+        }
+        async function finalize(id) { try { await API.finalizePendingEntity(id); toast('Finalized', 'ok'); loadPending(); } catch (e) { alert(e.message); } }
+
+        async function loadHistory() {
+            try {
+                const list = await API.getImportHistory();
+                if (!list.length) { $('historyList').innerHTML = '<div class="muted">No import history.</div>'; return; }
+                let h = '<table><thead><tr><th>Date</th><th>Type</th><th>Rows</th><th>Status</th><th></th></tr></thead><tbody>';
+                list.forEach(r => { h += `<tr><td>${r.date}</td><td>${r.entityType}</td><td>${r.rowCount}</td><td><span class="tg tg-g">${r.status}</span></td><td><button class="btn" style="background:var(--err-lt);color:#991b1b;font-size:10px;padding:2px 8px" onclick="deleteImport('${r.id}')">🗑</button></td></tr>`; });
+                h += '</tbody></table>';
+                $('historyList').innerHTML = h;
+            } catch (e) { $('historyList').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+        }
+        async function deleteImport(id) { if (!confirm('Delete this import record?')) return; try { await API.deleteImportRecord(id); toast('Deleted', 'ok'); loadHistory(); } catch (e) { alert(e.message); } }
+        init();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EarlyBird — Suppliers</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        .tg {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .tg-g {
+            background: var(--ok-lt);
+            color: #065f46
+        }
+
+        .tg-r {
+            background: var(--err-lt);
+            color: #991b1b
+        }
+
+        .tg-y {
+            background: var(--warn-lt);
+            color: #92400e
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-shell">
+        <div class="app-header">
+            <div class="logo">📦 EarlyBird <span>Suppliers</span></div>
+            <div class="header-actions">
+                <span id="userInfo" style="font-size:11px;color:#94a3b8"></span>
+                <button onclick="window.location.href='/'">Home</button>
+                <button onclick="Auth.signOut()">Sign Out</button>
+            </div>
+        </div>
+
+        <div class="tab-bar">
+            <div class="tab act" data-tab="pStock">📦 Stock</div>
+            <div class="tab" data-tab="pSup">🏭 Suppliers</div>
+            <div class="tab" data-tab="pLog">📝 Supply Log</div>
+            <div class="tab" data-tab="pPay">💰 Payments</div>
+        </div>
+
+        <!-- STOCK -->
+        <div class="panel show" id="pStock" style="padding:24px">
+            <h2 style="margin-bottom:12px">Stock Overview (This Month)</h2>
+            <div class="kpis" id="stockKPIs">
+                <div class="ld">
+                    <div class="sp"></div> Loading...
+                </div>
+            </div>
+            <div class="C">
+                <h3>Product Stock Balance</h3>
+                <div id="stockTable"></div>
+            </div>
+        </div>
+
+        <!-- SUPPLIERS -->
+        <div class="panel" id="pSup" style="padding:24px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                <h2>All Suppliers</h2>
+                <button class="btn bp" onclick="openAddSup()">➕ Add Supplier</button>
+            </div>
+            <div id="supList">
+                <div class="ld">
+                    <div class="sp"></div> Loading...
+                </div>
+            </div>
+        </div>
+
+        <!-- SUPPLY LOG -->
+        <div class="panel" id="pLog" style="padding:24px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                <h2>Supply Log</h2>
+                <button class="btn bg" onclick="openRecordSupply()">+ Record Supply</button>
+            </div>
+            <div class="C">
+                <div class="fg" style="margin-bottom:10px;grid-template-columns:repeat(auto-fit, minmax(150px, 1fr))">
+                    <div class="fi"><label>From</label><input id="slFrom" type="date"></div>
+                    <div class="fi"><label>To</label><input id="slTo" type="date"></div>
+                    <div class="fi"><label>Supplier</label><select id="slSup">
+                            <option value="">All</option>
+                        </select></div>
+                    <div class="fi" style="align-self:end"><button class="btn bp"
+                            onclick="loadSupplyLog()">Filter</button></div>
+                </div>
+                <div id="supplyTable"></div>
+            </div>
+        </div>
+
+        <!-- PAYMENTS -->
+        <div class="panel" id="pPay" style="padding:24px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                <h2>Supplier Payments (This Month)</h2>
+                <button class="btn bp" onclick="openRecordPayment()">💰 Record Payment</button>
+            </div>
+            <div id="payTable">
+                <div class="ld">
+                    <div class="sp"></div> Loading...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD SUPPLIER MODAL -->
+    <div class="modal-bg" id="supModal">
+        <div class="modal">
+            <button class="mclose" onclick="closeModal()">×</button>
+            <h3>➕ Add Supplier</h3>
+            <div class="fg">
+                <div class="fi"><label>Name *</label><input id="asN"></div>
+                <div class="fi"><label>Mobile *</label><input id="asM"></div>
+                <div class="fi" style="grid-column:1/-1"><label>Address</label><input id="asA"></div>
+                <div class="fi"><label>Products (Hint)</label><input id="asP" placeholder="Milk, Ghee"></div>
+                <div class="fi"><label>Payment Terms</label><select id="asPT">
+                        <option>COD</option>
+                        <option>Weekly</option>
+                        <option>Monthly</option>
+                        <option>Credit 15d</option>
+                    </select></div>
+            </div>
+            <div class="brow"><button class="btn bp" onclick="addSupplier()">Save Supplier</button></div>
+        </div>
+    </div>
+
+    <!-- RECORD SUPPLY MODAL -->
+    <div class="modal-bg" id="recModal">
+        <div class="modal">
+            <button class="mclose" onclick="closeModal()">×</button>
+            <h3>📝 Record Supply</h3>
+            <div class="fg">
+                <div class="fi"><label>Date</label><input id="rsD" type="date"></div>
+                <div class="fi"><label>Supplier *</label><select id="rsS"></select></div>
+                <div class="fi"><label>Product *</label><select id="rsP"></select></div>
+                <div class="fi"><label>Qty *</label><input id="rsQ" type="number" step="0.5"></div>
+                <div class="fi"><label>Rate ₹/unit</label><input id="rsR" type="number"></div>
+                <div class="fi"><label>Batch No</label><input id="rsB"></div>
+                <div class="fi"><label>Quality</label><select id="rsQl">
+                        <option>GOOD</option>
+                        <option>AVERAGE</option>
+                        <option>POOR</option>
+                    </select></div>
+                <div class="fi" style="grid-column:1/-1"><label>Notes</label><input id="rsN"></div>
+            </div>
+            <div class="brow"><button class="btn bg" onclick="recordSupply()">Save Record</button></div>
+        </div>
+    </div>
+
+    <!-- RECORD PAYMENT MODAL -->
+    <div class="modal-bg" id="payModal">
+        <div class="modal">
+            <button class="mclose" onclick="closeModal()">×</button>
+            <h3>💰 Record Supplier Payment</h3>
+            <div class="fg">
+                <div class="fi"><label>Supplier *</label><select id="rpS"></select></div>
+                <div class="fi"><label>Amount ₹ *</label><input id="rpA" type="number"></div>
+                <div class="fi"><label>Date</label><input id="rpD" type="date"></div>
+                <div class="fi"><label>Mode</label><select id="rpM">
+                        <option>CASH</option>
+                        <option>UPI</option>
+                        <option>BANK_TRANSFER</option>
+                        <option>CHEQUE</option>
+                    </select></div>
+                <div class="fi" style="grid-column:1/-1"><label>Notes</label><input id="rpN"
+                        placeholder="Payment reference"></div>
+            </div>
+            <div class="brow"><button class="btn bg" onclick="recordPayment()">Save Payment</button></div>
+        </div>
+    </div>
+
+    <div class="ta" id="toasts"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/utils.js"></script>
+
+    <script>
+        let _prods = [];
+        let _sups = [];
+
+        async function init() {
+            const user = await Auth.init();
+            if (!user) { window.location.href = '/'; return; }
+            $('userInfo').textContent = user.email;
+
+            document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(x => x.classList.remove('act'));
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('show'));
+                $(t.dataset.tab).classList.add('show');
+                t.classList.add('act');
+                if (t.dataset.tab === 'pStock') loadStock();
+                if (t.dataset.tab === 'pSup') loadSuppliers();
+                if (t.dataset.tab === 'pLog') loadSupplyLog();
+                if (t.dataset.tab === 'pPay') loadPayments();
+            }));
+
+            // Initial load
+            try {
+                _prods = await API.getActiveProducts();
+                _sups = await API.getSuppliers();
+
+                // Populate dropdowns
+                updateDropdowns();
+            } catch (e) { console.error(e); }
+
+            loadStock();
+        }
+
+        function updateDropdowns() {
+            const sHtml = '<option value="">Select Supplier...</option>' + _sups.map(s => `<option value="${s.supplierId}">${esc(s.name)}</option>`).join('');
+            const pHtml = '<option value="">Select Product...</option>' + _prods.map(p => `<option value="${p.productId}">${esc(p.name)} (${p.unit})</option>`).join('');
+
+            $('slSup').innerHTML = '<option value="">All Suppliers</option>' + _sups.map(s => `<option value="${s.supplierId}">${esc(s.name)}</option>`).join('');
+            $('rsS').innerHTML = sHtml;
+            $('rsP').innerHTML = pHtml;
+        }
+
+        async function loadStock() {
+            try {
+                const data = await API.getStockSummary();
+                let totalSup = 0, totalDel = 0, totalVal = 0;
+
+                let h = '<table><thead><tr><th>Product</th><th>Unit</th><th>Supplied</th><th>Delivered</th><th>Balance</th><th>Status</th></tr></thead><tbody>';
+                data.forEach(p => {
+                    totalSup += p.supplied;
+                    totalDel += p.delivered;
+                    totalVal += p.delivered * p.price;
+                    const bal = p.balance;
+                    const st = bal < 0 ? '<span class="tg tg-r">DEFICIT</span>' : bal === 0 ? '<span class="tg tg-y">ZERO</span>' : '<span class="tg tg-g">OK</span>';
+
+                    h += `<tr><td><b>${esc(p.productName)}</b></td><td>${p.unit}</td><td>${p.supplied}</td><td>${p.delivered}</td>
+                          <td style="font-weight:700;color:${bal < 0 ? 'var(--err)' : 'var(--ok)'}">${bal.toFixed(1)}</td><td>${st}</td></tr>`;
+                });
+                h += '</tbody></table>';
+
+                $('stockKPIs').innerHTML = `
+                    <div class="kpi"><div class="l">Supplied</div><div class="v" style="color:var(--pri)">${totalSup.toFixed(1)}</div></div>
+                    <div class="kpi"><div class="l">Delivered</div><div class="v" style="color:var(--ok)">${totalDel.toFixed(1)}</div></div>
+                    <div class="kpi"><div class="l">Balance</div><div class="v" style="color:var(--warn)">${(totalSup - totalDel).toFixed(1)}</div></div>
+                    <div class="kpi"><div class="l">Revenue Est.</div><div class="v">₹${fmt(totalVal)}</div></div>
+                `;
+                $('stockTable').innerHTML = h;
+
+            } catch (e) { $('stockTable').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+        }
+
+        async function loadSuppliers() {
+            try {
+                _sups = await API.getSuppliers();
+                updateDropdowns();
+                if (!_sups.length) { $('supList').innerHTML = '<div class="muted">No suppliers found.</div>'; return; }
+
+                let h = '';
+                _sups.forEach(s => {
+                    h += `<div class="C" style="display:flex;justify-content:space-between;align-items:center">
+                            <div><b>${esc(s.name)}</b><br><span style="font-size:12px;color:var(--muted)">📱 ${esc(s.mobile)} | 📍 ${esc(s.address)}</span>
+                            <br><span style="font-size:11px">Products: ${esc(s.products)} | Terms: ${esc(s.paymentTerms)}</span></div>
+                            <div><span class="tg tg-g">Active</span></div></div>`;
+                });
+                $('supList').innerHTML = h;
+            } catch (e) { $('supList').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+        }
+
+        async function loadSupplyLog() {
+            try {
+                const logs = await API.getSupplyLog({
+                    fromDate: $('slFrom').value,
+                    toDate: $('slTo').value,
+                    supplierId: $('slSup').value
+                });
+
+                let h = '<table><thead><tr><th>Date</th><th>Supplier</th><th>Product</th><th>Qty</th><th>Rate</th><th>Amount</th><th>Qlty</th></tr></thead><tbody>';
+                let total = 0;
+                logs.forEach(l => {
+                    total += l.amount;
+                    h += `<tr><td>${l.date}</td><td>${esc(l.supplierName)}</td><td>${esc(l.productName)}</td><td>${l.qty}</td>
+                          <td>₹${l.rate}</td><td style="font-weight:600">₹${Math.round(l.amount)}</td>
+                          <td><span class="tg ${l.quality === 'GOOD' ? 'tg-g' : 'tg-y'}">${l.quality}</span></td></tr>`;
+                });
+                h += `<tr style="font-weight:700;background:#f8f9fb"><td colspan="5">TOTAL</td><td>₹${fmt(total)}</td><td></td></tr></tbody></table>`;
+                $('supplyTable').innerHTML = h;
+            } catch (e) { $('supplyTable').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+        }
+
+        async function loadPayments() {
+            try {
+                const data = await API.getSupplierPayments();
+                let h = '<div class="C"><table><thead><tr><th>Supplier</th><th>Entries</th><th>Total Qty</th><th>Total Amount</th><th>Terms</th></tr></thead><tbody>';
+                let grand = 0;
+                data.forEach(s => {
+                    grand += s.totalAmount;
+                    h += `<tr><td><b>${esc(s.name)}</b></td><td>${s.entries}</td><td>${s.totalQty}</td>
+                          <td style="font-weight:700">₹${fmt(s.totalAmount)}</td><td>${s.paymentTerms}</td></tr>`;
+                });
+                h += `<tr style="font-weight:700;background:#f8f9fb"><td colspan="3">TOTAL</td><td>₹${fmt(grand)}</td><td></td></tr></tbody></table></div>`;
+                $('payTable').innerHTML = h;
+            } catch (e) { $('payTable').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+        }
+
+        /* ── MODALS ── */
+        function openAddSup() { $('supModal').classList.add('open'); }
+        async function addSupplier() {
+            try {
+                await API.addSupplier({
+                    name: $('asN').value,
+                    mobile: $('asM').value,
+                    address: $('asA').value,
+                    products: $('asP').value,
+                    paymentTerms: $('asPT').value
+                });
+                closeModal();
+                toast('Supplier added!', 'ok');
+                loadSuppliers();
+            } catch (e) { alert(e.message); }
+        }
+
+        function openRecordSupply() {
+            $('recModal').classList.add('open');
+            $('rsD').value = new Date().toISOString().slice(0, 10);
+            updateDropdowns();
+        }
+        async function recordSupply() {
+            try {
+                await API.recordSupply({
+                    date: $('rsD').value,
+                    supplierId: $('rsS').value,
+                    productId: $('rsP').value,
+                    qty: $('rsQ').value,
+                    rate: $('rsR').value,
+                    batchNo: $('rsB').value,
+                    quality: $('rsQl').value,
+                    notes: $('rsN').value
+                });
+                closeModal();
+                toast('Supply recorded!', 'ok');
+                loadSupplyLog();
+                loadStock();
+            } catch (e) { alert(e.message); }
+        }
+
+        function openRecordPayment() {
+            $('payModal').classList.add('open');
+            $('rpD').value = new Date().toISOString().slice(0, 10);
+            $('rpS').innerHTML = '<option value="">Select Supplier...</option>' + _sups.map(s => `<option value="${s.supplierId}">${esc(s.name)}</option>`).join('');
+        }
+
+        async function recordPayment() {
+            try {
+                const data = { supplierId: $('rpS').value, amount: Number($('rpA').value), date: $('rpD').value, mode: $('rpM').value, notes: $('rpN').value };
+                if (!data.supplierId || !data.amount) throw new Error('Supplier and Amount required');
+                await API.recordSupplierPayment(data);
+                closeModal();
+                toast('Payment recorded!', 'ok');
+                loadPayments();
+            } catch (e) { alert(e.message); }
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

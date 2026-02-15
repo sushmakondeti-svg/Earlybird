@@ -1,0 +1,280 @@
+{
+  "status": "PASS",
+  "generatedAt": "2026-02-14T21:50:43.153Z",
+  "generatedBy": "migrate-json-to-sql.js",
+  "input": "D:\\google script\\EarlyBird_GoogleScript_AllFilesV1\\earlybirdrealapp\\data\\tmp_phase7_1771105843065\\phase7-canonical.json",
+  "db": "D:\\google script\\EarlyBird_GoogleScript_AllFilesV1\\earlybirdrealapp\\data\\tmp_phase7_1771105843065\\phase7-migration.db",
+  "sourceMapping": {
+    "generatedAt": "2026-02-14T21:50:43.086Z",
+    "sourceType": "phase7-canonical-json",
+    "sourceLabel": "D:\\google script\\EarlyBird_GoogleScript_AllFilesV1\\earlybirdrealapp\\data\\tmp_phase7_1771105843065\\phase7-canonical.json",
+    "sourceCounts": {
+      "areas": 1,
+      "products": 1,
+      "users": 1,
+      "customers": 2,
+      "subscriptions": 1,
+      "deliveries": 1,
+      "calendarOverrides": 1,
+      "requests": 2,
+      "payments": 1,
+      "bills": 1,
+      "billingSnapshots": 1
+    },
+    "normalizedCounts": {
+      "areas": 1,
+      "products": 1,
+      "users": 1,
+      "customers": 2,
+      "subscriptions": 1,
+      "deliveries": 1,
+      "calendarOverrides": 1,
+      "requests": 2,
+      "payments": 1,
+      "bills": 1,
+      "billingSnapshots": 1
+    },
+    "idDomain": {
+      "rawInvalid": {
+        "customer": 0,
+        "subscription": 0,
+        "request": 0
+      },
+      "transformed": {
+        "customer": 0,
+        "subscription": 0,
+        "request": 0
+      },
+      "normalizedInvalid": {
+        "customer": 0,
+        "subscription": 0,
+        "request": 0
+      }
+    },
+    "duplicates": {
+      "customers": {
+        "duplicateCount": 0,
+        "duplicateKeys": []
+      },
+      "subscriptions": {
+        "duplicateCount": 0,
+        "duplicateKeys": []
+      },
+      "requests": {
+        "duplicateCount": 0,
+        "duplicateKeys": []
+      }
+    },
+    "billingSnapshotsDerivedFromBills": false
+  },
+  "migrated": {
+    "areas": 1,
+    "products": 1,
+    "users": 1,
+    "userAreas": 1,
+    "customers": 2,
+    "subscriptions": 1,
+    "deliveries": 1,
+    "calendarOverrides": 1,
+    "requests": 2,
+    "payments": 1,
+    "bills": 1,
+    "billingSnapshots": 1
+  },
+  "skipped": {
+    "subscriptions": 0,
+    "deliveries": 0,
+    "calendarOverrides": 0,
+    "payments": 0,
+    "bills": 0,
+    "billingSnapshots": 0
+  },
+  "skippedSamples": {
+    "subscriptions": [],
+    "deliveries": [],
+    "calendarOverrides": [],
+    "payments": [],
+    "bills": [],
+    "billingSnapshots": []
+  },
+  "sqlCounts": {
+    "areas": 1,
+    "products": 1,
+    "users": 1,
+    "userAreas": 1,
+    "customers": 2,
+    "subscriptions": 1,
+    "deliveries": 1,
+    "calendarOverrides": 1,
+    "requests": 2,
+    "payments": 1,
+    "bills": 1,
+    "billingSnapshots": 1
+  },
+  "idDomain": {
+    "sourceRawInvalid": {
+      "customer": 0,
+      "subscription": 0,
+      "request": 0
+    },
+    "transformed": {
+      "customer": 0,
+      "subscription": 0,
+      "request": 0
+    },
+    "normalizedInvalid": {
+      "customer": 0,
+      "subscription": 0,
+      "request": 0
+    },
+    "sqlInvalid": {
+      "customer": 0,
+      "subscription": 0,
+      "request": 0
+    }
+  },
+  "uniqueness": {
+    "source": {
+      "customers": {
+        "duplicateCount": 0,
+        "duplicateKeys": []
+      },
+      "subscriptions": {
+        "duplicateCount": 0,
+        "duplicateKeys": []
+      },
+      "requests": {
+        "duplicateCount": 0,
+        "duplicateKeys": []
+      }
+    },
+    "sql": {
+      "customers": 0,
+      "subscriptions": 0,
+      "requests": 0,
+      "billsByCustomerMonth": 0
+    }
+  },
+  "orphanChecks": {
+    "subscriptionsWithoutCustomer": 0,
+    "subscriptionsWithoutProduct": 0,
+    "deliveriesWithoutSubscription": 0,
+    "overridesWithoutSubscription": 0,
+    "paymentsWithoutCustomer": 0,
+    "billsWithoutCustomer": 0,
+    "snapshotsWithoutCustomer": 0,
+    "requestRowsWithBrokenCustomerRef": 0
+  },
+  "parityChecks": [
+    {
+      "entity": "areas",
+      "source": 1,
+      "migrated": 1,
+      "skipped": 0
+    },
+    {
+      "entity": "products",
+      "source": 1,
+      "migrated": 1,
+      "skipped": 0
+    },
+    {
+      "entity": "users",
+      "source": 1,
+      "migrated": 1,
+      "skipped": 0
+    },
+    {
+      "entity": "customers",
+      "source": 2,
+      "migrated": 2,
+      "skipped": 0
+    },
+    {
+      "entity": "subscriptions",
+      "source": 1,
+      "migrated": 1,
+      "skipped": 0
+    },
+    {
+      "entity": "deliveries",
+      "source": 1,
+      "migrated": 1,
+      "skipped": 0
+    },
+    {
+      "entity": "calendarOverrides",
+      "source": 1,
+      "migrated": 1,
+      "skipped": 0
+    },
+    {
+      "entity": "requests",
+      "source": 2,
+      "migrated": 2,
+      "skipped": 0
+    },
+    {
+      "entity": "payments",
+      "source": 1,
+      "migrated": 1,
+      "skipped": 0
+    },
+    {
+      "entity": "bills",
+      "source": 1,
+      "migrated": 1,
+      "skipped": 0
+    },
+    {
+      "entity": "billingSnapshots",
+      "source": 1,
+      "migrated": 1,
+      "skipped": 0
+    }
+  ],
+  "parityFailures": [],
+  "billingConsistency": {
+    "sourceMonthly": [
+      {
+        "month": "2026-02",
+        "rowCount": 1,
+        "customerCount": 1,
+        "amount": 600,
+        "paidAmount": 100,
+        "balance": 500
+      }
+    ],
+    "sqlMonthly": [
+      {
+        "month": "2026-02",
+        "rowCount": 1,
+        "customerCount": 1,
+        "amount": 600,
+        "paidAmount": 100,
+        "balance": 500
+      }
+    ],
+    "monthlyMismatches": [],
+    "sourceSnapshotMonthly": [
+      {
+        "month": "2026-02",
+        "rowCount": 1,
+        "customerCount": 1,
+        "amount": 0,
+        "paidAmount": 0,
+        "balance": 0
+      }
+    ],
+    "sqlSnapshotMonthly": [
+      {
+        "month": "2026-02",
+        "rowCount": 1,
+        "customerCount": 1
+      }
+    ],
+    "missingSnapshotForBillRows": 0,
+    "snapshotWithoutBillRows": 0
+  },
+  "hardFailures": []
+}
