@@ -238,11 +238,19 @@
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
-    <script src="/js/api.js"></script>
+    <script src="/js/api.js?v=2"></script>
     <script src="/js/auth.js"></script>
     <script src="/js/utils.js"></script>
 
     <script>
+        const ROLE_HOME = {
+            ADMIN: '/mastersheet.html',
+            DELIVERY: '/delivery.html',
+            MARKETING: '/marketing.html',
+            SUPPLIER: '/suppliers.html',
+            CUSTOMER: '/customer.html'
+        };
+
         async function init() {
             $('loadingScreen').classList.add('show');
             $('loginForm').classList.add('hide');
@@ -288,53 +296,20 @@
         async function showNav(user) {
             $('loginForm').classList.add('hide');
             $('loadingScreen').classList.remove('show');
-            $('navPanel').style.display = 'block';
             $('userName').textContent = user.displayName || user.email;
 
             try {
-                const role = await API.getMyRole();
-                $('userRole').textContent = 'Role: ' + role;
+                const role = String(await API.getMyRole() || '').toUpperCase();
+                $('userRole').textContent = 'Role: ' + (role || 'UNKNOWN');
+                const target = ROLE_HOME[role] || '/mastersheet.html';
 
-                // Show/hide nav links based on role
-                if (role === 'DELIVERY') {
-                    $('navAdmin').style.display = 'none';
-                    $('navMarketing').style.display = 'none';
-                    $('navSuppliers').style.display = 'none';
-                    $('navKirana').style.display = 'none';
-                    $('navTools').style.display = 'none';
-                    $('navRoutes').style.display = 'none';
-                    $('navWhatsApp').style.display = 'none';
-                    $('navCustomer').style.display = 'none';
-                } else if (role === 'MARKETING') {
-                    $('navAdmin').style.display = 'none';
-                    $('navDelivery').style.display = 'none';
-                    $('navSuppliers').style.display = 'none';
-                    $('navKirana').style.display = 'none';
-                    $('navTools').style.display = 'none';
-                    $('navRoutes').style.display = 'none';
-                    $('navWhatsApp').style.display = 'none';
-                    $('navCustomer').style.display = 'none';
-                } else if (role === 'SUPPLIER') {
-                    $('navAdmin').style.display = 'none';
-                    $('navMarketing').style.display = 'none';
-                    $('navDelivery').style.display = 'none';
-                    $('navCustomer').style.display = 'none';
-                    $('navRoutes').style.display = 'none';
-                    $('navWhatsApp').style.display = 'none';
-                    $('navTools').style.display = 'none';
-                } else if (role === 'CUSTOMER') {
-                    $('navAdmin').style.display = 'none';
-                    $('navMarketing').style.display = 'none';
-                    $('navDelivery').style.display = 'none';
-                    $('navSuppliers').style.display = 'none';
-                    $('navKirana').style.display = 'none';
-                    $('navTools').style.display = 'none';
-                    $('navRoutes').style.display = 'none';
-                    $('navWhatsApp').style.display = 'none';
-                }
-                // ADMIN sees all
+                $('loadingScreen').innerHTML = '<div style="font-size: 32px; margin-bottom: 8px">🚀</div><div>Redirecting...</div>';
+                $('loadingScreen').classList.add('show');
+                setTimeout(() => { window.location.href = target; }, 120);
             } catch (e) {
                 $('userRole').textContent = 'Error: ' + e.message;
+                // Fallback view only if role fetch fails.
+                $('navPanel').style.display = 'block';
             }
         }
 
