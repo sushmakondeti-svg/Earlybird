@@ -1,87 +1,217 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EarlyBird — Admin Monitor</title>
+    <title>EarlyBird - Admin Monitor</title>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/styles.css">
     <style>
-        .tg {
-            display: inline-block;
-            padding: 2px 8px;
+        .monitor-wrap {
+            padding: 24px;
+            display: grid;
+            gap: 12px;
+        }
+
+        .panel-card {
+            background: var(--card);
+            border: 1px solid var(--border);
             border-radius: 12px;
-            font-size: 10px;
-            font-weight: 600
+            padding: 14px;
         }
 
-        .tg-g {
-            background: var(--ok-lt);
-            color: #065f46
-        }
-
-        .tg-r {
-            background: var(--err-lt);
-            color: #991b1b
-        }
-
-        .tg-y {
-            background: var(--warn-lt);
-            color: #92400e
-        }
-
-        .monitor-card {
-            background: #fff;
-            border: 1px solid var(--bd);
-            border-radius: 12px;
-            padding: 16px;
-            margin-bottom: 12px
-        }
-
-        .monitor-card h4 {
-            margin: 0 0 8px;
-            font-size: 14px
-        }
-
-        .error-item {
-            padding: 10px 14px;
-            border-bottom: 1px solid var(--bd);
-            font-size: 12px
-        }
-
-        .error-item:last-child {
-            border: none
-        }
-
-        .error-item .fn {
+        .panel-card h3 {
+            margin: 0 0 10px;
+            font-size: 14px;
             font-weight: 700;
-            color: var(--err)
         }
 
-        .error-item .msg {
-            color: #64748b;
-            margin-top: 2px
-        }
-
-        .filter-bar {
+        .toolbar {
             display: flex;
             gap: 10px;
             flex-wrap: wrap;
             align-items: end;
-            margin-bottom: 16px
+            margin-bottom: 10px;
         }
 
-        .filter-bar .fi label {
-            font-size: 11px
+        .toolbar .fi {
+            margin-bottom: 0;
+            min-width: 140px;
         }
 
-        .filter-bar select,
-        .filter-bar input {
-            padding: 6px 10px;
-            border: 1px solid var(--bd);
+        .toolbar input,
+        .toolbar select {
+            padding: 6px 9px;
+            border: 1px solid var(--border);
             border-radius: 8px;
-            font-size: 12px
+            font-size: 12px;
+        }
+
+        .split-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 12px;
+        }
+
+        .stat-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            background: #fff;
+        }
+
+        .chip.ok {
+            background: var(--ok-lt);
+            color: #065f46;
+            border-color: #86efac;
+        }
+
+        .chip.warn {
+            background: var(--warn-lt);
+            color: #92400e;
+            border-color: #facc15;
+        }
+
+        .chip.err {
+            background: var(--err-lt);
+            color: #991b1b;
+            border-color: #fca5a5;
+        }
+
+        .chip.dim {
+            color: var(--muted);
+        }
+
+        .timeline {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .timeline .step {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 2px 6px;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--muted);
+            background: #fff;
+        }
+
+        .timeline .step.on {
+            color: #1e293b;
+            background: #dbeafe;
+            border-color: #93c5fd;
+        }
+
+        .timeline .step.failed {
+            color: #991b1b;
+            background: #fee2e2;
+            border-color: #fca5a5;
+        }
+
+        .table-scroll {
+            overflow: auto;
+            max-height: 320px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .table-scroll table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .table-scroll th,
+        .table-scroll td {
+            border-bottom: 1px solid var(--border);
+            padding: 8px;
+            text-align: left;
+            vertical-align: top;
+            white-space: nowrap;
+        }
+
+        .table-scroll td.wrap {
+            white-space: normal;
+        }
+
+        .table-scroll th {
+            position: sticky;
+            top: 0;
+            background: #f8fafc;
+            z-index: 1;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+            color: var(--muted);
+        }
+
+        .muted-sm {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .progress-track {
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #e2e8f0;
+            border: 1px solid var(--border);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #1d4ed8, #10b981);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .list {
+            max-height: 320px;
+            overflow: auto;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .list-item {
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: 110px 1fr 120px 140px;
+            gap: 10px;
+            font-size: 12px;
+        }
+
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        @media (max-width: 960px) {
+            .split-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .list-item {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
@@ -89,69 +219,131 @@
 <body>
     <div class="app-shell">
         <div class="app-header">
-            <div class="logo">🖥️ EarlyBird <span>Admin Monitor</span></div>
+            <div class="logo">EarlyBird <span>Admin Monitor</span></div>
             <div class="header-actions">
                 <span id="userInfo" style="font-size:11px;color:#94a3b8"></span>
                 <button onclick="window.location.href='/'">Home</button>
                 <button onclick="Auth.signOut()">Sign Out</button>
             </div>
         </div>
+
         <div class="tab-bar">
-            <div class="tab act" data-tab="pMonitor">📊 Monitor</div>
-            <div class="tab" data-tab="pErrors">🐛 Errors</div>
-            <div class="tab" data-tab="pSystem">⚙️ System</div>
+            <div class="tab act" data-tab="pMonitor">Monitor</div>
+            <div class="tab" data-tab="pErrors">Errors</div>
+            <div class="tab" data-tab="pSystem">System</div>
         </div>
 
-        <!-- DAILY MONITOR -->
-        <div class="panel show" id="pMonitor" style="padding:24px">
-            <div class="filter-bar">
-                <div class="fi"><label>Date</label><input type="date" id="monDate"></div>
-                <div class="fi"><label>Shift</label><select id="monShift">
-                        <option value="">All</option>
-                        <option value="morning">Morning</option>
-                        <option value="evening">Evening</option>
-                    </select></div>
-                <button class="btn bp" onclick="loadMonitor()">Refresh</button>
-            </div>
-            <div class="kpis" id="monitorKPIs">
-                <div class="ld">
-                    <div class="sp"></div> Loading...
+        <div class="panel show" id="pMonitor">
+            <div class="monitor-wrap">
+                <div class="panel-card">
+                    <div class="toolbar">
+                        <div class="fi"><label>Date</label><input type="date" id="monDate"></div>
+                        <div class="fi"><label>Shift</label><select id="monShift">
+                                <option value="">All</option>
+                                <option value="MORNING">Morning</option>
+                                <option value="EVENING">Evening</option>
+                            </select></div>
+                        <button class="btn bp" onclick="loadMonitor()">Refresh Monitor</button>
+                    </div>
+                    <div class="kpis" id="monitorKPIs">
+                        <div class="ld"><div class="sp"></div> Loading...</div>
+                    </div>
+                </div>
+
+                <div class="split-grid">
+                    <div class="panel-card" id="monitorDetails">
+                        <div class="ld"><div class="sp"></div> Loading...</div>
+                    </div>
+                    <div class="panel-card" id="etaSnapshot">
+                        <div class="ld"><div class="sp"></div> Loading...</div>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <h3>Order Timeline</h3>
+                    <div class="toolbar">
+                        <div class="fi"><label>Status</label><select id="ordStatus">
+                                <option value="">All</option>
+                                <option value="NEW">NEW</option>
+                                <option value="VALIDATED">VALIDATED</option>
+                                <option value="QUEUED">QUEUED</option>
+                                <option value="ASSIGNED">ASSIGNED</option>
+                                <option value="FAILED">FAILED</option>
+                            </select></div>
+                        <div class="fi" style="min-width:220px"><label>Search</label><input id="ordSearch" placeholder="Order, customer id, name"></div>
+                        <button class="btn bp" onclick="loadOrderTimeline()">Refresh Orders</button>
+                    </div>
+                    <div class="stat-row" id="orderSummary"></div>
+                    <div class="table-scroll" id="orderTimelineWrap"></div>
+                </div>
+
+                <div class="panel-card">
+                    <h3>Exception Inbox</h3>
+                    <div class="toolbar">
+                        <div class="fi"><label>Status</label><select id="excStatus">
+                                <option value="OPEN">Open</option>
+                                <option value="">All</option>
+                                <option value="PENDING">Pending</option>
+                                <option value="APPROVED">Approved</option>
+                                <option value="REJECTED">Rejected</option>
+                            </select></div>
+                        <div class="fi"><label>Type</label><input id="excType" placeholder="e.g. DELIVERY_EXCEPTION"></div>
+                        <div class="fi"><label>SLA</label><select id="excSla">
+                                <option value="">All</option>
+                                <option value="BREACHED">Breached</option>
+                                <option value="DUE_SOON">Due Soon</option>
+                                <option value="ON_TRACK">On Track</option>
+                                <option value="CLOSED">Closed</option>
+                            </select></div>
+                        <button class="btn bp" onclick="loadExceptions()">Refresh Exceptions</button>
+                    </div>
+                    <div class="stat-row" id="exceptionSummary"></div>
+                    <div class="table-scroll" id="exceptionInboxWrap"></div>
+                </div>
+
+                <div class="panel-card">
+                    <h3>Workflow Trace</h3>
+                    <div class="toolbar">
+                        <div class="fi"><label>Aggregate Id</label><input id="wfAggregate" placeholder="Order/Delivery id"></div>
+                        <div class="fi"><label>Event Type</label><input id="wfEventType" placeholder="ORDER.PLACED"></div>
+                        <div class="fi"><label>Days</label><input id="wfDays" type="number" min="1" max="90" value="7"></div>
+                        <button class="btn bp" onclick="loadWorkflowTrace()">Refresh Workflow</button>
+                    </div>
+                    <div class="stat-row" id="workflowSummary"></div>
+                    <div class="list" id="workflowList"></div>
+                </div>
+
+                <div class="panel-card">
+                    <h3>ETA Telemetry</h3>
+                    <div class="toolbar">
+                        <div class="fi"><label>Days</label><input id="etaDays" type="number" min="1" max="90" value="30"></div>
+                        <button class="btn bp" onclick="loadEtaTelemetry()">Refresh ETA</button>
+                    </div>
+                    <div class="stat-row" id="etaSummary"></div>
+                    <div class="table-scroll" id="etaDriversWrap"></div>
                 </div>
             </div>
-            <div id="monitorDetails" style="margin-top:16px"></div>
         </div>
 
-        <!-- ERRORS -->
         <div class="panel" id="pErrors" style="padding:24px">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-                <h2>🐛 Error Log</h2>
+                <h2>Error Log</h2>
                 <div>
-                    <button class="btn bp" onclick="checkErrors()">🔍 Check Errors</button>
-                    <button class="btn" style="background:var(--err-lt);color:#991b1b;margin-left:6px"
-                        onclick="clearOldErrors()">🗑 Clear Old</button>
+                    <button class="btn bp" onclick="checkErrors()">Check Errors</button>
+                    <button class="btn" style="background:var(--err-lt);color:#991b1b;margin-left:6px" onclick="clearOldErrors()">Clear Old</button>
                 </div>
             </div>
-            <div id="errorList">
-                <div class="ld">
-                    <div class="sp"></div> Loading...
-                </div>
-            </div>
+            <div id="errorList"><div class="ld"><div class="sp"></div> Loading...</div></div>
             <div class="C" style="margin-top:16px;padding:16px" id="errorReport"></div>
         </div>
 
-        <!-- SYSTEM -->
         <div class="panel" id="pSystem" style="padding:24px">
-            <h2>⚙️ System Info</h2>
-            <div class="kpis" id="systemKPIs">
-                <div class="ld">
-                    <div class="sp"></div> Loading...
-                </div>
-            </div>
+            <h2>System Info</h2>
+            <div class="kpis" id="systemKPIs"><div class="ld"><div class="sp"></div> Loading...</div></div>
             <div class="C" style="margin-top:16px;padding:16px">
                 <h4>Test Function</h4>
                 <div style="display:flex;gap:10px;align-items:end">
-                    <div class="fi" style="flex:1"><label>Function Name</label><input id="testFnName"
-                            placeholder="e.g. getMasterSheetGrid"></div>
+                    <div class="fi" style="flex:1"><label>Function Name</label><input id="testFnName" placeholder="e.g. getMasterSheetGrid"></div>
                     <button class="btn bp" onclick="runTestFunction()">Run Test</button>
                 </div>
                 <div id="testResult" style="margin-top:10px"></div>
@@ -163,93 +355,337 @@
             </div>
         </div>
     </div>
+
     <div class="ta" id="toasts"></div>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-    <script src="/js/api.js"></script>
+    <script src="/js/api.js?v=2"></script>
     <script src="/js/auth.js"></script>
     <script src="/js/utils.js"></script>
     <script>
+        function fmtTs(ts) {
+            if (!ts) return '-';
+            const d = new Date(ts);
+            if (Number.isNaN(d.getTime())) return '-';
+            return d.toLocaleString();
+        }
+
+        function n(v, d = 0) {
+            const x = Number(v);
+            if (!Number.isFinite(x)) return '-';
+            return d > 0 ? x.toFixed(d) : String(Math.round(x));
+        }
+
+        function chip(label, cls) {
+            return `<span class="chip ${cls || ''}">${esc(label)}</span>`;
+        }
+
+        function stateChip(state, reached) {
+            const cls = reached ? (state === 'FAILED' ? 'step on failed' : 'step on') : 'step';
+            return `<span class="${cls}">${esc(state)}</span>`;
+        }
         async function init() {
             const user = await Auth.init();
-            if (!user) { window.location.href = '/'; return; }
+            if (!user) {
+                window.location.href = '/';
+                return;
+            }
             $('userInfo').textContent = user.email;
             $('monDate').value = new Date().toISOString().slice(0, 10);
-            document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
-                document.querySelectorAll('.tab').forEach(x => x.classList.remove('act'));
-                document.querySelectorAll('.panel').forEach(p => p.classList.remove('show'));
-                $(t.dataset.tab).classList.add('show'); t.classList.add('act');
-                if (t.dataset.tab === 'pErrors') loadErrors();
-                if (t.dataset.tab === 'pSystem') loadSystem();
-            }));
-            loadMonitor();
+
+            document.querySelectorAll('.tab').forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.tab').forEach((x) => x.classList.remove('act'));
+                    document.querySelectorAll('.panel').forEach((p) => p.classList.remove('show'));
+                    $(tab.dataset.tab).classList.add('show');
+                    tab.classList.add('act');
+                    if (tab.dataset.tab === 'pErrors') loadErrors();
+                    if (tab.dataset.tab === 'pSystem') loadSystem();
+                });
+            });
+
+            await loadMonitor();
         }
 
         async function loadMonitor() {
             try {
-                const d = await API.getDailyMonitor($('monDate').value, $('monShift').value);
+                const data = await API.getDailyMonitor($('monDate').value, $('monShift').value);
+                const state = data.orderSummary?.byState || {};
+                const exception = data.exceptionSummary || {};
+                const workflow = data.workflowSummary || {};
+                const eta = data.etaSummary || {};
+
                 $('monitorKPIs').innerHTML = `
-                    <div class="kpi"><div class="l">Total Deliveries</div><div class="v" style="color:var(--pri)">${d.totalDeliveries || 0}</div></div>
-                    <div class="kpi"><div class="l">Completed</div><div class="v" style="color:var(--ok)">${d.completed || 0}</div></div>
-                    <div class="kpi"><div class="l">Pending</div><div class="v" style="color:var(--warn)">${d.pending || 0}</div></div>
-                    <div class="kpi"><div class="l">Boys Active</div><div class="v">${d.boysActive || 0}</div></div>
-                    <div class="kpi"><div class="l">Revenue Today</div><div class="v" style="color:var(--pri)">₹${fmt(d.revenueToday || 0)}</div></div>
-                    <div class="kpi"><div class="l">New Customers</div><div class="v" style="color:var(--ok)">${d.newCustomers || 0}</div></div>`;
+                    <div class="kpi"><div class="l">Deliveries</div><div class="v" style="color:var(--pri)">${n(data.totalDeliveries)}</div></div>
+                    <div class="kpi"><div class="l">Completed</div><div class="v" style="color:var(--ok)">${n(data.completed)}</div></div>
+                    <div class="kpi"><div class="l">Pending</div><div class="v" style="color:var(--warn)">${n(data.pending)}</div></div>
+                    <div class="kpi"><div class="l">Revenue Today</div><div class="v">Rs ${fmt(data.revenueToday || 0)}</div></div>
+                    <div class="kpi"><div class="l">Orders Queued</div><div class="v">${n(state.QUEUED)}</div></div>
+                    <div class="kpi"><div class="l">Orders Failed</div><div class="v" style="color:var(--err)">${n(state.FAILED)}</div></div>
+                    <div class="kpi"><div class="l">Exceptions Breached</div><div class="v" style="color:var(--err)">${n(exception.breached)}</div></div>
+                    <div class="kpi"><div class="l">Outbox Pending</div><div class="v">${n(workflow.outboxPending)}</div></div>
+                    <div class="kpi"><div class="l">ETA MAE (7d)</div><div class="v">${eta.maeMinutes === null || eta.maeMinutes === undefined ? '-' : n(eta.maeMinutes, 2)}</div></div>`;
+
+                const completion = Number(data.completionRate || 0);
+                const deliveryBoys = (data.deliveryBoys || []).map((x) => esc(x)).join(', ') || 'No active users';
                 $('monitorDetails').innerHTML = `
-                    <div class="monitor-card"><h4>📊 Delivery Completion Rate</h4>
-                        <div style="background:#e2e8f0;border-radius:8px;height:24px;overflow:hidden"><div style="width:${d.completionRate || 0}%;height:100%;background:linear-gradient(90deg,var(--pri),var(--ok));border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700">${d.completionRate || 0}%</div></div>
+                    <h3>Delivery Completion</h3>
+                    <div class="progress-track"><div class="progress-fill" style="width:${completion}%">${completion}%</div></div>
+                    <div class="muted-sm" style="margin-top:8px">Done ${n(data.completed)} / ${n(data.totalDeliveries)} | Pending ${n(data.pending)}</div>
+                    <div style="margin-top:12px"><b>Active Delivery Users:</b> <span class="muted-sm">${deliveryBoys}</span></div>`;
+
+                const reg = eta.regression || {};
+                $('etaSnapshot').innerHTML = `
+                    <h3>ETA Snapshot</h3>
+                    <div class="stat-row">
+                        ${chip('Evaluated: ' + n(eta.evaluatedDeliveries), '')}
+                        ${chip('On-time: ' + (eta.onTimeRate === null || eta.onTimeRate === undefined ? '-' : n(eta.onTimeRate, 1) + '%'), 'ok')}
+                        ${chip('MAE: ' + (eta.maeMinutes === null || eta.maeMinutes === undefined ? '-' : n(eta.maeMinutes, 2) + 'm'), 'warn')}
+                        ${chip('Trend: ' + (reg.trend || 'NA'), reg.trend === 'REGRESSION' ? 'err' : 'ok')}
                     </div>
-                    <div class="monitor-card"><h4>👥 Active Delivery Boys</h4>
-                        <p style="font-size:13px;color:var(--muted)">${(d.deliveryBoys || []).map(b => esc(b)).join(', ') || 'No data'}</p></div>`;
-            } catch (e) { $('monitorKPIs').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+                    <div class="muted-sm">Baseline MAE: ${reg.baselineMae === null || reg.baselineMae === undefined ? '-' : n(reg.baselineMae, 2)} | Recent MAE: ${reg.recentMae === null || reg.recentMae === undefined ? '-' : n(reg.recentMae, 2)} | Delta: ${reg.deltaMae === null || reg.deltaMae === undefined ? '-' : n(reg.deltaMae, 2)}</div>`;
+
+                await Promise.all([loadOrderTimeline(), loadExceptions(), loadWorkflowTrace(), loadEtaTelemetry()]);
+            } catch (e) {
+                $('monitorKPIs').innerHTML = `<div style="color:var(--err)">${esc(e.message)}</div>`;
+            }
+        }
+
+        async function loadOrderTimeline() {
+            try {
+                const data = await API.getAdminOrderTimeline({
+                    date: $('monDate').value,
+                    status: $('ordStatus').value,
+                    search: $('ordSearch').value,
+                    limit: 120
+                });
+                const byState = data.summary?.byState || {};
+                $('orderSummary').innerHTML = [
+                    chip('Total ' + n(data.summary?.total), ''),
+                    chip('NEW ' + n(byState.NEW), ''),
+                    chip('VALIDATED ' + n(byState.VALIDATED), 'ok'),
+                    chip('QUEUED ' + n(byState.QUEUED), 'warn'),
+                    chip('ASSIGNED ' + n(byState.ASSIGNED), 'ok'),
+                    chip('FAILED ' + n(byState.FAILED), 'err')
+                ].join('');
+
+                const rows = data.rows || [];
+                if (!rows.length) {
+                    $('orderTimelineWrap').innerHTML = '<div class="muted" style="padding:12px">No orders found for selected filters.</div>';
+                    return;
+                }
+
+                $('orderTimelineWrap').innerHTML = `<table>
+                    <thead><tr><th>Order</th><th>Customer</th><th>State</th><th>Timeline</th><th>Created</th></tr></thead>
+                    <tbody>${rows.map((r) => `<tr>
+                        <td><b>${esc(r.orderId)}</b></td>
+                        <td>${esc(r.customerId || '-')}<div class="muted-sm">${esc(r.customerName || '')}</div></td>
+                        <td>${chip(r.currentState || 'NEW', r.currentState === 'FAILED' ? 'err' : (r.currentState === 'QUEUED' ? 'warn' : 'ok'))}</td>
+                        <td class="wrap"><div class="timeline">${(r.timeline || []).map((t) => stateChip(t.state, t.reached)).join('')}</div></td>
+                        <td>${fmtTs(r.createdAt)}</td>
+                    </tr>`).join('')}</tbody>
+                </table>`;
+            } catch (e) {
+                $('orderTimelineWrap').innerHTML = `<div style="color:var(--err);padding:12px">${esc(e.message)}</div>`;
+            }
+        }
+
+        async function loadExceptions() {
+            try {
+                const data = await API.getAdminDeliveryExceptions({
+                    date: $('monDate').value,
+                    status: $('excStatus').value,
+                    type: $('excType').value,
+                    sla: $('excSla').value,
+                    limit: 160
+                });
+                const s = data.summary || {};
+                $('exceptionSummary').innerHTML = [
+                    chip('Total ' + n(s.total), ''),
+                    chip('Open ' + n(s.open), 'warn'),
+                    chip('Breached ' + n(s.breached), 'err'),
+                    chip('Due Soon ' + n(s.dueSoon), 'warn'),
+                    chip('On Track ' + n(s.onTrack), 'ok'),
+                    chip('Closed ' + n(s.closed), 'dim')
+                ].join('');
+
+                const rows = data.rows || [];
+                if (!rows.length) {
+                    $('exceptionInboxWrap').innerHTML = '<div class="muted" style="padding:12px">No exceptions found for selected filters.</div>';
+                    return;
+                }
+
+                $('exceptionInboxWrap').innerHTML = `<table>
+                    <thead><tr><th>Request</th><th>Customer</th><th>Type</th><th>Status</th><th>SLA</th><th>Age</th><th>Summary</th><th>Created</th></tr></thead>
+                    <tbody>${rows.map((r) => `<tr>
+                        <td><b>${esc(r.requestId || '-')}</b><div class="muted-sm">${esc(r.source || '')}</div></td>
+                        <td>${esc(r.customerId || '-')}<div class="muted-sm">${esc(r.customerName || '')}</div></td>
+                        <td>${esc(r.type || '-')}</td>
+                        <td>${chip(r.status || 'PENDING', r.status === 'REJECTED' ? 'err' : (r.status === 'APPROVED' ? 'ok' : 'warn'))}</td>
+                        <td>${chip(r.slaState || 'ON_TRACK', r.slaState === 'BREACHED' ? 'err' : (r.slaState === 'DUE_SOON' ? 'warn' : (r.slaState === 'ON_TRACK' ? 'ok' : 'dim')))}</td>
+                        <td>${r.ageMinutes === null || r.ageMinutes === undefined ? '-' : n(r.ageMinutes) + 'm'}</td>
+                        <td class="wrap">${esc(r.summary || '-')}</td>
+                        <td>${fmtTs(r.createdAt)}</td>
+                    </tr>`).join('')}</tbody>
+                </table>`;
+            } catch (e) {
+                $('exceptionInboxWrap').innerHTML = `<div style="color:var(--err);padding:12px">${esc(e.message)}</div>`;
+            }
+        }
+
+        async function loadWorkflowTrace() {
+            try {
+                const data = await API.getAdminWorkflowTrace({
+                    aggregateId: $('wfAggregate').value,
+                    eventType: $('wfEventType').value,
+                    days: $('wfDays').value,
+                    limit: 120
+                });
+                const s = data.summary || {};
+                $('workflowSummary').innerHTML = [
+                    chip('Outbox ' + n(s.outboxTotal), ''),
+                    chip('Outbox Pending ' + n(s.outboxPending), 'warn'),
+                    chip('Outbox Dead ' + n(s.outboxDead), 'err'),
+                    chip('Saga ' + n(s.sagaTotal), ''),
+                    chip('Saga Failed ' + n(s.sagaFailed), 'err'),
+                    chip('Linked Requests ' + n(s.linkedRequests), 'ok')
+                ].join('');
+
+                const rows = data.timeline || [];
+                if (!rows.length) {
+                    $('workflowList').innerHTML = '<div class="muted" style="padding:12px">No workflow traces found.</div>';
+                    return;
+                }
+
+                $('workflowList').innerHTML = rows.slice(0, 120).map((r) => `
+                    <div class="list-item">
+                        <div><b>${esc(r.source || '-')}</b><div class="muted-sm">${esc(r.id || '-')}</div></div>
+                        <div><b>${esc(r.label || '-')}</b><div class="muted-sm">${esc(r.detail || '')}</div></div>
+                        <div>${chip(r.state || '-', r.state === 'DEAD' || String(r.state).includes('FAILED') ? 'err' : (String(r.state).includes('PENDING') ? 'warn' : 'ok'))}</div>
+                        <div><div class="muted-sm">${fmtTs(r.at)}</div><div class="muted-sm">Agg: ${esc(r.aggregateId || '-')}</div></div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                $('workflowList').innerHTML = `<div style="color:var(--err);padding:12px">${esc(e.message)}</div>`;
+            }
+        }
+
+        async function loadEtaTelemetry() {
+            try {
+                const days = $('etaDays').value || 30;
+                const [telemetry, model] = await Promise.all([
+                    API.getAdminEtaTelemetry({ days }),
+                    API.getEtaModelStats(days).catch(() => ({ drivers: [] }))
+                ]);
+
+                const overall = telemetry.overall || {};
+                const reg = overall.regression || {};
+                $('etaSummary').innerHTML = [
+                    chip('Events ' + n(telemetry.etaEvents), ''),
+                    chip('Evaluated ' + n(telemetry.evaluatedDeliveries), ''),
+                    chip('MAE ' + (overall.maeMinutes === null || overall.maeMinutes === undefined ? '-' : n(overall.maeMinutes, 2) + 'm'), 'warn'),
+                    chip('On-time ' + (overall.onTimeRate === null || overall.onTimeRate === undefined ? '-' : n(overall.onTimeRate, 1) + '%'), 'ok'),
+                    chip('Trend ' + (reg.trend || 'NA'), reg.trend === 'REGRESSION' ? 'err' : 'ok')
+                ].join('');
+
+                const etaMap = new Map((model.drivers || []).map((d) => [String(d.driverId || '').toLowerCase(), d]));
+                const rows = telemetry.drivers || [];
+                if (!rows.length) {
+                    $('etaDriversWrap').innerHTML = '<div class="muted" style="padding:12px">No ETA telemetry samples available.</div>';
+                    return;
+                }
+
+                $('etaDriversWrap').innerHTML = `<table>
+                    <thead><tr><th>Driver</th><th>Samples</th><th>MAE</th><th>On-time</th><th>P90</th><th>Gap Avg</th><th>Trend</th></tr></thead>
+                    <tbody>${rows.map((r) => {
+                        const key = String(r.driverId || '').toLowerCase();
+                        const gap = etaMap.get(key);
+                        const trend = r.regression?.trend || 'NA';
+                        return `<tr>
+                            <td><b>${esc(r.driverId || '-')}</b></td>
+                            <td>${n(r.samples)}</td>
+                            <td>${r.maeMinutes === null || r.maeMinutes === undefined ? '-' : n(r.maeMinutes, 2)}m</td>
+                            <td>${r.onTimeRate === null || r.onTimeRate === undefined ? '-' : n(r.onTimeRate, 1)}%</td>
+                            <td>${r.p90AbsError === null || r.p90AbsError === undefined ? '-' : n(r.p90AbsError, 2)}m</td>
+                            <td>${gap && gap.avgGapMinutes !== null && gap.avgGapMinutes !== undefined ? n(gap.avgGapMinutes, 2) + 'm' : '-'}</td>
+                            <td>${chip(trend, trend === 'REGRESSION' ? 'err' : 'ok')}</td>
+                        </tr>`;
+                    }).join('')}</tbody>
+                </table>`;
+            } catch (e) {
+                $('etaDriversWrap').innerHTML = `<div style="color:var(--err);padding:12px">${esc(e.message)}</div>`;
+            }
         }
 
         async function loadErrors() {
             try {
                 const [errors, report] = await Promise.all([API.checkErrors(), API.getErrorReport()]);
                 if (errors.errors && errors.errors.length) {
-                    $('errorList').innerHTML = '<div class="C">' + errors.errors.map(e => `
-                        <div class="error-item"><div class="fn">${esc(e.functionName || e.function)}</div>
-                        <div class="msg">${esc(e.message)}</div>
-                        <div style="font-size:10px;color:var(--muted);margin-top:2px">${e.timestamp || ''}</div></div>`).join('') + '</div>';
-                } else { $('errorList').innerHTML = '<div class="muted" style="text-align:center;padding:20px">✅ No errors found!</div>'; }
+                    $('errorList').innerHTML = '<div class="C">' + errors.errors.map((e) => `
+                        <div style="padding:10px 14px;border-bottom:1px solid var(--border);font-size:12px">
+                            <div style="font-weight:700;color:var(--err)">${esc(e.functionName || e.function || 'unknown')}</div>
+                            <div style="color:#64748b;margin-top:2px">${esc(e.message || '')}</div>
+                            <div style="font-size:10px;color:var(--muted);margin-top:2px">${esc(e.timestamp || '')}</div>
+                        </div>`).join('') + '</div>';
+                } else {
+                    $('errorList').innerHTML = '<div class="muted" style="text-align:center;padding:20px">No errors found.</div>';
+                }
                 $('errorReport').innerHTML = `<h4>Error Report Summary</h4>
-                    <div class="metric-row" style="display:flex;justify-content:space-between;padding:6px 0"><span>Total Errors</span><b>${report.total || 0}</b></div>
-                    <div class="metric-row" style="display:flex;justify-content:space-between;padding:6px 0"><span>Last 24h</span><b>${report.last24h || 0}</b></div>
-                    <div class="metric-row" style="display:flex;justify-content:space-between;padding:6px 0"><span>Critical</span><b style="color:var(--err)">${report.critical || 0}</b></div>`;
-            } catch (e) { $('errorList').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+                    <div style="display:flex;justify-content:space-between;padding:6px 0"><span>Total Errors</span><b>${n(report.total)}</b></div>
+                    <div style="display:flex;justify-content:space-between;padding:6px 0"><span>Last 24h</span><b>${n(report.last24h)}</b></div>
+                    <div style="display:flex;justify-content:space-between;padding:6px 0"><span>Critical</span><b style="color:var(--err)">${n(report.critical)}</b></div>`;
+            } catch (e) {
+                $('errorList').innerHTML = `<div style="color:var(--err)">${esc(e.message)}</div>`;
+            }
         }
 
-        async function checkErrors() { loadErrors(); toast('Errors checked', 'ok'); }
+        async function checkErrors() {
+            await loadErrors();
+            toast('Errors checked', 'ok');
+        }
+
         async function clearOldErrors() {
             if (!confirm('Clear errors older than 30 days?')) return;
-            try { await API.clearOldErrors(30); toast('Old errors cleared', 'ok'); loadErrors(); } catch (e) { alert(e.message); }
+            try {
+                await API.clearOldErrors(30);
+                toast('Old errors cleared', 'ok');
+                loadErrors();
+            } catch (e) {
+                alert(e.message);
+            }
         }
 
         async function loadSystem() {
             try {
                 const d = await API.getAdminInitData();
                 $('systemKPIs').innerHTML = `
-                    <div class="kpi"><div class="l">Customers</div><div class="v">${d.totalCustomers || 0}</div></div>
-                    <div class="kpi"><div class="l">Products</div><div class="v">${d.totalProducts || 0}</div></div>
-                    <div class="kpi"><div class="l">Users</div><div class="v">${d.totalUsers || 0}</div></div>
+                    <div class="kpi"><div class="l">Customers</div><div class="v">${n(d.totalCustomers)}</div></div>
+                    <div class="kpi"><div class="l">Products</div><div class="v">${n(d.totalProducts)}</div></div>
+                    <div class="kpi"><div class="l">Users</div><div class="v">${n(d.totalUsers)}</div></div>
                     <div class="kpi"><div class="l">Server</div><div class="v" style="color:var(--ok);font-size:14px">Online</div></div>`;
-            } catch (e) { $('systemKPIs').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+            } catch (e) {
+                $('systemKPIs').innerHTML = `<div style="color:var(--err)">${esc(e.message)}</div>`;
+            }
         }
 
         async function runTestFunction() {
             try {
                 const result = await API.testFunction($('testFnName').value);
-                $('testResult').innerHTML = `<div class="C" style="padding:10px;font-size:12px"><span class="tg tg-g">✓ ${result.status || 'OK'}</span> <pre style="margin:6px 0;white-space:pre-wrap;font-size:11px">${JSON.stringify(result.result, null, 2)}</pre></div>`;
-            } catch (e) { $('testResult').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+                $('testResult').innerHTML = `<div class="C" style="padding:10px;font-size:12px"><span class="chip ok">OK ${esc(result.status || '')}</span><pre style="margin:6px 0;white-space:pre-wrap;font-size:11px">${esc(JSON.stringify(result.result, null, 2))}</pre></div>`;
+            } catch (e) {
+                $('testResult').innerHTML = `<div style="color:var(--err)">${esc(e.message)}</div>`;
+            }
         }
 
         async function testSystemAccess() {
             try {
                 const result = await API.testAccess();
-                $('accessResult').innerHTML = `<span class="tg tg-g">✓ Access OK</span> <span style="font-size:12px;color:var(--muted)">${JSON.stringify(result)}</span>`;
-            } catch (e) { $('accessResult').innerHTML = `<span class="tg tg-r">✕ Failed</span> <span style="font-size:12px;color:var(--err)">${e.message}</span>`; }
+                $('accessResult').innerHTML = `<span class="chip ok">Access OK</span> <span style="font-size:12px;color:var(--muted)">${esc(JSON.stringify(result))}</span>`;
+            } catch (e) {
+                $('accessResult').innerHTML = `<span class="chip err">Failed</span> <span style="font-size:12px;color:var(--err)">${esc(e.message)}</span>`;
+            }
         }
+
         init();
     </script>
 </body>

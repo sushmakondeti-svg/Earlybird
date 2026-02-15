@@ -84,6 +84,7 @@ const API = {
         return this.get('/billing?' + q);
     },
     recordPayment(data) { return this.post('/billing/payment', data); },
+    collectPayment(data) { return this.post('/delivery/collect-payment', data); },
     getPayments(params) {
         const q = new URLSearchParams(params || {}).toString();
         return this.get('/payments?' + q);
@@ -150,6 +151,7 @@ const API = {
     getMarketingDashboard() { return this.get('/marketing/dashboard'); },
     onboardCustomer(data) { return this.post('/marketing/onboard', data); },
     submitRequest(data) { return this.post('/marketing/request', data); },
+    submitDeliveryRequest(data) { return this.post('/delivery/raise-request', data); },
     getMyRequests(search) { return this.get('/marketing/requests' + (search ? '?search=' + encodeURIComponent(search) : '')); },
 
     // Suppliers
@@ -213,8 +215,13 @@ const API = {
 
     // Routes
     optimizeRoute(data) { return this.post('/deliveries/optimize', data); },
+    optimizeRouteEta(data) { return this.post('/deliveries/optimize', data); },
     saveRoute(data) { return this.post('/routes/save', data); },
     getSavedRoutes() { return this.get('/routes'); },
+    getOrders(params) {
+        const q = new URLSearchParams(params || {}).toString();
+        return this.get('/orders' + (q ? ('?' + q) : ''));
+    },
 
     // WhatsApp
     getWaTemplates() { return this.get('/whatsapp/templates'); },
@@ -495,6 +502,26 @@ const API = {
 
     // ── Admin Monitor (1) ──
     getDailyMonitor(date, shift) { return this.get('/admin/daily-monitor?date=' + (date || '') + '&shift=' + (shift || '')); },
+    getAdminOrderTimeline(params) {
+        const q = new URLSearchParams(params || {}).toString();
+        return this.get('/admin/order-timeline' + (q ? ('?' + q) : ''));
+    },
+    getAdminDeliveryExceptions(params) {
+        const q = new URLSearchParams(params || {}).toString();
+        return this.get('/admin/delivery/exceptions' + (q ? ('?' + q) : ''));
+    },
+    getAdminWorkflowTrace(params) {
+        const q = new URLSearchParams(params || {}).toString();
+        return this.get('/admin/workflow-trace' + (q ? ('?' + q) : ''));
+    },
+    getAdminEtaTelemetry(params) {
+        const q = new URLSearchParams(params || {}).toString();
+        return this.get('/admin/eta-telemetry' + (q ? ('?' + q) : ''));
+    },
+    getEtaModelStats(days, driverId) {
+        const q = new URLSearchParams({ ...(days ? { days: String(days) } : {}), ...(driverId ? { driverId } : {}) }).toString();
+        return this.get('/delivery/eta-model/stats' + (q ? ('?' + q) : ''));
+    },
 
     // ── System Test (1) ──
     testAccess() { return this.get('/system/test-access'); },
