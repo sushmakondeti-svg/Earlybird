@@ -2,7 +2,15 @@
 node_modules/
 functions/node_modules/
 
-# Firebase credentials — NEVER commit
+# Environment secrets (never commit real values)
+.env
+.env.*
+platform/.env
+platform/.env.*
+!.env.example
+!platform/.env.example
+
+# Firebase credentials - NEVER commit
 serviceAccountKey.json
 service-account.json
 *.pem
@@ -21,4 +29,3 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
-node_modules
