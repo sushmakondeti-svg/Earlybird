@@ -270,7 +270,10 @@
                         <option value="">All</option>
                     </select></div>
             </div>
-            <button class="btn bp" onclick="loadTracking()">Load</button>
+            <div class="brow">
+                <button class="btn bp" onclick="loadTracking()">Load</button>
+                <button class="btn bm" onclick="trackBackfillMissingLogs()">Backfill Missing Logs</button>
+            </div>
         </div>
         <div id="trackContent"></div>
     </div>
@@ -521,6 +524,12 @@
 
             $('userInfo').textContent = user.email;
 
+            try {
+                _s.role = String(await API.getMyRole() || '').toUpperCase();
+            } catch (e) {
+                _s.role = '';
+                console.warn('Role load failed:', e.message);
+            }
             // Populate month selector (last 12 months)
             const sel = $('monthSel');
             for (let i = 0; i < 12; i++) {
@@ -1421,6 +1430,96 @@ async function loadProducts() {
         }
 
         /* ═══ TRACKING ═══ */
+        async function fetchGridRowsForBackfill(month, filters = {}) {
+            const pageSize = 500;
+            let page = 1;
+            const rows = [];
+            while (page <= 100) {
+                const data = await API.getMasterSheetGrid(month, filters, page, pageSize);
+                const batch = Array.isArray(data && data.customers) ? data.customers : [];
+                rows.push(...batch);
+                const totalCustomers = Number((data && data.totalCustomers) || rows.length || 0);
+                if (!batch.length || rows.length >= totalCustomers) break;
+                page += 1;
+            }
+            return rows;
+        }
+
+        async function trackBackfillMissingLogs() {
+            let role = String(_s.role || '').toUpperCase();
+            if (!role) {
+                try {
+                    role = String(await API.getMyRole()).toUpperCase();
+                    _s.role = role;
+                } catch (_e) {
+                    role = '';
+                }
+            }
+            if (role !== 'ADMIN') {
+                toast('Only admin can run backfill', 'wa');
+                return;
+            }
+            const date = String(($('trackDate') && $('trackDate').value) || '').slice(0, 10);
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+                toast('Valid tracking date is required', 'er');
+                return;
+            }
+            const today = new Date().toISOString().slice(0, 10);
+            if (date > today) {
+                toast('Backfill is allowed for today/past dates only', 'wa');
+                return;
+            }
+
+            try {
+                const month = date.slice(0, 7);
+                const dayIndex = Math.max(0, Number(date.slice(8, 10)) - 1);
+                const filters = {
+                    area: $('areaSel') ? $('areaSel').value : '',
+                    shift: $('shiftSel') ? $('shiftSel').value : '',
+                    productId: $('productSel') ? $('productSel').value : '',
+                    deliveryUserId: $('trackUser') ? $('trackUser').value : '',
+                    search: ($('searchBox') && $('searchBox').value) ? $('searchBox').value.trim() : '',
+                    status: ''
+                };
+                const rows = await fetchGridRowsForBackfill(month, filters);
+                const payload = [];
+                rows.forEach((row) => {
+                    const day = Array.isArray(row.days) ? (row.days[dayIndex] || {}) : {};
+                    const dayStatus = String(day.status || '').toUpperCase();
+                    if (dayStatus === 'DONE') return;
+                    const dayQty = Number(day.qty || 0);
+                    const expectedQty = Number(day.expectedQty || 0);
+                    const qty = dayQty > 0 ? dayQty : expectedQty;
+                    if (!Number.isFinite(qty) || qty <= 0) return;
+                    payload.push({
+                        customerId: String(row.customerId || '').trim(),
+                        productId: String(row.productId || '').trim(),
+                        subscriptionId: String(row.subscriptionId || '').trim(),
+                        qty
+                    });
+                });
+
+                if (!payload.length) {
+                    toast('No missing rows found for backfill', 'in');
+                    return;
+                }
+
+                if (!confirm('Backfill ' + payload.length + ' missing rows for ' + date + '?')) return;
+
+                const out = await API.backfillCells(date, payload, { atomic: false, maxRows: 2000 });
+                const updated = Number(out && out.updated || 0);
+                const failed = Number(out && out.failed || 0);
+                if (failed > 0) {
+                    toast('Backfill updated ' + updated + ', failed ' + failed, 'wa');
+                } else {
+                    toast('Backfill updated ' + updated + ' rows', 'ok');
+                }
+                await Promise.all([loadGrid(), loadKPIs(), loadTracking()]);
+            } catch (e) {
+                toast((e && e.message) || 'Backfill failed', 'er');
+            }
+        }
+
         async function loadTracking() {
             try {
                 const date = $('trackDate').value;
@@ -1534,5 +1633,3 @@ async function loadProducts() {
 </body>
 
 </html>
-
-

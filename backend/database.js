@@ -283,6 +283,33 @@ const DB = {
             return (...args) => runWithPgTransaction(fn, args);
         }
         return db.transaction(fn);
+    },
+    getAsync(sql, params = [], tx = null) {
+        const executor = tx && typeof tx.prepare === 'function' ? tx : this;
+        const values = Array.isArray(params) ? params : [params];
+        return Promise.resolve(executor.prepare(sql).get(...values));
+    },
+    allAsync(sql, params = [], tx = null) {
+        const executor = tx && typeof tx.prepare === 'function' ? tx : this;
+        const values = Array.isArray(params) ? params : [params];
+        return Promise.resolve(executor.prepare(sql).all(...values));
+    },
+    runAsync(sql, params = [], tx = null) {
+        const executor = tx && typeof tx.prepare === 'function' ? tx : this;
+        const values = Array.isArray(params) ? params : [params];
+        return Promise.resolve(executor.prepare(sql).run(...values));
+    },
+    execAsync(sql, tx = null) {
+        const executor = tx && typeof tx.exec === 'function' ? tx : this;
+        return Promise.resolve(executor.exec(sql));
+    },
+    async transactionAsync(work) {
+        if (typeof work !== 'function') {
+            throw new Error('transactionAsync requires a callback');
+        }
+        // Async callbacks cannot be wrapped safely with better-sqlite3 transactions.
+        // Keep route-level API contract stable and execute against the shared DB context.
+        return Promise.resolve(work(this));
     }
 };
 

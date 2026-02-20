@@ -723,6 +723,22 @@ app.put('/api/mastersheet/cell', requireAdmin, async (req, res) => {
     }
 });
 
+app.post('/api/mastersheet/backfill', requireAdmin, async (req, res) => {
+    try {
+        const body = req.body || {};
+        const date = String(body.date || '').slice(0, 10);
+        const rows = Array.isArray(body.rows) ? body.rows : [];
+        const maxRows = Number(body.maxRows || 1500);
+        const atomic = body.atomic === true;
+
+        const out = req.db.backfillDeliveryLogs(date, rows, { maxRows, atomic });
+        res.json({ success: true, ...out });
+    } catch (e) {
+        console.error('Backfill Error:', e);
+        res.status(500).json({ error: String(e && e.message ? e.message : 'Failed to backfill logs') });
+    }
+});
+
 // Helper: Generic Search
 function applySearch(items, fields, query) {
     if (!query) return items;

@@ -1,6 +1,20 @@
 const { db } = require('./database');
 const { createIdGenerator } = require('./services/id-generator');
 const idGenerator = createIdGenerator(db);
+const GRID_SUMMARY_STMT_CACHE = new Map();
+
+function getCachedGridSummaryStmt(cacheKey, sql) {
+    if (GRID_SUMMARY_STMT_CACHE.has(cacheKey)) {
+        return GRID_SUMMARY_STMT_CACHE.get(cacheKey);
+    }
+    const stmt = db.prepare(sql);
+    GRID_SUMMARY_STMT_CACHE.set(cacheKey, stmt);
+    if (GRID_SUMMARY_STMT_CACHE.size > 32) {
+        const oldestKey = GRID_SUMMARY_STMT_CACHE.keys().next().value;
+        GRID_SUMMARY_STMT_CACHE.delete(oldestKey);
+    }
+    return stmt;
+}
 
 /**
  * Scoped Database Wrapper
@@ -429,6 +443,163 @@ class ScopedDb {
 
         return { month, daysInMonth, customers: gridRows, totalCustomers: total, page };
     }
+
+    /**
+     * backfillDeliveryLogs: bulk upsert delivery rows for past/today dates.
+     */
+    backfillDeliveryLogs(date, rows = [], options = {}) {
+        const safeDate = String(date || '').slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(safeDate)) {
+            throw new Error('Valid date is required');
+        }
+        const today = new Date().toISOString().slice(0, 10);
+        if (safeDate > today) {
+            throw new Error('Backfill is allowed for today/past dates only');
+        }
+
+        const sourceRows = Array.isArray(rows) ? rows : [];
+        if (!sourceRows.length) {
+            return { total: 0, updated: 0, failed: 0, results: [] };
+        }
+
+        const maxRows = Math.max(1, Math.min(5000, Number(options.maxRows || 1500)));
+        if (sourceRows.length > maxRows) {
+            throw new Error(`Too many rows for backfill. Max allowed: ${maxRows}`);
+        }
+
+        const normalizedRows = sourceRows.map((row) => ({
+            customerId: String(row && row.customerId || '').trim(),
+            productId: String(row && row.productId || '').trim(),
+            subscriptionId: String(row && row.subscriptionId || '').trim(),
+            qty: Number(row && row.qty || 0)
+        }));
+
+        const findSubBySubIdStmt = db.prepare(`
+            SELECT s.id, s.sub_id as subId, p.product_id as productId
+            FROM subscriptions s
+            JOIN products p ON s.product_id = p.id
+            WHERE s.customer_id = ?
+              AND s.status IN ('ACTIVE','PAUSED')
+              AND s.sub_id = ?
+            ORDER BY s.id ASC
+            LIMIT 1
+        `);
+        const findSubByProductStmt = db.prepare(`
+            SELECT s.id, s.sub_id as subId, p.product_id as productId
+            FROM subscriptions s
+            JOIN products p ON s.product_id = p.id
+            WHERE s.customer_id = ?
+              AND s.status IN ('ACTIVE','PAUSED')
+              AND p.product_id = ?
+            ORDER BY s.id ASC
+            LIMIT 1
+        `);
+        const findAnySubStmt = db.prepare(`
+            SELECT s.id, s.sub_id as subId, p.product_id as productId
+            FROM subscriptions s
+            JOIN products p ON s.product_id = p.id
+            WHERE s.customer_id = ?
+              AND s.status IN ('ACTIVE','PAUSED')
+            ORDER BY s.id ASC
+            LIMIT 1
+        `);
+        const findExistingDeliveryStmt = db.prepare('SELECT id FROM deliveries WHERE sub_id = ? AND date = ?');
+        const updateDeliveryStmt = db.prepare(`
+            UPDATE deliveries
+            SET qty = ?, status = ?, notes = ?
+            WHERE id = ?
+        `);
+        const insertDeliveryStmt = db.prepare(`
+            INSERT INTO deliveries (sub_id, customer_id, product_id, shift, date, qty, status, notes)
+            VALUES (
+                ?,
+                (SELECT customer_id FROM subscriptions WHERE id = ?),
+                (SELECT product_id FROM subscriptions WHERE id = ?),
+                (SELECT shift FROM subscriptions WHERE id = ?),
+                ?, ?, ?, ?
+            )
+        `);
+
+        const upsertOne = (row) => {
+            if (!row.customerId) throw new Error('customerId is required');
+            if (!Number.isFinite(row.qty) || row.qty < 0) throw new Error('qty must be >= 0');
+
+            const scopedCustomer = this.getScopedCustomerByCustomerId(row.customerId);
+            if (!scopedCustomer) throw new Error('Customer not found or access denied');
+
+            let sub = null;
+            if (row.subscriptionId) {
+                sub = findSubBySubIdStmt.get(scopedCustomer.id, row.subscriptionId);
+            } else if (row.productId) {
+                sub = findSubByProductStmt.get(scopedCustomer.id, row.productId);
+            } else {
+                sub = findAnySubStmt.get(scopedCustomer.id);
+            }
+            if (!sub) throw new Error('Active subscription not found');
+
+            const status = row.qty > 0 ? 'DONE' : 'SKIPPED';
+            const existing = findExistingDeliveryStmt.get(sub.id, safeDate);
+            if (existing) {
+                updateDeliveryStmt.run(row.qty, status, 'Grid backfill bulk update', existing.id);
+            } else {
+                insertDeliveryStmt.run(sub.id, sub.id, sub.id, sub.id, safeDate, row.qty, status, 'Grid backfill bulk update');
+            }
+
+            return {
+                customerId: row.customerId,
+                subscriptionId: String(sub.subId || ''),
+                productId: String(sub.productId || ''),
+                qty: row.qty
+            };
+        };
+
+        const results = [];
+        let updated = 0;
+        let failed = 0;
+        const atomic = options && options.atomic === true;
+
+        if (atomic) {
+            const runAtomic = db.transaction((items) => {
+                return items.map((item, index) => ({ index, ok: true, ...upsertOne(item) }));
+            });
+            const txResults = runAtomic(normalizedRows);
+            updated = txResults.length;
+            results.push(...txResults);
+            return {
+                total: normalizedRows.length,
+                updated,
+                failed,
+                results
+            };
+        }
+
+        normalizedRows.forEach((item, index) => {
+            try {
+                const out = upsertOne(item);
+                updated += 1;
+                results.push({ index, ok: true, ...out });
+            } catch (e) {
+                failed += 1;
+                results.push({
+                    index,
+                    ok: false,
+                    customerId: item.customerId,
+                    subscriptionId: item.subscriptionId,
+                    productId: item.productId,
+                    qty: item.qty,
+                    error: String((e && e.message) || 'Row update failed')
+                });
+            }
+        });
+
+        return {
+            total: normalizedRows.length,
+            updated,
+            failed,
+            results
+        };
+    }
+
     /**
      * addSubscription: Atomic subscription creation
      */
@@ -798,61 +969,71 @@ class ScopedDb {
     // getGridSummary: Calculate scoped KPIs for the mastersheet
     getGridSummary(month) {
         const areaIds = this.getAssignedAreaIds();
-        let scopeCondition = '';
-        if (Array.isArray(areaIds)) {
-            scopeCondition = areaIds.length > 0
-                ? `WHERE area_id IN (${areaIds.join(',')})`
-                : 'WHERE 1=0';
-        }
+        const scopedAreaIds = Array.isArray(areaIds)
+            ? areaIds.map((id) => Number(id)).filter((id) => Number.isInteger(id) && id > 0)
+            : null;
 
-        const totalCustomers = db.prepare(`SELECT COUNT(*) as count FROM customers ${scopeCondition}`).get().count;
-
-        const activeCustomers = db.prepare(`
-            SELECT COUNT(DISTINCT customer_id) as count 
-            FROM subscriptions 
-            WHERE status = 'ACTIVE' AND customer_id IN (SELECT id FROM customers ${scopeCondition})
-        `).get().count;
-
-        const billStats = db.prepare(`
-            SELECT
-                SUM(amount) as monthBill,
-                SUM(paid_amount) as monthPaid,
-                SUM(balance) as outstanding
-            FROM bills 
-            WHERE month = ? AND customer_id IN (SELECT id FROM customers ${scopeCondition})
-        `).get(month);
-
-        const totalOutstanding = db.prepare(`
-            SELECT SUM(balance) as outstanding 
-            FROM bills 
-            WHERE customer_id IN (SELECT id FROM customers ${scopeCondition})
-        `).get().outstanding || 0;
+        const customerScopeQuery = Array.isArray(scopedAreaIds)
+            ? (scopedAreaIds.length > 0
+                ? `SELECT id FROM customers WHERE area_id IN (${scopedAreaIds.join(',')})`
+                : 'SELECT id FROM customers WHERE 1=0')
+            : 'SELECT id FROM customers';
 
         const today = new Date().toISOString().slice(0, 10);
-        const deliveryStats = db.prepare(`
-            SELECT COUNT(*) as total, SUM(CASE WHEN status = 'DONE' THEN 1 ELSE 0 END) as done
-            FROM deliveries
-            WHERE date = ? AND sub_id IN (
-                SELECT id FROM subscriptions WHERE customer_id IN (SELECT id FROM customers ${scopeCondition})
+        const summarySql = `
+            WITH scoped_customers AS (
+                ${customerScopeQuery}
+            ),
+            scoped_subscriptions AS (
+                SELECT id, customer_id, status
+                FROM subscriptions
+                WHERE customer_id IN (SELECT id FROM scoped_customers)
+            ),
+            month_bills AS (
+                SELECT
+                    COALESCE(SUM(amount), 0) as monthBill,
+                    COALESCE(SUM(paid_amount), 0) as monthPaid
+                FROM bills
+                WHERE month = ?
+                  AND customer_id IN (SELECT id FROM scoped_customers)
+            ),
+            all_bills AS (
+                SELECT
+                    COALESCE(SUM(balance), 0) as outstanding,
+                    COALESCE(COUNT(DISTINCT CASE WHEN balance > 0 THEN customer_id END), 0) as overdueCount
+                FROM bills
+                WHERE customer_id IN (SELECT id FROM scoped_customers)
+            ),
+            today_deliveries AS (
+                SELECT
+                    COUNT(*) as total,
+                    COALESCE(SUM(CASE WHEN status = 'DONE' THEN 1 ELSE 0 END), 0) as done
+                FROM deliveries
+                WHERE date = ?
+                  AND sub_id IN (SELECT id FROM scoped_subscriptions)
             )
-        `).get(today);
-
-        const overdueCount = db.prepare(`
-            SELECT COUNT(DISTINCT customer_id) as count
-            FROM bills
-            WHERE balance > 0
-              AND customer_id IN (SELECT id FROM customers ${scopeCondition})
-        `).get().count;
+            SELECT
+                (SELECT COUNT(*) FROM scoped_customers) as totalCustomers,
+                (SELECT COUNT(DISTINCT customer_id) FROM scoped_subscriptions WHERE status = 'ACTIVE') as activeCustomers,
+                (SELECT monthBill FROM month_bills) as monthBill,
+                (SELECT monthPaid FROM month_bills) as monthPaid,
+                (SELECT outstanding FROM all_bills) as outstanding,
+                (SELECT overdueCount FROM all_bills) as overdueCount,
+                (SELECT total FROM today_deliveries) as todayDeliveries,
+                (SELECT done FROM today_deliveries) as todayDone
+        `;
+        const summaryStmt = getCachedGridSummaryStmt(customerScopeQuery, summarySql);
+        const summary = summaryStmt.get(month, today) || {};
 
         return {
-            totalCustomers,
-            activeCustomers,
-            monthBill: billStats ? billStats.monthBill || 0 : 0,
-            monthPaid: billStats ? billStats.monthPaid || 0 : 0,
-            outstanding: totalOutstanding,
-            overdueCount: overdueCount || 0,
-            todayDeliveries: deliveryStats ? deliveryStats.total || 0 : 0,
-            todayDone: deliveryStats ? deliveryStats.done || 0 : 0
+            totalCustomers: summary.totalCustomers || 0,
+            activeCustomers: summary.activeCustomers || 0,
+            monthBill: summary.monthBill || 0,
+            monthPaid: summary.monthPaid || 0,
+            outstanding: summary.outstanding || 0,
+            overdueCount: summary.overdueCount || 0,
+            todayDeliveries: summary.todayDeliveries || 0,
+            todayDone: summary.todayDone || 0
         };
     }
 

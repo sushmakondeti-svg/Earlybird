@@ -22,17 +22,25 @@ const messaging = (typeof firebase.messaging === 'function') ? firebase.messagin
 
 const Auth = {
     currentUser: null,
+    tokenRefreshTimer: null,
+    currentUserEmail: null,
 
     init() {
         return new Promise((resolve) => {
             auth.onAuthStateChanged(async (user) => {
                 if (user) {
                     this.currentUser = user;
+                    const nextEmail = String(user.email || '').toLowerCase();
+                    if (this.currentUserEmail && this.currentUserEmail !== nextEmail && API.clearAuthCache) {
+                        API.clearAuthCache();
+                    }
+                    this.currentUserEmail = nextEmail;
                     const token = await user.getIdToken();
                     API.setToken(token);
 
                     // Refresh token every 50 minutes
-                    setInterval(async () => {
+                    if (this.tokenRefreshTimer) clearInterval(this.tokenRefreshTimer);
+                    this.tokenRefreshTimer = setInterval(async () => {
                         const t = await user.getIdToken(true);
                         API.setToken(t);
                     }, 50 * 60 * 1000);
@@ -41,6 +49,12 @@ const Auth = {
                     resolve(user);
                 } else {
                     this.currentUser = null;
+                    this.currentUserEmail = null;
+                    if (this.tokenRefreshTimer) {
+                        clearInterval(this.tokenRefreshTimer);
+                        this.tokenRefreshTimer = null;
+                    }
+                    if (API.clearAuthCache) API.clearAuthCache();
                     resolve(null);
                 }
             });
@@ -51,7 +65,9 @@ const Auth = {
         const cred = await auth.signInWithEmailAndPassword(email, password);
         const token = await cred.user.getIdToken();
         API.setToken(token);
+        if (API.clearAuthCache) API.clearAuthCache();
         this.currentUser = cred.user;
+        this.currentUserEmail = String(cred.user?.email || '').toLowerCase();
         return cred.user;
     },
 
@@ -61,7 +77,9 @@ const Auth = {
             const result = await auth.signInWithPopup(provider);
             const token = await result.user.getIdToken();
             API.setToken(token);
+            if (API.clearAuthCache) API.clearAuthCache();
             this.currentUser = result.user;
+            this.currentUserEmail = String(result.user?.email || '').toLowerCase();
             return result.user;
         } catch (error) {
             console.error("Google Sign-In Error:", error);
@@ -75,6 +93,12 @@ const Auth = {
     async signOut() {
         await auth.signOut();
         this.currentUser = null;
+        this.currentUserEmail = null;
+        if (this.tokenRefreshTimer) {
+            clearInterval(this.tokenRefreshTimer);
+            this.tokenRefreshTimer = null;
+        }
+        if (API.clearAuthCache) API.clearAuthCache();
         API.setToken(null);
         window.location.href = '/';
     },

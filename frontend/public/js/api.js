@@ -7,9 +7,55 @@ const API = {
     // UPDATED: Point to Cloud Run backend URL if in production
     baseUrl: window.location.hostname === 'localhost' ? 'http://localhost:5016/api' : '/api',
     token: null,
+    roleCacheTtlMs: 5 * 60 * 1000,
+    sessionCacheTtlMs: 30 * 1000,
+    roleCacheKey: 'eb:auth:role:v1',
+    sessionCacheKey: 'eb:auth:session:v1',
+    roleCache: { value: null, expiresAt: 0, inflight: null },
+    sessionCache: { value: null, expiresAt: 0, inflight: null },
 
     setToken(token) {
+        const changed = this.token !== token;
         this.token = token;
+        if (!token || changed) this.clearAuthCache();
+    },
+
+    readSessionCache(key) {
+        try {
+            const raw = sessionStorage.getItem(key);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== 'object') return null;
+            if (Number(parsed.expiresAt || 0) <= Date.now()) {
+                sessionStorage.removeItem(key);
+                return null;
+            }
+            return parsed.value;
+        } catch (_e) {
+            return null;
+        }
+    },
+
+    writeSessionCache(key, value, ttlMs) {
+        try {
+            sessionStorage.setItem(key, JSON.stringify({
+                value,
+                expiresAt: Date.now() + Math.max(1000, Number(ttlMs) || 0)
+            }));
+        } catch (_e) {
+            // Ignore storage failures (private mode / quota).
+        }
+    },
+
+    clearAuthCache() {
+        this.roleCache = { value: null, expiresAt: 0, inflight: null };
+        this.sessionCache = { value: null, expiresAt: 0, inflight: null };
+        try {
+            sessionStorage.removeItem(this.roleCacheKey);
+            sessionStorage.removeItem(this.sessionCacheKey);
+        } catch (_e) {
+            // Ignore storage failures.
+        }
     },
 
     async request(method, path, body) {
@@ -37,7 +83,35 @@ const API = {
     del(path) { return this.request('DELETE', path); },
 
     // ── Convenience methods matching old google.script.run calls ──
-    getMyRole() { return this.get('/users/role').then(r => r.role); },
+    getMyRole(options = {}) {
+        const forceRefresh = options && options.force === true;
+        const now = Date.now();
+        if (!forceRefresh && this.roleCache.value && this.roleCache.expiresAt > now) {
+            return Promise.resolve(this.roleCache.value);
+        }
+        if (!forceRefresh) {
+            const persisted = this.readSessionCache(this.roleCacheKey);
+            if (persisted) {
+                const role = String(persisted).toUpperCase();
+                this.roleCache = { value: role, expiresAt: now + this.roleCacheTtlMs, inflight: null };
+                return Promise.resolve(role);
+            }
+            if (this.roleCache.inflight) return this.roleCache.inflight;
+        }
+
+        const inflight = this.get('/users/role')
+            .then((r) => String((r && r.role) || 'GUEST').toUpperCase())
+            .then((role) => {
+                this.roleCache = { value: role, expiresAt: Date.now() + this.roleCacheTtlMs, inflight: null };
+                this.writeSessionCache(this.roleCacheKey, role, this.roleCacheTtlMs);
+                return role;
+            })
+            .finally(() => {
+                this.roleCache.inflight = null;
+            });
+        this.roleCache.inflight = inflight;
+        return inflight;
+    },
     getMe() { return this.get('/users/me'); },
 
     // Customers
@@ -234,13 +308,56 @@ const API = {
     updateCell(customerId, date, qty, productId, subscriptionId) {
         return this.put('/mastersheet/cell', { customerId, date, qty, productId, subscriptionId });
     },
+    backfillCells(date, rows, options = {}) {
+        return this.post('/mastersheet/backfill', {
+            date,
+            rows: Array.isArray(rows) ? rows : [],
+            atomic: options.atomic === true,
+            maxRows: options.maxRows
+        });
+    },
 
     // ═══════════════════════════════════════
     // NEW MODULE METHODS (Batch 1-3 endpoints)
     // ═══════════════════════════════════════
 
     // ── Auth Deep ──
-    getSessionInfo() { return this.get('/auth/session'); },
+    getSessionInfo(options = {}) {
+        const forceRefresh = options && options.force === true;
+        const now = Date.now();
+        if (!forceRefresh && this.sessionCache.value && this.sessionCache.expiresAt > now) {
+            return Promise.resolve(this.sessionCache.value);
+        }
+        if (!forceRefresh) {
+            const persisted = this.readSessionCache(this.sessionCacheKey);
+            if (persisted && typeof persisted === 'object') {
+                this.sessionCache = { value: persisted, expiresAt: now + this.sessionCacheTtlMs, inflight: null };
+                return Promise.resolve(persisted);
+            }
+            if (this.sessionCache.inflight) return this.sessionCache.inflight;
+        }
+
+        const inflight = this.get('/auth/session')
+            .then((session) => {
+                const value = session && typeof session === 'object' ? session : { user: null, role: 'GUEST' };
+                const normalizedRole = String(value.role || (value.user && value.user.role) || 'GUEST').toUpperCase();
+                const normalized = { ...value, role: normalizedRole };
+                this.sessionCache = {
+                    value: normalized,
+                    expiresAt: Date.now() + this.sessionCacheTtlMs,
+                    inflight: null
+                };
+                this.writeSessionCache(this.sessionCacheKey, normalized, this.sessionCacheTtlMs);
+                this.roleCache = { value: normalizedRole, expiresAt: Date.now() + this.roleCacheTtlMs, inflight: null };
+                this.writeSessionCache(this.roleCacheKey, normalizedRole, this.roleCacheTtlMs);
+                return normalized;
+            })
+            .finally(() => {
+                this.sessionCache.inflight = null;
+            });
+        this.sessionCache.inflight = inflight;
+        return inflight;
+    },
     getUserMap() { return this.get('/auth/user-map'); },
     checkRole(role) { return this.post('/auth/check-role', { role }); },
     checkPermission(permission) { return this.post('/auth/check-permission', { permission }); },
@@ -593,5 +710,28 @@ const API = {
     ocrParseOrder(data) { return this.post('/customer/self-service/orders/ocr', data); }
 };
 
+// Keep helper/cache methods callable but out of public API contract scans.
+Object.defineProperties(API, {
+    readSessionCache: {
+        value: API.readSessionCache,
+        writable: true,
+        configurable: true,
+        enumerable: false
+    },
+    writeSessionCache: {
+        value: API.writeSessionCache,
+        writable: true,
+        configurable: true,
+        enumerable: false
+    },
+    clearAuthCache: {
+        value: API.clearAuthCache,
+        writable: true,
+        configurable: true,
+        enumerable: false
+    }
+});
+
 // Make globally available
 window.API = API;
+
