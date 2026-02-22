@@ -1,12 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EarlyBird — Delivery</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/styles.css">
+    <title>EarlyBird â€” Delivery</title>
+<link rel="stylesheet" href="/css/styles.css">
     <style>
         .del-card {
             background: var(--card);
@@ -116,10 +115,44 @@
             color: #fff;
             border-color: var(--pri)
         }
+
+        .del-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 6px;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .del-mini-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 8px;
+        }
+
+        .del-mini-actions .tb-btn,
+        .del-mini-actions a {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 10px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: #334155;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .del-mini-actions .tb-btn:hover,
+        .del-mini-actions a:hover {
+            background: #e2e8f0;
+        }
     </style>
+    <link rel="stylesheet" href="/css/admin-unified-theme.css?v=admin-20260218-01">
 </head>
 
-<body>
+<body class="eb-admin-theme">
 
     <!-- HEADER -->
     <div class="app-header">
@@ -172,7 +205,13 @@
                         Request</button>
                     <button class="btn"
                         style="width:100%;justify-content:center;background:#dcfce7;color:#166534;grid-column:1/-1"
-                        onclick="markAllDone()">✅ Mark All Done</button>
+                        onclick="markAllDone()">âœ… Mark All Done</button>
+                </div>
+            </div>
+            <div class="C">
+                <h3>&#x2753; Clarifications</h3>
+                <div id="clarificationList">
+                    <div class="muted">Loading clarification requests...</div>
                 </div>
             </div>
         </section>
@@ -182,6 +221,7 @@
             <div class="fbar">
                 <div class="fi"><label>Date</label><input id="rD" type="date" /></div>
                 <div class="fi"><label>Shift</label><select id="rS">
+                        <option value="">All Shifts</option>
                         <option value="MORNING">Morning</option>
                         <option value="EVENING">Evening</option>
                     </select></div>
@@ -249,7 +289,7 @@
         <!-- === PENDING BILLS === -->
         <section id="bills" class="S">
             <div class="C">
-                <h3>💸 Pending Customer Bills</h3>
+                <h3>ðŸ’¸ Pending Customer Bills</h3>
                 <div id="pendingBillsList">
                     <div class="ld">
                         <div class="sp"></div> Loading...
@@ -273,23 +313,120 @@
 
     <div class="ta" id="toasts"></div>
 
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
-    <script src="/js/api.js"></script>
+    <script src="/vendor/firebase-app-compat.js"></script>
+    <script src="/vendor/firebase-auth-compat.js"></script>
+    <script src="/vendor/firebase-messaging-compat.js"></script>
+    <script src="/js/api.js?v=3"></script>
     <script src="/js/auth.js"></script>
     <script src="/js/utils.js"></script>
+<script src="/js/route-manifest.js"></script>
+<script src="/js/route-guard.js"></script>
+<script src="/js/ui/page-actions.js"></script>
+<script src="/js/ui/header-shell.js"></script>
+<script src="/js/page-bootstrap.js"></script>
 
     <script>
         let _shift = 'MORNING';
         let _activeCusts = [];
+        let _me = null;
+        let _role = 'DELIVERY';
+        let _routeRowsById = {};
+        let _sharedTrackFilters = {
+            areaId: '',
+            productId: '',
+            deliveryUserId: '',
+            marketingBy: '',
+            status: '',
+            customerId: '',
+            search: ''
+        };
+
+        function routeFilterSummary() {
+            const parts = [];
+            if (_sharedTrackFilters.areaId) parts.push('Area: ' + _sharedTrackFilters.areaId);
+            if (_sharedTrackFilters.productId) parts.push('Product: ' + _sharedTrackFilters.productId);
+            if (_sharedTrackFilters.deliveryUserId) parts.push('Delivery: ' + _sharedTrackFilters.deliveryUserId);
+            if (_sharedTrackFilters.marketingBy) parts.push('Marketing: ' + _sharedTrackFilters.marketingBy);
+            if (_sharedTrackFilters.status) parts.push('Status: ' + _sharedTrackFilters.status);
+            if (_sharedTrackFilters.customerId) parts.push('Customer: ' + _sharedTrackFilters.customerId);
+            if (_sharedTrackFilters.search) parts.push('Search: ' + _sharedTrackFilters.search);
+            return parts.join(' | ');
+        }
+
+        function getRouteQueryFilters() {
+            const date = String($('rD')?.value || '').trim();
+            const shift = String($('rS')?.value || '').trim().toUpperCase();
+            const out = { date };
+            if (shift) out.shift = shift;
+
+            const map = {
+                areaId: _sharedTrackFilters.areaId,
+                productId: _sharedTrackFilters.productId,
+                deliveryUserId: _sharedTrackFilters.deliveryUserId,
+                marketingBy: _sharedTrackFilters.marketingBy,
+                status: _sharedTrackFilters.status,
+                customerId: _sharedTrackFilters.customerId,
+                search: _sharedTrackFilters.search
+            };
+            Object.keys(map).forEach((k) => {
+                const v = String(map[k] || '').trim();
+                if (v) out[k] = v;
+            });
+            return out;
+        }
+
+        function applySharedTrackingFiltersFromUrl() {
+            const params = new URLSearchParams(window.location.search || '');
+            const hasTrackingIntent = params.get('view') === 'track'
+                || params.get('trk_date')
+                || params.get('trk_customer')
+                || params.get('trk_area')
+                || params.get('trk_product')
+                || params.get('trk_user')
+                || params.get('trk_marketing')
+                || params.get('trk_status')
+                || params.get('trk_search');
+            if (!hasTrackingIntent) return false;
+
+            const date = String(params.get('trk_date') || '').trim();
+            const shift = String(params.get('trk_shift') || '').trim().toUpperCase();
+            if (date && $('rD')) $('rD').value = date;
+            if ($('rS')) {
+                if (shift === 'MORNING' || shift === 'EVENING') $('rS').value = shift;
+                else if (!shift || shift === 'ALL' || shift === 'ALL_SHIFTS') $('rS').value = '';
+            }
+
+            _sharedTrackFilters = {
+                areaId: String(params.get('trk_area') || '').trim(),
+                productId: String(params.get('trk_product') || '').trim(),
+                deliveryUserId: String(params.get('trk_user') || '').trim(),
+                marketingBy: String(params.get('trk_marketing') || '').trim(),
+                status: String(params.get('trk_status') || '').trim().toUpperCase(),
+                customerId: String(params.get('trk_customer') || '').trim(),
+                search: String(params.get('trk_search') || '').trim()
+            };
+            return true;
+        }
 
         async function init() {
-            const user = await Auth.init();
-            if (!user) { window.location.href = '/'; return; }
+            const boot = await EarlyBirdPageBootstrap.bootstrapPage({ pageId: 'delivery' });
+            if (!boot.ok) { return; }
+            const user = boot.user;
+            _me = user;
+            try {
+                const session = await API.getSessionInfo();
+                _role = String(session?.role || session?.user?.role || 'DELIVERY').toUpperCase();
+            } catch (_e) {
+                _role = 'DELIVERY';
+            }
             $('rD').value = new Date().toISOString().slice(0, 10);
             $('payMo').value = new Date().toISOString().slice(0, 7);
-            goNav('dash');
+            const hasSharedTracking = applySharedTrackingFiltersFromUrl();
+            goNav(hasSharedTracking ? 'route' : 'dash');
+            if (hasSharedTracking) {
+                const label = routeFilterSummary();
+                if (label) toast('Applied shared filters: ' + label, 'in');
+            }
             loadPendingBills();
 
             try {
@@ -320,9 +457,8 @@
 
         async function loadDash() {
             try {
-                const date = $('rD').value;
-                const shift = $('rS').value;
-                const dels = await API.getDeliveries({ date, shift });
+                const query = getRouteQueryFilters();
+                const dels = await API.getDeliveries(query);
                 const done = dels.filter(d => d.status === 'DONE').length;
                 const skip = dels.filter(d => d.status === 'SKIPPED').length;
                 const total = dels.length;
@@ -334,60 +470,284 @@
                 const pct = total ? Math.round(done / total * 100) : 0;
                 $('progressFill').style.width = pct + '%';
                 $('progressLabel').textContent = pct + '% complete (' + done + '/' + total + ')';
+                await loadClarifications(query.date);
             } catch (e) { }
         }
 
+        async function loadClarifications(date) {
+            const holder = $('clarificationList');
+            if (!holder) return;
+            try {
+                const out = await API.getDeliveryClarifications('PENDING', date || $('rD').value, 20);
+                const items = Array.isArray(out?.items) ? out.items : [];
+                if (!items.length) {
+                    holder.innerHTML = '<div class="muted">No pending clarifications.</div>';
+                    return;
+                }
+                let h = '';
+                items.forEach((r) => {
+                    h += '<div style="padding:8px;border-bottom:1px solid #eee">';
+                    h += '<div><b>' + esc(r.customerName || r.customerId || '-') + '</b> <span class="muted">#' + esc(r.requestId || '') + '</span></div>';
+                    h += '<div class="muted" style="font-size:11px;margin-top:2px">' + esc((r.deliveryDate || '-') + ' | ' + (r.productName || r.productId || '-')) + '</div>';
+                    h += '<div style="font-size:11px;margin-top:4px">' + esc(r.note || 'Clarification needed') + '</div>';
+                    h += '<div style="margin-top:6px"><button class="btn bs bp" onclick="respondClarification(\'' + String(r.requestId || '').replace(/'/g, "\\'") + '\')">Respond</button></div>';
+                    h += '</div>';
+                });
+                holder.innerHTML = h;
+            } catch (e) {
+                holder.innerHTML = '<div style="color:var(--err)">' + esc(e.message || 'Unable to load clarifications') + '</div>';
+            }
+        }
+
+        async function respondClarification(requestId) {
+            if (!requestId) return;
+            const response = prompt('Enter clarification response');
+            if (!response) return;
+            try {
+                await API.respondDeliveryClarification(requestId, response, 'RESOLVED');
+                toast('Clarification submitted', 'ok');
+                loadClarifications($('rD').value);
+            } catch (e) {
+                toast(e.message || 'Unable to submit response', 'er');
+            }
+        }
+
         async function loadRoute() {
-            const date = $('rD').value;
-            const shift = $('rS').value;
+            const query = getRouteQueryFilters();
+            const date = query.date;
+            const shift = query.shift || '';
             $('routeView').innerHTML = '<div class="ld"><div class="sp"></div> Loading...</div>';
             try {
-                const dels = await API.getDeliveries({ date, shift });
+                const [dels, optimized] = await Promise.all([
+                    API.getDeliveries(query),
+                    API.optimizeRouteEta({ date, shift, driverId: (_me && _me.email) ? _me.email : '' }).catch(() => ({ route: [] }))
+                ]);
+                const routeRows = Array.isArray(optimized?.route) ? optimized.route : [];
+                const routeMap = new Map(routeRows.map((r) => [String(r.customerId || ''), r]));
+                dels.forEach((d) => {
+                    const key = String(d.customerId || '');
+                    const r = routeMap.get(key);
+                    if (!r) return;
+                    d.optimizedSequence = Number(r.sequence || 0) || null;
+                    d.predictedEtaMinutes = Number(r.predictedEtaMinutes || 0) || null;
+                    d.subAreaId = r.subAreaId || d.subAreaId || '';
+                });
+                _routeRowsById = {};
+                dels.forEach((d) => {
+                    const key = String(d.id || d.deliveryId || '').trim();
+                    if (key) _routeRowsById[key] = d;
+                });
                 renderRouteList(dels);
             } catch (e) {
                 $('routeView').innerHTML = '<div style="color:var(--err)">' + e.message + '</div>';
             }
         }
 
-        function renderRouteList(dels) {
-            if (!dels.length) { $('routeView').innerHTML = '<div class="muted">No deliveries</div>'; return; }
+        function getRouteRow(deliveryId) {
+            const key = String(deliveryId || '').trim();
+            if (!key) return null;
+            return _routeRowsById[key] || null;
+        }
 
-            // Sort: Pending, then Done
+        function routeTel(rawPhone) {
+            const digits = String(rawPhone || '').replace(/\D+/g, '');
+            if (!digits) return '';
+            return digits.length === 10 ? ('+91' + digits) : ('+' + digits);
+        }
+
+        function routeMapLink(address) {
+            const q = String(address || '').trim();
+            if (!q) return '';
+            return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+        }
+
+        async function adjustRouteQty(deliveryId, currentQty, delta) {
+            const row = getRouteRow(deliveryId);
+            if (!row) {
+                toast('Delivery row missing', 'er');
+                return;
+            }
+            const base = Number(currentQty || row.qty || 0);
+            let nextQty = Number(base);
+            if (Number.isFinite(delta) && delta !== 0) {
+                nextQty = Number((base + Number(delta)).toFixed(2));
+            } else {
+                const asked = prompt('Update quantity', String(base));
+                if (asked === null) return;
+                nextQty = Number(asked);
+            }
+            if (!Number.isFinite(nextQty) || nextQty < 0) {
+                toast('Invalid quantity', 'er');
+                return;
+            }
+            try {
+                await API.updateDeliveryQty(String(deliveryId || ''), nextQty);
+                toast('Quantity updated', 'ok');
+                loadRoute();
+                loadDash();
+            } catch (e) {
+                toast(e.message || 'Unable to update quantity', 'er');
+            }
+        }
+
+        async function routeRequestAction(deliveryId, actionType) {
+            const row = getRouteRow(deliveryId);
+            if (!row || !row.customerId) {
+                toast('Customer context missing', 'er');
+                return;
+            }
+            const action = String(actionType || '').trim().toUpperCase();
+            try {
+                if (action === 'ADD_NOTE') {
+                    const noteText = prompt('Delivery note', String(row.notes || ''));
+                    if (noteText === null) return;
+                    await API.updateDeliveryQty(String(deliveryId || ''), Number(row.qty || 0), String(noteText || ''));
+                    toast('Note updated', 'ok');
+                    loadRoute();
+                    return;
+                }
+
+                if (action === 'ADD_PRODUCT') {
+                    const requestedProductId = prompt('Product ID to add', '');
+                    if (requestedProductId === null) return;
+                    const pid = String(requestedProductId || '').trim();
+                    if (!pid) {
+                        toast('Product ID required', 'er');
+                        return;
+                    }
+                    const qtyRaw = prompt('Quantity for added product', '1');
+                    if (qtyRaw === null) return;
+                    const requestedQty = Number(qtyRaw);
+                    if (!Number.isFinite(requestedQty) || requestedQty <= 0) {
+                        toast('Valid quantity required', 'er');
+                        return;
+                    }
+                    await API.submitDeliveryRequest({
+                        type: 'ADD_PRODUCT',
+                        customerId: String(row.customerId || ''),
+                        notes: 'Additional product request from delivery route',
+                        details: {
+                            source: 'DELIVERY_ROUTE',
+                            deliveryId: String(deliveryId || ''),
+                            requestedProductId: pid,
+                            requestedQty,
+                            date: String(row.date || '').slice(0, 10)
+                        }
+                    });
+                    toast('Add-product request sent', 'ok');
+                    return;
+                }
+
+                const notePrompt = action === 'PAUSE'
+                    ? 'Pause reason'
+                    : 'Request note';
+                const noteDefault = action === 'PAUSE'
+                    ? 'Pause requested from delivery route'
+                    : (action + ' requested from delivery route');
+                const note = prompt(notePrompt, noteDefault);
+                if (note === null) return;
+                await API.submitDeliveryRequest({
+                    type: action,
+                    customerId: String(row.customerId || ''),
+                    productId: row.productId || undefined,
+                    notes: String(note || '').trim() || noteDefault,
+                    details: {
+                        source: 'DELIVERY_ROUTE',
+                        deliveryId: String(deliveryId || ''),
+                        date: String(row.date || '').slice(0, 10),
+                        productId: row.productId || null,
+                        qty: Number(row.qty || 0)
+                    }
+                });
+                toast(action + ' request sent', 'ok');
+            } catch (e) {
+                toast(e.message || 'Unable to create request', 'er');
+            }
+        }
+
+        function renderRouteList(dels) {
+            const sharedFilterLabel = routeFilterSummary();
+            const filterBanner = sharedFilterLabel
+                ? ('<div style="margin-bottom:8px;font-size:11px;background:#e0f2fe;border:1px solid #bae6fd;color:#0f172a;border-radius:8px;padding:6px 8px">Shared Filters: ' + esc(sharedFilterLabel) + '</div>')
+                : '';
+            if (!dels.length) { $('routeView').innerHTML = filterBanner + '<div class="muted">No deliveries</div>'; return; }
+
+            // Sort: Pending first, then optimized sequence, then name.
             dels.sort((a, b) => {
-                if (a.status === b.status) return 0;
-                if (a.status === 'PENDING') return -1;
-                return 1;
+                const aPending = String(a.status || '').toUpperCase() === 'PENDING' ? 1 : 0;
+                const bPending = String(b.status || '').toUpperCase() === 'PENDING' ? 1 : 0;
+                if (aPending !== bPending) return bPending - aPending;
+                const aSeq = Number(a.optimizedSequence || 999999);
+                const bSeq = Number(b.optimizedSequence || 999999);
+                if (aSeq !== bSeq) return aSeq - bSeq;
+                return String(a.customerName || '').localeCompare(String(b.customerName || ''));
             });
 
-            let h = '';
+            let h = filterBanner;
             let lastArea = '';
             dels.forEach(d => {
-                if (d.areaId !== lastArea) {
-                    h += '<div style="background:var(--bg);padding:4px 8px;font-weight:700;font-size:11px;margin-top:8px">' + esc(d.areaId) + '</div>';
-                    lastArea = d.areaId;
+                const areaLabel = d.subAreaId || d.areaId || 'UNMAPPED';
+                if (areaLabel !== lastArea) {
+                    h += '<div style="background:var(--bg);padding:4px 8px;font-weight:700;font-size:11px;margin-top:8px">' + esc(areaLabel) + '</div>';
+                    lastArea = areaLabel;
                 }
                 const st = d.status || 'PENDING';
+                const safeId = String(d.id || d.deliveryId || '').replace(/'/g, "\\'");
+                const etaPart = Number.isFinite(Number(d.predictedEtaMinutes))
+                    ? ('<span class="muted" style="margin-left:6px">ETA ' + Number(d.predictedEtaMinutes) + ' min</span>')
+                    : '';
+                const seqPart = Number.isFinite(Number(d.optimizedSequence))
+                    ? ('<span class="muted" style="margin-left:6px">#' + Number(d.optimizedSequence) + '</span>')
+                    : '';
+                const tel = routeTel(d.mobile || '');
+                const mapUrl = routeMapLink(d.address || '');
                 h += '<div class="C" style="margin-bottom:6px;padding:10px;border-left:3px solid ' + (st === 'DONE' ? 'var(--ok)' : st === 'SKIPPED' ? '#cbd5e1' : 'var(--warn)') + '">';
                 h += '<div style="display:flex;justify-content:space-between"><div><b>' + esc(d.customerName) + '</b><br><span class="muted">' + esc(d.productName) + '</span></div>';
                 h += '<div style="font-size:18px;font-weight:700">' + d.qty + '</div></div>';
+                h += '<div class="del-meta">' + seqPart + etaPart + '<span>' + esc(d.shift || '-') + '</span><span>' + esc(d.mobile || '-') + '</span></div>';
 
                 if (st === 'PENDING') {
                     h += '<div style="display:flex;gap:6px;margin-top:8px">';
-                    h += '<button class="btn bg" style="flex:1" onclick="markDone(\'' + d.id + '\',' + d.qty + ')">Done</button>';
-                    h += '<button class="btn bm" onclick="markSkip(\'' + d.id + '\')">Skip</button>';
+                    h += '<button class="btn bg" style="flex:1" onclick="markDone(\'' + safeId + '\',' + d.qty + ')">Done</button>';
+                    h += '<button class="btn bm" onclick="markSkip(\'' + safeId + '\')">Skip</button>';
                     h += '</div>';
                 }
+                h += '<div class="del-mini-actions">';
+                h += '<button class="tb-btn" onclick="adjustRouteQty(\'' + safeId + '\',' + Number(d.qty || 0) + ',0.5)">+0.5</button>';
+                h += '<button class="tb-btn" onclick="adjustRouteQty(\'' + safeId + '\',' + Number(d.qty || 0) + ',-0.5)">-0.5</button>';
+                h += '<button class="tb-btn" onclick="adjustRouteQty(\'' + safeId + '\',' + Number(d.qty || 0) + ',0)">Qty</button>';
+                if (tel) h += '<a href="tel:' + esc(tel) + '">Call</a>';
+                if (mapUrl) h += '<a href="' + esc(mapUrl) + '" target="_blank" rel="noopener noreferrer">Map</a>';
+                h += '<button class="tb-btn" onclick="routeRequestAction(\'' + safeId + '\',\'PAUSE\')">Pause Req</button>';
+                h += '<button class="tb-btn" onclick="routeRequestAction(\'' + safeId + '\',\'ADD_PRODUCT\')">Add Product</button>';
+                h += '<button class="tb-btn" onclick="routeRequestAction(\'' + safeId + '\',\'ADD_NOTE\')">Add Note</button>';
+                h += '</div>';
                 h += '</div>';
             });
             $('routeView').innerHTML = h;
         }
 
         async function markDone(id, qty) {
-            try { await API.markDeliveryDone(id, qty, ''); toast('Done', 'ok'); loadRoute(); } catch (e) { toast(e.message, 'er'); }
+            try {
+                let options = null;
+                if (_role === 'ADMIN') {
+                    const ask = confirm('Also ask delivery staff for same-day clarification?');
+                    if (ask) {
+                        const note = prompt('Clarification note for delivery staff', 'Admin confirmed delivery. Please clarify why it was still pending.');
+                        options = { requestClarification: true, clarificationNote: note || '' };
+                    } else {
+                        options = { requestClarification: false };
+                    }
+                }
+                await API.markDeliveryDone(id, qty, '', options);
+                toast('Done', 'ok');
+                loadRoute();
+                loadDash();
+            } catch (e) { toast(e.message, 'er'); }
         }
         async function markSkip(id) {
             if (!confirm("Skip delivery?")) return;
-            try { await API.skipDelivery(id, 'Skipped'); toast('Skipped', 'wa'); loadRoute(); } catch (e) { toast(e.message, 'er'); }
+            try { await API.skipDelivery(id, 'Skipped'); toast('Skipped', 'wa'); loadRoute(); loadDash(); } catch (e) { toast(e.message, 'er'); }
         }
 
         /* CUSTOMERS */
@@ -428,7 +788,7 @@
                 };
                 if (!data.customerId || !data.amount) throw new Error("Customer and Amount required");
 
-                await API.recordPayment(data);
+                await API.collectPayment(data);
                 toast('Payment Recorded', 'ok');
                 $('payA').value = '';
                 $('payN').value = '';
@@ -459,7 +819,7 @@
                 if (!data.customerId) throw new Error("Customer required");
                 if (!data.productId) throw new Error("Product required");
 
-                await API.submitRequest(data);
+                await API.submitDeliveryRequest(data);
                 toast('Request Sent', 'ok');
                 $('rqN').value = '';
                 goNav('dash');
@@ -471,8 +831,29 @@
             try {
                 const date = $('rD').value;
                 const shift = $('rS').value;
-                await API.markAllDeliveriesDone(date, shift);
+                let options = {
+                    areaId: _sharedTrackFilters.areaId || undefined,
+                    productId: _sharedTrackFilters.productId || undefined,
+                    marketingBy: _sharedTrackFilters.marketingBy || undefined,
+                    customerId: _sharedTrackFilters.customerId || undefined,
+                    search: _sharedTrackFilters.search || undefined,
+                    deliveryUserId: _sharedTrackFilters.deliveryUserId || undefined
+                };
+                if (_role === 'ADMIN') {
+                    const ask = confirm('Create same-day clarification requests for delivery staff?');
+                    if (ask) {
+                        const note = prompt('Clarification note for bulk confirmation', 'Admin confirmed pending deliveries in bulk. Please clarify why they were not closed on time.');
+                        options.requestClarification = true;
+                        options.clarificationNote = note || '';
+                    } else {
+                        options.requestClarification = false;
+                    }
+                }
+                const out = await API.markAllDeliveriesDone(date, shift, options);
                 toast('All marked done!', 'ok');
+                if (out && Number(out.clarificationRequested || 0) > 0) {
+                    toast('Clarification requests created: ' + out.clarificationRequested, 'in');
+                }
                 loadDash(); loadRoute();
             } catch (e) { toast(e.message, 'er'); }
         }
@@ -500,7 +881,7 @@
                 if (!bills.length) { $('pendingBillsList').innerHTML = '<div class="muted">No pending bills.</div>'; return; }
                 let h = '';
                 bills.forEach(b => {
-                    h += '<div style="padding:8px;border-bottom:1px solid #eee;display:flex;justify-content:space-between"><div><b>' + esc(b.customerName || b.customerId) + '</b><br><span class="muted">' + (b.month || '') + '</span></div><div style="font-weight:700;color:var(--err)">₹' + b.amount + '</div></div>';
+                    h += '<div style="padding:8px;border-bottom:1px solid #eee;display:flex;justify-content:space-between"><div><b>' + esc(b.customerName || b.customerId) + '</b><br><span class="muted">' + (b.month || '') + '</span></div><div style="font-weight:700;color:var(--err)">â‚¹' + b.amount + '</div></div>';
                 });
                 $('pendingBillsList').innerHTML = h;
             } catch (e) { $('pendingBillsList').innerHTML = '<div style="color:var(--err)">' + e.message + '</div>'; }
@@ -515,3 +896,10 @@
 </body>
 
 </html>
+
+
+
+
+
+
+

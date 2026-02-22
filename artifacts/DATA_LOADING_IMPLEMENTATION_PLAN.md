@@ -1,112 +1,134 @@
 # Data Loading Optimization Implementation Plan
 
 Generated: 2026-02-20
-Last Updated: 2026-02-20
-Scope: Implement latest audit findings from `artifacts/DATA_LOADING_DELAY_AUDIT_REPORT.md` in active app paths (`frontend/`, `backend/`).
+Scope: Implement latest audit findings from `artifacts/DATA\\\_LOADING\\\_DELAY\\\_AUDIT\\\_REPORT.md`
 
-## 1. Objective
+## 1\. Objective
 
-Remove delayed data loading behavior in mastersheet flows without changing frontend visual design/style.
+Eliminate delayed data loading in mastersheet flows without changing UI design.
 
-## 2. Status Snapshot (as of 2026-02-20)
+## 2\. Delivery Sequence and Time Estimates
 
-- Phase 1: Completed
-- Phase 2: Completed
-- Phase 3: Completed
-- Phase 4: Completed
-- Phase 5: Completed
-- Phase 6: Completed
+## Phase 1: Enforce Pagination in Main Mastersheet (Highest Impact)
 
-## 3. Completed Work (Implemented)
+Work items:
 
-## Phase 1: Enforce Pagination in Main Mastersheet
+* Update `platform/frontend/public/mastersheet.html` to call paged grid API (`\\\_s.page`, `\\\_s.pageSize`) instead of unbounded call.
+* Align default page size for legacy/main mastersheet state in `platform/frontend/public/js/pages/mastersheet/state.js`.
+* Verify pagination controls still work.
 
-Delivered:
-- Main grid request uses paged API calls from mastersheet state (`_s.page`, `_s.pageSize`).
+Estimate:
 
-Evidence:
-- `frontend/public/mastersheet.html`
+* Build: 3-4 hours
+* Test + tuning: 1-2 hours
+* Total: 0.5 day
 
 ## Phase 2: Remove Startup Double Refresh
 
-Delivered:
-- Current mastersheet init path triggers one initial `loadGrid()` + `loadKPIs()` cycle and does not include the old immediate live-sync first tick pattern from legacy code.
+Work items:
 
-Evidence:
-- `frontend/public/mastersheet.html`
+* Adjust live-sync startup in `platform/frontend/public/mastersheet.html` to avoid immediate duplicate grid/KPI load right after init.
+* Introduce configurable startup delay (for example `LIVE\\\_SYNC\\\_START\\\_DELAY\\\_MS`).
+
+Estimate:
+
+* Build: 2-3 hours
+* Test: 1 hour
+* Total: 0.5 day
 
 ## Phase 3: Backfill Batch API (Performance Hardening)
 
-Delivered:
-- Added scoped bulk backfill method with validation and transactional option.
-- Added backend endpoint for bulk backfill.
-- Replaced row-by-row client updates with a single bulk submission flow.
+Work items:
 
-Evidence:
-- `backend/scoped-db.js`
-- `backend/serve-local-v7.js`
-- `frontend/public/js/api.js`
-- `frontend/public/mastersheet.html`
+* Frontend: replace sequential backfill update loop in `platform/frontend/public/mastersheet.html` with single bulk submit call.
+* Backend route: add bulk endpoint in `platform/backend/routes/mastersheet-routes.js`.
+* Backend DB/service: add scoped bulk update method in `platform/backend/scoped-db.js` with transactional batching.
 
-## Phase 4: KPI Summary Query Optimization
+Estimate:
 
-Delivered:
-- Reworked `getGridSummary` to execute scoped KPI aggregation in one SQL statement (CTE-based) instead of multiple sequential query calls.
-- Preserved response contract fields used by KPI cards.
+* Build: 6-8 hours
+* Test + retry/edge handling: 3-4 hours
+* Total: 1.5 days
 
-Evidence:
-- `backend/scoped-db.js`
+## Phase 4: KPI Summary Query Parallelization
+
+Work items:
+
+* Refactor `getGridSummary` in `platform/backend/scoped-db.js` to run independent aggregates in parallel (`Promise.all`) while preserving response schema.
+
+Estimate:
+
+* Build: 3-4 hours
+* Test: 1-2 hours
+* Total: 0.5 day
 
 ## Phase 5: Auth/Role Bootstrap Latency Reduction
 
-Delivered:
-- Added short-lived role/session cache + inflight dedupe in API client to reduce repeated startup auth calls.
-- Added auth-cache invalidation hooks on token/user state changes.
-- Fixed mastersheet role bootstrap so admin-only backfill is correctly available to admins.
+Work items:
 
-Evidence:
-- `frontend/public/js/api.js`
-- `frontend/public/js/auth.js`
-- `frontend/public/mastersheet.html`
+* Add short-lived runtime cache for provider config in `platform/frontend/public/js/auth.js`.
+* Reduce redundant role-check network calls in `platform/frontend/public/js/route-guard.js`.
 
-## 4. Phase 6 Closeout (Completed)
+Estimate:
 
-Delivered:
-- Added runtime benchmark harness for data-loading paths.
-- Captured summary and backfill before/after style measurements.
-- Published benchmark output artifact and latest pointer.
-- Completed syntax and backend gate checks after implementation.
+* Build: 3-4 hours
+* Test: 1 hour
+* Total: 0.5 day
 
-Evidence:
-- Benchmark script: `scripts/benchmark-data-loading.js`
-- Latest benchmark output: `artifacts/data-loading-benchmark.latest.json`
-- Timestamped benchmark output: `artifacts/data-loading-benchmark-1771554403313.json`
+## Phase 6: Gates, Timing Validation, Final Report
 
-Checks run:
-- `node --check backend/scoped-db.js`
-- `node --check backend/database.js`
-- `node --check frontend/public/js/api.js`
-- `node --check frontend/public/js/auth.js`
-- `node --check scripts/benchmark-data-loading.js`
-- `npm.cmd run check:phase4`
-- `npm.cmd run test:release:full-gate`
+Work items:
 
-## 5. Timeline Status
+* Add/extend frontend checks for:
 
-- Remaining engineering effort for this plan: 0 days
-- Plan completion date: 2026-02-20
+  * main mastersheet paged request usage
+  * no immediate duplicate startup grid load
 
-## 6. Rollback Strategy
+* Run gates:
+
+  * `npm run test:frontend:routes`
+  * `npm run test:frontend:guards`
+  * `npm run test:frontend:mastersheet`
+  * `npm run test:frontend:gate`
+
+* Capture before/after timings and publish closeout report.
+
+Estimate:
+
+* Build: 2-3 hours
+* Validation and reporting: 2-3 hours
+* Total: 0.5 day
+
+## 3\. Overall Timeline
+
+Total engineering effort: 4.0 working days (single engineer)
+
+Planned order:
+
+1. Phase 1 (Day 1 AM)
+2. Phase 2 (Day 1 PM)
+3. Phase 3 (Day 2-3)
+4. Phase 4 (Day 3 PM)
+5. Phase 5 (Day 4 AM)
+6. Phase 6 (Day 4 PM)
+
+## 4\. Rollback Strategy
+
+Feature flags (recommended):
+
+* `USE\\\_MASTER\\\_GRID\\\_PAGINATION`
+* `LIVE\\\_SYNC\\\_START\\\_DELAY\\\_MS`
+* `USE\\\_BACKFILL\\\_BATCH\\\_API`
 
 Rollback path:
-- Revert new bulk backfill call usage in `frontend/public/mastersheet.html`.
-- Disable/remove `/api/mastersheet/backfill` route and `backfillDeliveryLogs` method if required.
-- Keep UI/CSS unchanged; no design rollback required.
 
-## 7. Acceptance Criteria
+* Disable affected flag(s) and redeploy config.
+* No UI/CSS rollback needed.
 
-1. Main mastersheet first grid request remains paginated and bounded.
-2. No duplicate full grid/KPI fetch burst in startup warm-up window.
-3. Backfill runtime materially improves versus row-by-row calls.
-4. Summary API latency improves or remains stable after query optimization.
-5. Validation gates pass and final report is published.
+## 5\. Acceptance Criteria
+
+1. Main mastersheet first grid request is paginated and payload size is bounded.
+2. No duplicate full grid/KPI fetch burst immediately after init.
+3. Backfill throughput improves significantly versus sequential baseline.
+4. Summary API response time improves or remains stable after refactor.
+5. All frontend gate scripts pass.

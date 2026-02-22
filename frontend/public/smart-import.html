@@ -1,12 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EarlyBird — Smart Import</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/styles.css">
+    <title>EarlyBird - Smart Import</title>
+<link rel="stylesheet" href="/css/styles.css">
     <style>
         .tg {
             display: inline-block;
@@ -53,7 +52,7 @@
             border: 1px solid var(--bd);
             border-radius: 10px;
             margin-bottom: 8px;
-            background: #fff
+            background: var(--card, #ffffff)
         }
 
         .step .num {
@@ -96,25 +95,27 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: #fff
+            background: var(--card, #ffffff)
         }
     </style>
+    <link rel="stylesheet" href="/css/admin-unified-theme.css?v=admin-20260217-02">
+    <link rel="stylesheet" href="/css/mastersheet-neural-local.css?v=neural-live-20260218-02">
 </head>
 
-<body>
+<body class="eb-admin-theme theme-neural-local" data-theme="ocean" data-mode="dark">
     <div class="app-shell">
         <div class="app-header">
-            <div class="logo">🧠 EarlyBird <span>Smart Import</span></div>
+            <div class="logo" style="cursor:pointer" title="Go to Home" onclick="window.location.href='/mastersheet.html'">&#x1F9E0; EarlyBird <span>Smart Import</span></div>
             <div class="header-actions">
                 <span id="userInfo" style="font-size:11px;color:#94a3b8"></span>
-                <button onclick="window.location.href='/'">Home</button>
+                <button onclick="window.location.href='/mastersheet.html'">Home</button>
                 <button onclick="Auth.signOut()">Sign Out</button>
             </div>
         </div>
         <div class="tab-bar">
-            <div class="tab act" data-tab="pImport">📤 Import</div>
-            <div class="tab" data-tab="pPending">🕐 Pending</div>
-            <div class="tab" data-tab="pHistory">📋 History</div>
+            <div class="tab act" data-tab="pImport">&#x1F4E4; Import</div>
+            <div class="tab" data-tab="pPending">&#x1F550; Pending</div>
+            <div class="tab" data-tab="pHistory">&#x1F4CB; History</div>
         </div>
 
         <!-- IMPORT -->
@@ -129,27 +130,27 @@
                 <div class="step" id="s2">
                     <div class="num">2</div>
                     <div class="desc">Validate Rows</div>
-                    <div class="status">—</div>
+                    <div class="status">-</div>
                 </div>
                 <div class="step" id="s3">
                     <div class="num">3</div>
                     <div class="desc">Detect New Entities</div>
-                    <div class="status">—</div>
+                    <div class="status">-</div>
                 </div>
                 <div class="step" id="s4">
                     <div class="num">4</div>
                     <div class="desc">Check Duplicates</div>
-                    <div class="status">—</div>
+                    <div class="status">-</div>
                 </div>
                 <div class="step" id="s5">
                     <div class="num">5</div>
                     <div class="desc">Commit Import</div>
-                    <div class="status">—</div>
+                    <div class="status">-</div>
                 </div>
             </div>
             <div class="upload-zone" onclick="$('fileInput').click()">
-                <div style="font-size:36px">📄</div>
-                <p style="color:var(--muted);font-size:13px;margin:6px 0 0">Upload CSV/Excel — Auto-detects entity type
+                <div style="font-size:36px">&#x1F4C4;</div>
+                <p style="color:var(--muted);font-size:13px;margin:6px 0 0">Upload CSV/Excel - Auto-detects entity type
                 </p>
             </div>
             <input type="file" id="fileInput" accept=".csv,.xlsx" style="display:none" onchange="handleFile(event)">
@@ -160,6 +161,7 @@
                     <option value="subscription">Subscriptions</option>
                 </select>
             </div>
+            <div id="importGuide" class="C" style="margin-top:10px;padding:10px"></div>
             <div id="previewArea" style="margin-top:16px"></div>
             <div id="validationArea" style="margin-top:12px"></div>
             <div id="newEntitiesArea" style="margin-top:12px"></div>
@@ -169,7 +171,7 @@
 
         <!-- PENDING -->
         <div class="panel" id="pPending" style="padding:24px">
-            <h2>🕐 Pending Entities</h2>
+            <h2>&#x1F550; Pending Entities</h2>
             <div id="pendingList">
                 <div class="ld">
                     <div class="sp"></div> Loading...
@@ -179,7 +181,7 @@
 
         <!-- HISTORY -->
         <div class="panel" id="pHistory" style="padding:24px">
-            <h2>📋 Import History</h2>
+            <h2>&#x1F4CB; Import History</h2>
             <div id="historyList">
                 <div class="ld">
                     <div class="sp"></div> Loading...
@@ -188,25 +190,122 @@
         </div>
     </div>
     <div class="ta" id="toasts"></div>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-    <script src="/js/api.js"></script>
+    <script src="/vendor/firebase-app-compat.js"></script>
+    <script src="/vendor/firebase-auth-compat.js"></script>
+    <script src="/js/api.js?v=3"></script>
     <script src="/js/auth.js"></script>
     <script src="/js/utils.js"></script>
+<script src="/js/route-manifest.js"></script>
+<script src="/js/route-guard.js"></script>
+<script src="/js/ui/page-actions.js"></script>
+<script src="/js/ui/header-shell.js"></script>
+<script src="/js/page-bootstrap.js"></script>
     <script>
-        let _rows = [], _type = 'customer';
+        (function applyNeuralTheme() {
+            const KEY_THEME = 'EB_NEURAL_LOCAL_THEME';
+            const KEY_MODE = 'EB_NEURAL_LOCAL_MODE';
+            const theme = localStorage.getItem(KEY_THEME) || document.body.getAttribute('data-theme') || 'ocean';
+            const mode = localStorage.getItem(KEY_MODE) || document.body.getAttribute('data-mode') || 'dark';
+            document.body.setAttribute('data-theme', theme);
+            document.body.setAttribute('data-mode', mode);
+        })();
+    </script>
+        <script>
+        let _rows = [];
+        let _type = 'customer';
+        let _validation = null;
+        let _newEntities = [];
+
+        const normalizedType = (value) => {
+            const t = String(value || '').toLowerCase();
+            if (t.startsWith('product')) return 'product';
+            if (t.startsWith('subscription')) return 'subscription';
+            if (t.startsWith('payment')) return 'payment';
+            return 'customer';
+        };
+
+        const fmtDateTime = (value) => {
+            const raw = String(value || '');
+            if (!raw) return '-';
+            const dt = new Date(raw);
+            if (Number.isNaN(dt.getTime())) return esc(raw);
+            return dt.toLocaleString();
+        };
+
+        const getRowsForOps = () => {
+            if (_validation && Array.isArray(_validation.validRows) && _validation.validRows.length) return _validation.validRows;
+            return _rows;
+        };
+
+        const getErrors = (result) => {
+            if (Array.isArray(result?.errors)) return result.errors;
+            if (Array.isArray(result?.errorDetails)) return result.errorDetails;
+            return [];
+        };
+
+        const getWarnings = (result) => {
+            if (Array.isArray(result?.warnings)) return result.warnings;
+            return [];
+        };
+
+        function renderImportGuide() {
+            const type = normalizedType($('entityType')?.value || _type);
+            if (type !== 'customer') {
+                $('importGuide').innerHTML = '<span class="muted">Tip: use "Download Template" before upload for correct headers.</span>';
+                return;
+            }
+            $('importGuide').innerHTML =
+                '<div style="font-size:12px;line-height:1.5">' +
+                '<b>Customer Import (Onboarding fields)</b><br>' +
+                'Required: name, mobile, areaId<br>' +
+                'Supported: subArea, deliveryUserId, marketingBy, paymentMode, status, initialBalance, balance, email, lat, lng, housePhotoUrl, contactNumbers, familySize, dietType, allergies, tasteNotes, preferredShift, preferredProducts' +
+                '</div>' +
+                '<button class="btn bm" style="margin-top:8px" onclick="downloadCustomerImportTemplate()">Download Customer Onboarding Template</button>';
+        }
+
+        async function downloadCustomerImportTemplate() {
+            try {
+                const csv = await API.getImportTemplate('customers');
+                downloadTextAsFileLocal(csv, 'customers_onboarding_template.csv', 'text/csv');
+                toast('Template downloaded: customers_onboarding_template.csv', 'ok');
+            } catch (e) {
+                toast(e.message || 'Unable to download template', 'er');
+            }
+        }
+
+        function downloadTextAsFileLocal(text, fileName, mimeType) {
+            const writer = window.EarlyBirdDownloadTextAsFile;
+            if (typeof writer === 'function') {
+                writer(text, fileName, mimeType || 'text/plain');
+                return;
+            }
+            const blob = new Blob([String(text || '')], { type: mimeType || 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName || 'download.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
 
         async function init() {
-            const user = await Auth.init();
-            if (!user) { window.location.href = '/'; return; }
+            const boot = await EarlyBirdPageBootstrap.bootstrapPage({ pageId: 'smart-import' });
+            if (!boot.ok) { return; }
+            const user = boot.user;
             $('userInfo').textContent = user.email;
+            $('entityType').addEventListener('change', () => {
+                _type = $('entityType').value;
+                renderImportGuide();
+            });
             document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
                 document.querySelectorAll('.tab').forEach(x => x.classList.remove('act'));
                 document.querySelectorAll('.panel').forEach(p => p.classList.remove('show'));
-                $(t.dataset.tab).classList.add('show'); t.classList.add('act');
+                $(t.dataset.tab).classList.add('show');
+                t.classList.add('act');
                 if (t.dataset.tab === 'pPending') loadPending();
                 if (t.dataset.tab === 'pHistory') loadHistory();
             }));
+            renderImportGuide();
         }
 
         function markStep(n, status, cls) {
@@ -216,103 +315,253 @@
         }
 
         async function handleFile(e) {
-            const file = e.target.files[0]; if (!file) return;
+            const file = e.target.files[0];
+            if (!file) return;
             _type = $('entityType').value;
             const text = await file.text();
             markStep(1, 'Parsing...', 'active');
             try {
                 const result = await API.parseImport(text, file.name);
                 _rows = result.rows || [];
-                markStep(1, `${_rows.length} rows`, 'done');
-                $('previewArea').innerHTML = `<div class="C" style="padding:14px"><b>${_rows.length}</b> rows parsed from <b>${esc(file.name)}</b>. <button class="btn bp" onclick="runValidate()">Validate →</button></div>`;
-            } catch (err) { markStep(1, 'Error', ''); $('previewArea').innerHTML = `<div style="color:var(--err)">${err.message}</div>`; }
+                _validation = null;
+                _newEntities = [];
+                if (result?.detected?.entityType) {
+                    _type = normalizedType(result.detected.entityType);
+                    $('entityType').value = _type;
+                }
+                markStep(1, _rows.length + ' rows', 'done');
+                const headers = Array.isArray(result.headers) ? result.headers : [];
+                $('previewArea').innerHTML = '<div class="C" style="padding:14px"><b>' + _rows.length + '</b> rows parsed from <b>' + esc(file.name) + '</b>.' +
+                    '<div style="font-size:12px;color:var(--muted);margin-top:6px">Detected type: <b>' + esc(result?.detected?.entityType || _type) + '</b>, columns: ' + headers.length + '</div>' +
+                    '<button class="btn bp" style="margin-top:10px" onclick="runValidate()">Validate -></button></div>';
+                $('validationArea').innerHTML = '';
+                $('newEntitiesArea').innerHTML = '';
+                $('duplicatesArea').innerHTML = '';
+                $('commitArea').innerHTML = '';
+            } catch (err) {
+                markStep(1, 'Error', '');
+                $('previewArea').innerHTML = '<div style="color:var(--err)">' + esc(err.message) + '</div>';
+            }
         }
 
         async function runValidate() {
             markStep(2, 'Validating...', 'active');
             try {
                 const result = await API.validateImportRows(_rows, _type);
-                const errs = result.errors || [];
-                markStep(2, errs.length ? `${errs.length} errors` : 'OK ✓', errs.length ? 'active' : 'done');
-                if (errs.length) {
-                    $('validationArea').innerHTML = `<div class="C" style="padding:14px"><h4 style="color:var(--err)">⚠️ ${errs.length} Errors</h4>` +
-                        errs.slice(0, 10).map(e => `<div style="font-size:12px;padding:4px 0;border-bottom:1px solid var(--bd)">Row ${e.row}: ${e.message}</div>`).join('') +
-                        `<button class="btn bp" style="margin-top:10px" onclick="bulkResolve()">Auto-Resolve Errors</button></div>`;
-                } else { runDetectNew(); }
-            } catch (err) { markStep(2, 'Error', ''); alert(err.message); }
+                _validation = result;
+                const errs = getErrors(result);
+                const warns = getWarnings(result);
+                const errCount = Number(result?.errorCount ?? errs.length);
+                const warnCount = Number(result?.warningCount ?? warns.length);
+                markStep(2, errCount ? (errCount + ' errors') : ('OK (' + warnCount + ' warnings)'), errCount ? 'active' : 'done');
+
+                let h = '<div class="C" style="padding:14px">';
+                h += '<h4 style="margin:0 0 8px">Validation Summary</h4>';
+                h += '<div style="font-size:12px;color:var(--muted)">Valid rows: <b>' + Number(result?.valid || getRowsForOps().length) + '</b> / ' + _rows.length + '</div>';
+                if (errCount > 0) {
+                    h += '<h4 style="color:var(--err);margin:12px 0 8px">Errors (' + errCount + ')</h4>';
+                    h += errs.slice(0, 12).map((e) => '<div style="font-size:12px;padding:4px 0;border-bottom:1px solid var(--bd)">Row ' + Number((e?.rowNumber || 0)) + ': ' + esc(e?.message || 'Validation error') + '</div>').join('');
+                    h += '<button class="btn bp" style="margin-top:10px" onclick="bulkResolve()">Auto-Resolve Errors</button>';
+                }
+                if (warnCount > 0) {
+                    h += '<h4 style="color:var(--warn);margin:12px 0 8px">Warnings (' + warnCount + ')</h4>';
+                    h += warns.slice(0, 12).map((w) => '<div style="font-size:12px;padding:4px 0;border-bottom:1px solid var(--bd)">Row ' + Number((w?.rowNumber || 0)) + ': ' + esc(w?.message || 'Warning') + '</div>').join('');
+                }
+                h += '</div>';
+                $('validationArea').innerHTML = h;
+
+                if (!errCount) {
+                    await runDetectNew();
+                }
+            } catch (err) {
+                markStep(2, 'Error', '');
+                alert(err.message);
+            }
         }
 
         async function bulkResolve() {
-            try { await API.bulkResolveErrors([]); toast('Errors resolved', 'ok'); runDetectNew(); } catch (e) { alert(e.message); }
+            try {
+                const errors = getErrors(_validation || {});
+                const resolutions = errors.slice(0, 100).map((e, idx) => ({
+                    index: Number(e?.row ?? idx),
+                    action: 'AUTO_REVIEWED',
+                    code: String(e?.code || ''),
+                    message: String(e?.message || ''),
+                    at: new Date().toISOString()
+                }));
+                await API.bulkResolveErrors(resolutions);
+                toast('Error resolutions recorded', 'ok');
+            } catch (e) {
+                alert(e.message);
+            }
         }
 
         async function runDetectNew() {
             markStep(3, 'Detecting...', 'active');
             try {
-                const result = await API.detectNewEntities(_rows, _type);
-                const newOnes = result.newEntities || [];
-                markStep(3, newOnes.length ? `${newOnes.length} new` : 'None', 'done');
-                if (newOnes.length) {
-                    $('newEntitiesArea').innerHTML = `<div class="C" style="padding:14px"><h4>🆕 ${newOnes.length} New Entities</h4>` +
-                        newOnes.map(n => `<div class="dup-item"><span>${esc(n.name || n.id)}</span><span class="tg tg-y">New</span></div>`).join('') +
-                        `<button class="btn bg" style="margin-top:10px" onclick="autoCreate()">Auto-Create All</button></div>`;
-                } else { runDuplicates(); }
-            } catch (err) { markStep(3, 'Error', ''); alert(err.message); }
+                const rowsForOps = getRowsForOps();
+                const result = await API.detectNewEntities(rowsForOps, _type);
+                _newEntities = result.newEntities || [];
+                markStep(3, _newEntities.length ? (_newEntities.length + ' new') : 'None', 'done');
+                if (_newEntities.length) {
+                    $('newEntitiesArea').innerHTML = '<div class="C" style="padding:14px"><h4>New Entities (' + _newEntities.length + ')</h4>' +
+                        _newEntities.map((n) => '<div class="dup-item"><span>' + esc(n.name || n.id || '-') + '</span><span class="tg tg-y">New</span></div>').join('') +
+                        '<button class="btn bg" style="margin-top:10px" onclick="autoCreate()">Auto-Create All</button></div>';
+                } else {
+                    $('newEntitiesArea').innerHTML = '<div class="muted">No new entities detected.</div>';
+                }
+                await runDuplicates();
+            } catch (err) {
+                markStep(3, 'Error', '');
+                alert(err.message);
+            }
         }
 
         async function autoCreate() {
-            try { await API.autoCreatePendingEntities([], _type); toast('Entities created', 'ok'); runDuplicates(); } catch (e) { alert(e.message); }
+            try {
+                if (!_newEntities.length) return;
+                await API.autoCreatePendingEntities(_newEntities, _type);
+                toast('Entities moved to pending review', 'ok');
+                await loadPending();
+            } catch (e) {
+                alert(e.message);
+            }
         }
 
         async function runDuplicates() {
             markStep(4, 'Checking...', 'active');
             try {
-                const names = _rows.map(r => r.name || r.customerName || '').filter(Boolean);
-                const result = await API.detectSpellingDuplicates(names);
+                const rowsForOps = getRowsForOps();
+                const names = rowsForOps.map((r) => r.name || r.customerName || r.productName || '').filter(Boolean);
+                const result = await API.detectSpellingDuplicates(names, _type);
                 const dups = result.duplicates || [];
-                markStep(4, dups.length ? `${dups.length} found` : 'None', 'done');
+                markStep(4, dups.length ? (dups.length + ' found') : 'None', 'done');
                 if (dups.length) {
-                    $('duplicatesArea').innerHTML = `<div class="C" style="padding:14px"><h4>🔀 Possible Duplicates</h4>` +
-                        dups.map(d => `<div class="dup-item"><span>"${esc(d.name1)}" ↔ "${esc(d.name2)}"</span><span class="tg tg-r">Dup?</span></div>`).join('') + '</div>';
+                    $('duplicatesArea').innerHTML = '<div class="C" style="padding:14px"><h4>Possible Duplicates</h4>' +
+                        dups.map((d) => '<div class="dup-item"><span>"' + esc(d.name1 || d.input || '') + '" <-> "' + esc(d.name2 || d.existing || '') + '"</span><span class="tg tg-r">Dup?</span></div>').join('') + '</div>';
+                } else {
+                    $('duplicatesArea').innerHTML = '<div class="muted">No close duplicates found.</div>';
                 }
-                $('commitArea').innerHTML = `<div class="C" style="padding:14px;text-align:center"><button class="btn bg" style="font-size:15px;padding:12px 32px" onclick="doCommit()">✅ Commit Import (${_rows.length} rows)</button></div>`;
-            } catch (err) { markStep(4, 'Error', ''); }
+                const rowsForCommit = getRowsForOps();
+                $('commitArea').innerHTML = '<div class="C" style="padding:14px;text-align:center">' +
+                    '<button class="btn bg" style="font-size:15px;padding:12px 32px" onclick="doCommit()">Commit Import (' + rowsForCommit.length + ' rows)</button></div>';
+            } catch (_err) {
+                markStep(4, 'Error', '');
+            }
         }
 
         async function doCommit() {
+            const rowsForCommit = getRowsForOps();
+            if (!rowsForCommit.length) {
+                alert('No rows available for commit');
+                return;
+            }
+            const errCount = Number(_validation?.errorCount ?? getErrors(_validation || {}).length);
+            if (errCount > 0) {
+                alert('Resolve validation errors before commit.');
+                return;
+            }
+
+            let options = {};
+            if (_validation?.requiresApproval) {
+                const proceed = confirm('Validation found warnings. Continue with explicit approval?');
+                if (!proceed) return;
+                const reason = prompt('Enter approval reason (min 5 chars):', 'Reviewed warnings and approved');
+                if (!reason || String(reason).trim().length < 5) {
+                    alert('Approval reason is required.');
+                    return;
+                }
+                options = {
+                    approval: {
+                        confirmed: true,
+                        reason: String(reason).trim(),
+                        warningCount: Number(_validation.warningCount || 0)
+                    }
+                };
+            }
+
             markStep(5, 'Committing...', 'active');
             try {
-                await API.commitImport(_rows, _type);
-                markStep(5, 'Done ✅', 'done');
-                $('commitArea').innerHTML = '<div class="C" style="padding:20px;text-align:center;color:var(--ok);font-size:16px;font-weight:700">🎉 Import Successful!</div>';
+                await API.commitImport(rowsForCommit, _type, options);
+                markStep(5, 'Done', 'done');
+                $('commitArea').innerHTML = '<div class="C" style="padding:20px;text-align:center;color:var(--ok);font-size:16px;font-weight:700">Import Successful</div>';
                 toast('Import committed!', 'ok');
-            } catch (e) { markStep(5, 'Error', ''); alert(e.message); }
+            } catch (e) {
+                if (e.code === 'APPROVAL_REQUIRED') {
+                    markStep(5, 'Approval needed', 'active');
+                    alert('Server requires explicit approval for this import. Re-run commit and provide approval reason.');
+                    return;
+                }
+                markStep(5, 'Error', '');
+                alert(e.message);
+            }
         }
 
         async function loadPending() {
             try {
                 const list = await API.getPendingEntities();
-                if (!list.length) { $('pendingList').innerHTML = '<div class="muted">No pending entities.</div>'; return; }
-                $('pendingList').innerHTML = list.map(p => `
-                    <div class="dup-item"><span><b>${esc(p.name || p.id)}</b> <span class="tg tg-y">${p.type}</span></span>
-                    <button class="btn bp" onclick="finalize('${p.id}')">Finalize</button></div>`).join('');
-            } catch (e) { $('pendingList').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+                if (!list.length) {
+                    $('pendingList').innerHTML = '<div class="muted">No pending entities.</div>';
+                    return;
+                }
+                $('pendingList').innerHTML = list.map((p) =>
+                    '<div class="dup-item"><span><b>' + esc(p.name || p.pendingId || '-') + '</b> <span class="tg tg-y">' + esc(p.entityType || '-') + '</span></span>' +
+                    '<button class="btn bp" onclick="finalize(\'' + String(p.pendingId || '').replace(/'/g, "\\'") + '\')">Finalize</button></div>'
+                ).join('');
+            } catch (e) {
+                $('pendingList').innerHTML = '<div style="color:var(--err)">' + esc(e.message) + '</div>';
+            }
         }
-        async function finalize(id) { try { await API.finalizePendingEntity(id); toast('Finalized', 'ok'); loadPending(); } catch (e) { alert(e.message); } }
+
+        async function finalize(id) {
+            try {
+                await API.finalizePendingEntity(id);
+                toast('Finalized', 'ok');
+                loadPending();
+            } catch (e) {
+                alert(e.message);
+            }
+        }
 
         async function loadHistory() {
             try {
                 const list = await API.getImportHistory();
-                if (!list.length) { $('historyList').innerHTML = '<div class="muted">No import history.</div>'; return; }
+                if (!list.length) {
+                    $('historyList').innerHTML = '<div class="muted">No import history.</div>';
+                    return;
+                }
                 let h = '<table><thead><tr><th>Date</th><th>Type</th><th>Rows</th><th>Status</th><th></th></tr></thead><tbody>';
-                list.forEach(r => { h += `<tr><td>${r.date}</td><td>${r.entityType}</td><td>${r.rowCount}</td><td><span class="tg tg-g">${r.status}</span></td><td><button class="btn" style="background:var(--err-lt);color:#991b1b;font-size:10px;padding:2px 8px" onclick="deleteImport('${r.id}')">🗑</button></td></tr>`; });
+                list.forEach((r) => {
+                    h += '<tr><td>' + fmtDateTime(r.committedAt) + '</td><td>' + esc(r.entityType || '-') + '</td><td>' + Number(r.rowCount || 0) + '</td>' +
+                        '<td><span class="tg tg-g">' + esc(r.status || '-') + '</span></td>' +
+                        '<td><button class="btn" style="background:var(--err-lt);color:#991b1b;font-size:10px;padding:2px 8px" onclick="deleteImport(\'' + String(r.importId || '').replace(/'/g, "\\'") + '\')">Del</button></td></tr>';
+                });
                 h += '</tbody></table>';
                 $('historyList').innerHTML = h;
-            } catch (e) { $('historyList').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+            } catch (e) {
+                $('historyList').innerHTML = '<div style="color:var(--err)">' + esc(e.message) + '</div>';
+            }
         }
-        async function deleteImport(id) { if (!confirm('Delete this import record?')) return; try { await API.deleteImportRecord(id); toast('Deleted', 'ok'); loadHistory(); } catch (e) { alert(e.message); } }
+
+        async function deleteImport(id) {
+            if (!confirm('Delete this import record?')) return;
+            try {
+                await API.deleteImportRecord(id);
+                toast('Deleted', 'ok');
+                loadHistory();
+            } catch (e) {
+                alert(e.message);
+            }
+        }
+
         init();
     </script>
 </body>
 
 </html>
+
+
+
+
+
+

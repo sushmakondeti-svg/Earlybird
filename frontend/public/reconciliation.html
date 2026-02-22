@@ -1,12 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EarlyBird — Reconciliation</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/styles.css">
+    <title>EarlyBird - Reconciliation</title>
+<link rel="stylesheet" href="/css/styles.css">
     <style>
         .tg {
             display: inline-block;
@@ -39,7 +38,7 @@
             border: 1px solid var(--bd);
             border-radius: 10px;
             margin-bottom: 8px;
-            background: #fff
+            background: var(--card, #fff)
         }
 
         .match-row .txn {
@@ -82,31 +81,33 @@
             margin: 0
         }
     </style>
+    <link rel="stylesheet" href="/css/admin-unified-theme.css?v=admin-20260217-02">
+    <link rel="stylesheet" href="/css/mastersheet-neural-local.css?v=neural-live-20260218-02">
 </head>
 
-<body>
+<body class="eb-admin-theme theme-neural-local" data-theme="ocean" data-mode="dark">
     <div class="app-shell">
         <div class="app-header">
-            <div class="logo">🏦 EarlyBird <span>Reconciliation</span></div>
+            <div class="logo" style="cursor:pointer" title="Go to Home" onclick="window.location.href='/mastersheet.html'">&#x1F3E6; EarlyBird <span>Reconciliation</span></div>
             <div class="header-actions">
                 <span id="userInfo" style="font-size:11px;color:#94a3b8"></span>
-                <button onclick="window.location.href='/'">Home</button>
+                <button onclick="window.location.href='/mastersheet.html'">Home</button>
                 <button onclick="Auth.signOut()">Sign Out</button>
             </div>
         </div>
         <div class="tab-bar">
-            <div class="tab act" data-tab="pUpload">📤 Upload</div>
-            <div class="tab" data-tab="pMatch">🔗 Match</div>
-            <div class="tab" data-tab="pHistory">📋 History</div>
+            <div class="tab act" data-tab="pUpload">&#x1F4E4; Upload</div>
+            <div class="tab" data-tab="pMatch">&#x1F517; Match</div>
+            <div class="tab" data-tab="pHistory">&#x1F4CB; History</div>
         </div>
 
         <!-- UPLOAD -->
         <div class="panel show" id="pUpload" style="padding:24px">
             <h2>Upload Bank Statement</h2>
             <div class="upload-zone" id="uploadZone" onclick="$('fileInput').click()">
-                <div class="icon">📄</div>
+                <div class="icon">&#x1F4C4;</div>
                 <p>Click to upload CSV/Excel bank statement</p>
-                <p style="font-size:11px;margin-top:6px">Supported: CSV, Excel — Auto-detects bank format</p>
+                <p style="font-size:11px;margin-top:6px">Supported: CSV, Excel - Auto-detects bank format</p>
             </div>
             <input type="file" id="fileInput" accept=".csv,.xlsx" style="display:none" onchange="handleUpload(event)">
             <div id="formatResult" style="margin-top:16px"></div>
@@ -115,7 +116,7 @@
 
         <!-- MATCH -->
         <div class="panel" id="pMatch" style="padding:24px">
-            <h2>🔗 Matched Payments</h2>
+            <h2>&#x1F517; Matched Payments</h2>
             <div class="kpis" id="matchKPIs">
                 <div class="muted" style="text-align:center;padding:20px">Upload a statement first to see matched
                     payments.</div>
@@ -126,7 +127,7 @@
 
         <!-- HISTORY -->
         <div class="panel" id="pHistory" style="padding:24px">
-            <h2>📋 Recent Reconciliations</h2>
+            <h2>&#x1F4CB; Recent Reconciliations</h2>
             <div class="kpis" id="historyKPIs">
                 <div class="ld">
                     <div class="sp"></div> Loading...
@@ -143,8 +144,8 @@
     <!-- MANUAL MATCH MODAL -->
     <div class="modal-bg" id="mmModal">
         <div class="modal">
-            <button class="mclose" onclick="closeModal()">×</button>
-            <h3>🔗 Manual Match</h3>
+            <button class="mclose" onclick="closeModal()">&#x00D7;</button>
+            <h3>&#x1F517; Manual Match</h3>
             <div class="fg">
                 <div class="fi"><label>Transaction Ref</label><input id="mmRef" readonly></div>
                 <div class="fi"><label>Amount</label><input id="mmAmt" type="number" readonly></div>
@@ -155,17 +156,33 @@
     </div>
 
     <div class="ta" id="toasts"></div>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-    <script src="/js/api.js"></script>
+    <script src="/vendor/firebase-app-compat.js"></script>
+    <script src="/vendor/firebase-auth-compat.js"></script>
+    <script src="/js/api.js?v=3"></script>
     <script src="/js/auth.js"></script>
     <script src="/js/utils.js"></script>
+<script src="/js/route-manifest.js"></script>
+<script src="/js/route-guard.js"></script>
+<script src="/js/ui/page-actions.js"></script>
+<script src="/js/ui/header-shell.js"></script>
+<script src="/js/page-bootstrap.js"></script>
+    <script>
+        (function applyNeuralTheme() {
+            const KEY_THEME = 'EB_NEURAL_LOCAL_THEME';
+            const KEY_MODE = 'EB_NEURAL_LOCAL_MODE';
+            const theme = localStorage.getItem(KEY_THEME) || document.body.getAttribute('data-theme') || 'ocean';
+            const mode = localStorage.getItem(KEY_MODE) || document.body.getAttribute('data-mode') || 'dark';
+            document.body.setAttribute('data-theme', theme);
+            document.body.setAttribute('data-mode', mode);
+        })();
+    </script>
     <script>
         let _parsedTxns = [], _matched = [], _unmatched = [];
 
         async function init() {
-            const user = await Auth.init();
-            if (!user) { window.location.href = '/'; return; }
+            const boot = await EarlyBirdPageBootstrap.bootstrapPage({ pageId: 'reconciliation' });
+            if (!boot.ok) { return; }
+            const user = boot.user;
             $('userInfo').textContent = user.email;
             document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
                 document.querySelectorAll('.tab').forEach(x => x.classList.remove('act'));
@@ -186,7 +203,7 @@
                 $('formatResult').innerHTML = `<div class="C" style="padding:14px"><span class="tg tg-g">Format: ${fmt.format || 'AUTO'}</span> <span style="font-size:12px;color:var(--muted)">${fmt.columns || ''} columns detected</span></div>`;
                 const parsed = await API.parseStatement(text, fmt.format);
                 _parsedTxns = parsed.transactions || [];
-                $('parseResult').innerHTML = `<div class="C" style="padding:14px"><b>${_parsedTxns.length}</b> transactions parsed. <button class="btn bp" onclick="autoMatch()" style="margin-left:10px">Auto-Match →</button></div>`;
+                $('parseResult').innerHTML = `<div class="C" style="padding:14px"><b>${_parsedTxns.length}</b> transactions parsed. <button class="btn bp" onclick="autoMatch()" style="margin-left:10px">Auto-Match -></button></div>`;
             } catch (err) { $('formatResult').innerHTML = `<div style="color:var(--err)">${err.message}</div>`; }
         }
 
@@ -206,15 +223,15 @@
 
         function renderMatches() {
             if (_matched.length) {
-                $('matchList').innerHTML = '<h3 style="color:var(--ok)">✅ Matched</h3>' + _matched.map(m => `
+                $('matchList').innerHTML = '<h3 style="color:var(--ok)">Matched</h3>' + _matched.map(m => `
                     <div class="match-row"><div class="txn"><b>${m.ref || m.transactionRef}</b><br><span style="font-size:11px;color:var(--muted)">${m.date}</span></div>
-                    <div class="cust">${m.customerName || m.customerId}</div><div class="amt" style="color:var(--ok)">₹${m.amount}</div></div>`).join('') +
-                    `<button class="btn bg" onclick="applyAll()" style="margin-top:12px">✅ Apply All Matched Payments</button>`;
+                    <div class="cust">${m.customerName || m.customerId}</div><div class="amt" style="color:var(--ok)">Rs ${m.amount}</div></div>`).join('') +
+                    `<button class="btn bg" onclick="applyAll()" style="margin-top:12px">Apply All Matched Payments</button>`;
             }
             if (_unmatched.length) {
-                $('unmatchedList').innerHTML = '<h3 style="color:var(--err)">❌ Unmatched</h3>' + _unmatched.map(u => `
+                $('unmatchedList').innerHTML = '<h3 style="color:var(--err)">Unmatched</h3>' + _unmatched.map(u => `
                     <div class="match-row"><div class="txn"><b>${u.ref || u.transactionRef}</b><br><span style="font-size:11px;color:var(--muted)">${u.date}</span></div>
-                    <div class="cust" style="color:var(--muted)">—</div><div class="amt">₹${u.amount}</div>
+                    <div class="cust" style="color:var(--muted)">-</div><div class="amt">Rs ${u.amount}</div>
                     <button class="btn bp" style="margin-left:8px" onclick="openManualMatch('${u.ref || u.transactionRef}',${u.amount})">Match</button></div>`).join('') +
                     `<button class="btn" style="margin-top:12px;background:#fee2e2" onclick="exportUnmatched()">Export Unmatched</button>`;
             }
@@ -236,17 +253,22 @@
                 $('historyKPIs').innerHTML = `
                     <div class="kpi"><div class="l">Total Sessions</div><div class="v">${summary.totalSessions || 0}</div></div>
                     <div class="kpi"><div class="l">Total Matched</div><div class="v" style="color:var(--ok)">${summary.totalMatched || 0}</div></div>
-                    <div class="kpi"><div class="l">Total Applied</div><div class="v" style="color:var(--pri)">₹${fmt(summary.totalApplied || 0)}</div></div>`;
+                    <div class="kpi"><div class="l">Total Applied</div><div class="v" style="color:var(--pri)">Rs ${fmt(summary.totalApplied || 0)}</div></div>`;
                 if (recent.length) {
                     let h = '<table><thead><tr><th>Date</th><th>Format</th><th>Transactions</th><th>Matched</th><th>Applied</th></tr></thead><tbody>';
-                    recent.forEach(r => { h += `<tr><td>${r.date}</td><td>${r.format}</td><td>${r.total}</td><td>${r.matched}</td><td style="font-weight:700">₹${fmt(r.applied)}</td></tr>`; });
+                    recent.forEach(r => { h += `<tr><td>${r.date}</td><td>${r.format}</td><td>${r.total}</td><td>${r.matched}</td><td style="font-weight:700">Rs ${fmt(r.applied)}</td></tr>`; });
                     h += '</tbody></table>';
                     $('historyTable').innerHTML = h;
                 } else { $('historyTable').innerHTML = '<div class="muted">No reconciliation history yet.</div>'; }
-            } catch (e) { $('historyTable').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+            } catch (e) { $('historyTable').innerHTML = `<div style="color:var(--err)">${esc(e.message)}</div>`; }
         }
         init();
     </script>
 </body>
 
 </html>
+
+
+
+
+

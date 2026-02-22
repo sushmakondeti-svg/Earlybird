@@ -5,8 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EarlyBird - Admin Monitor</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/styles.css">
+<link rel="stylesheet" href="/css/styles.css">
     <style>
         .monitor-wrap {
             padding: 24px;
@@ -204,6 +203,24 @@
             border-bottom: none;
         }
 
+        .cutover-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            align-items: end;
+        }
+
+        .cutover-grid .fi {
+            margin-bottom: 0;
+        }
+
+        .cutover-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
         @media (max-width: 960px) {
             .split-grid {
                 grid-template-columns: 1fr;
@@ -212,11 +229,16 @@
             .list-item {
                 grid-template-columns: 1fr;
             }
+
+            .cutover-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
+    <link rel="stylesheet" href="/css/admin-unified-theme.css?v=admin-20260217-02">
 </head>
 
-<body>
+<body class="eb-admin-theme">
     <div class="app-shell">
         <div class="app-header">
             <div class="logo">EarlyBird <span>Admin Monitor</span></div>
@@ -340,6 +362,41 @@
         <div class="panel" id="pSystem" style="padding:24px">
             <h2>System Info</h2>
             <div class="kpis" id="systemKPIs"><div class="ld"><div class="sp"></div> Loading...</div></div>
+            <div class="C" style="margin-top:12px;padding:16px">
+                <h4>Integration Cutover</h4>
+                <div class="cutover-grid">
+                    <div class="fi">
+                        <label>Mode</label>
+                        <select id="cutoverMode">
+                            <option value="LEGACY">LEGACY</option>
+                            <option value="BOT_PRIMARY">BOT_PRIMARY</option>
+                        </select>
+                    </div>
+                    <div class="fi">
+                        <label>Status</label>
+                        <select id="cutoverEnabled">
+                            <option value="0">Disabled</option>
+                            <option value="1">Enabled</option>
+                        </select>
+                    </div>
+                    <div class="fi">
+                        <label>Legacy Writes</label>
+                        <select id="cutoverLegacyWrites">
+                            <option value="0">Allowed</option>
+                            <option value="1">Disabled</option>
+                        </select>
+                    </div>
+                    <div class="fi" style="grid-column:1/-1">
+                        <label>Note</label>
+                        <input id="cutoverNote" placeholder="Cutover note for ops">
+                    </div>
+                </div>
+                <div class="cutover-actions">
+                    <button class="btn bp" onclick="saveCutoverConfig()">Save Cutover</button>
+                    <button class="btn" onclick="loadCutoverConfig()">Refresh</button>
+                </div>
+                <div id="cutoverInfo" class="muted-sm" style="margin-top:8px"></div>
+            </div>
             <div class="C" style="margin-top:16px;padding:16px">
                 <h4>Test Function</h4>
                 <div style="display:flex;gap:10px;align-items:end">
@@ -357,11 +414,16 @@
     </div>
 
     <div class="ta" id="toasts"></div>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-    <script src="/js/api.js?v=2"></script>
+    <script src="/vendor/firebase-app-compat.js"></script>
+    <script src="/vendor/firebase-auth-compat.js"></script>
+    <script src="/js/api.js?v=3"></script>
     <script src="/js/auth.js"></script>
     <script src="/js/utils.js"></script>
+<script src="/js/route-manifest.js"></script>
+<script src="/js/route-guard.js"></script>
+<script src="/js/ui/page-actions.js"></script>
+<script src="/js/ui/header-shell.js"></script>
+<script src="/js/page-bootstrap.js"></script>
     <script>
         function fmtTs(ts) {
             if (!ts) return '-';
@@ -385,11 +447,9 @@
             return `<span class="${cls}">${esc(state)}</span>`;
         }
         async function init() {
-            const user = await Auth.init();
-            if (!user) {
-                window.location.href = '/';
-                return;
-            }
+            const boot = await EarlyBirdPageBootstrap.bootstrapPage({ pageId: 'admin-monitor' });
+            if (!boot.ok) { return; }
+            const user = boot.user;
             $('userInfo').textContent = user.email;
             $('monDate').value = new Date().toISOString().slice(0, 10);
 
@@ -414,6 +474,16 @@
                 const exception = data.exceptionSummary || {};
                 const workflow = data.workflowSummary || {};
                 const eta = data.etaSummary || {};
+                const botSummary = data.botSummary || {};
+                const botApiTraffic = data.botApiTraffic || {};
+                const botStates = Array.isArray(botSummary.states) ? botSummary.states : [];
+                const botStatus = String(data.botStatus || (botStates[0]?.status || 'DISCONNECTED')).toUpperCase();
+                const botColor = (botStatus === 'CONNECTED' || botStatus === 'ONLINE')
+                    ? 'var(--ok)'
+                    : (botStatus === 'AUTHENTICATING' ? 'var(--warn)' : 'var(--err)');
+                const botStateText = botStates.length
+                    ? botStates.map((b) => `${b.botId}:${b.status}`).join(', ')
+                    : 'No bot heartbeat';
 
                 $('monitorKPIs').innerHTML = `
                     <div class="kpi"><div class="l">Deliveries</div><div class="v" style="color:var(--pri)">${n(data.totalDeliveries)}</div></div>
@@ -424,6 +494,9 @@
                     <div class="kpi"><div class="l">Orders Failed</div><div class="v" style="color:var(--err)">${n(state.FAILED)}</div></div>
                     <div class="kpi"><div class="l">Exceptions Breached</div><div class="v" style="color:var(--err)">${n(exception.breached)}</div></div>
                     <div class="kpi"><div class="l">Outbox Pending</div><div class="v">${n(workflow.outboxPending)}</div></div>
+                    <div class="kpi"><div class="l">Bot Status</div><div class="v" style="color:${botColor}">${esc(botStatus)}</div></div>
+                    <div class="kpi"><div class="l">Bot API (1h)</div><div class="v">${n(botApiTraffic.requestsLastHour)}</div></div>
+                    <div class="kpi"><div class="l">Bot API Errors</div><div class="v" style="color:${Number(botApiTraffic.non2xxLastHour || 0) > 0 ? 'var(--err)' : 'var(--ok)'}">${n(botApiTraffic.non2xxLastHour)}</div></div>
                     <div class="kpi"><div class="l">ETA MAE (7d)</div><div class="v">${eta.maeMinutes === null || eta.maeMinutes === undefined ? '-' : n(eta.maeMinutes, 2)}</div></div>`;
 
                 const completion = Number(data.completionRate || 0);
@@ -432,7 +505,9 @@
                     <h3>Delivery Completion</h3>
                     <div class="progress-track"><div class="progress-fill" style="width:${completion}%">${completion}%</div></div>
                     <div class="muted-sm" style="margin-top:8px">Done ${n(data.completed)} / ${n(data.totalDeliveries)} | Pending ${n(data.pending)}</div>
-                    <div style="margin-top:12px"><b>Active Delivery Users:</b> <span class="muted-sm">${deliveryBoys}</span></div>`;
+                    <div style="margin-top:12px"><b>Active Delivery Users:</b> <span class="muted-sm">${deliveryBoys}</span></div>
+                    <div style="margin-top:8px"><b>Bot Runtime:</b> <span class="muted-sm">${esc(botStateText)}</span></div>
+                    <div style="margin-top:8px"><b>Bot API p95 (1h):</b> <span class="muted-sm">${n(botApiTraffic.p95LatencyMsLastHour, 0)} ms</span></div>`;
 
                 const reg = eta.regression || {};
                 $('etaSnapshot').innerHTML = `
@@ -657,7 +732,10 @@
 
         async function loadSystem() {
             try {
-                const d = await API.getAdminInitData();
+                const [d] = await Promise.all([
+                    API.getAdminInitData(),
+                    loadCutoverConfig()
+                ]);
                 $('systemKPIs').innerHTML = `
                     <div class="kpi"><div class="l">Customers</div><div class="v">${n(d.totalCustomers)}</div></div>
                     <div class="kpi"><div class="l">Products</div><div class="v">${n(d.totalProducts)}</div></div>
@@ -665,6 +743,45 @@
                     <div class="kpi"><div class="l">Server</div><div class="v" style="color:var(--ok);font-size:14px">Online</div></div>`;
             } catch (e) {
                 $('systemKPIs').innerHTML = `<div style="color:var(--err)">${esc(e.message)}</div>`;
+            }
+        }
+
+        async function loadCutoverConfig() {
+            try {
+                const res = await API.getIntegrationCutover();
+                const cfg = res?.config || {};
+                $('cutoverMode').value = String(cfg.mode || 'LEGACY').toUpperCase();
+                $('cutoverEnabled').value = cfg.enabled ? '1' : '0';
+                $('cutoverLegacyWrites').value = cfg.disableLegacyWrites ? '1' : '0';
+                $('cutoverNote').value = cfg.note || '';
+                const updatedBy = cfg.updatedBy ? ` by ${cfg.updatedBy}` : '';
+                const updatedAt = cfg.updatedAt ? ` at ${fmtTs(cfg.updatedAt)}` : '';
+                $('cutoverInfo').innerHTML = `
+                    ${chip('Mode ' + (cfg.mode || 'LEGACY'), '')}
+                    ${chip(cfg.enabled ? 'Enabled' : 'Disabled', cfg.enabled ? 'ok' : 'dim')}
+                    ${chip(cfg.disableLegacyWrites ? 'Legacy Writes Off' : 'Legacy Writes On', cfg.disableLegacyWrites ? 'warn' : 'ok')}
+                    <span class="muted-sm">Last update${updatedBy}${updatedAt}</span>
+                `;
+                return cfg;
+            } catch (e) {
+                $('cutoverInfo').innerHTML = `<span style="color:var(--err)">${esc(e.message)}</span>`;
+                throw e;
+            }
+        }
+
+        async function saveCutoverConfig() {
+            try {
+                const payload = {
+                    mode: $('cutoverMode').value,
+                    enabled: $('cutoverEnabled').value === '1',
+                    disableLegacyWrites: $('cutoverLegacyWrites').value === '1',
+                    note: $('cutoverNote').value || ''
+                };
+                await API.updateIntegrationCutover(payload);
+                await loadCutoverConfig();
+                toast('Cutover config saved', 'ok');
+            } catch (e) {
+                $('cutoverInfo').innerHTML = `<span style="color:var(--err)">${esc(e.message)}</span>`;
             }
         }
 
@@ -691,3 +808,8 @@
 </body>
 
 </html>
+
+
+
+
+

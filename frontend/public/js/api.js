@@ -3,127 +3,349 @@
    Replaces google.script.run with fetch() calls
    ═══════════════════════════════════════ */
 
+function downloadTextAsFile(text, filename, mimeType) {
+    const blob = new Blob([String(text || '')], { type: mimeType || 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename || 'download.txt';
+    a.click();
+    URL.revokeObjectURL(url);
+}
+if (typeof window !== 'undefined') {
+    window.EarlyBirdDownloadTextAsFile = downloadTextAsFile;
+}
+
+/* Loading state tracker — shows a subtle overlay during in-flight requests */
+(function initApiLoadingState() {
+    let _activeRequests = 0;
+    function _setLoading(on) {
+        _activeRequests += on ? 1 : -1;
+        if (_activeRequests < 0) _activeRequests = 0;
+        const isLoading = _activeRequests > 0;
+        document.body.classList.toggle('eb-api-loading', isLoading);
+        let overlay = document.getElementById('eb-loading-overlay');
+        if (isLoading && !overlay) {
+            overlay = document.createElement('div');
+            overlay.id = 'eb-loading-overlay';
+            overlay.style.cssText = [
+                'position:fixed', 'top:0', 'left:0', 'right:0', 'height:3px',
+                'background:linear-gradient(90deg,#3b82f6,#06b6d4)', 'z-index:99999',
+                'animation:eb-loading-bar 1.2s ease-in-out infinite', 'opacity:0.85'
+            ].join(';');
+            if (!document.getElementById('eb-loading-style')) {
+                const style = document.createElement('style');
+                style.id = 'eb-loading-style';
+                style.textContent = '@keyframes eb-loading-bar{0%{transform:scaleX(0);transform-origin:left}50%{transform:scaleX(0.7);transform-origin:left}100%{transform:scaleX(1);transform-origin:left;opacity:0}}';
+                document.head.appendChild(style);
+            }
+            document.body.appendChild(overlay);
+        } else if (!isLoading && overlay) {
+            overlay.remove();
+        }
+    }
+    window._ebSetApiLoading = _setLoading;
+})();
+
 const API = {
     // UPDATED: Point to Cloud Run backend URL if in production
-    baseUrl: window.location.hostname === 'localhost' ? 'http://localhost:5016/api' : '/api',
+    baseUrl: (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+        ? ('http://' + window.location.hostname + ':5016/api')
+        : '/api',
     token: null,
-    roleCacheTtlMs: 5 * 60 * 1000,
-    sessionCacheTtlMs: 30 * 1000,
-    roleCacheKey: 'eb:auth:role:v1',
-    sessionCacheKey: 'eb:auth:session:v1',
-    roleCache: { value: null, expiresAt: 0, inflight: null },
-    sessionCache: { value: null, expiresAt: 0, inflight: null },
+    _roleCache: '',
+    _roleCacheAt: 0,
+    _pendingRolePromise: null,
 
     setToken(token) {
-        const changed = this.token !== token;
-        this.token = token;
-        if (!token || changed) this.clearAuthCache();
-    },
-
-    readSessionCache(key) {
-        try {
-            const raw = sessionStorage.getItem(key);
-            if (!raw) return null;
-            const parsed = JSON.parse(raw);
-            if (!parsed || typeof parsed !== 'object') return null;
-            if (Number(parsed.expiresAt || 0) <= Date.now()) {
-                sessionStorage.removeItem(key);
-                return null;
-            }
-            return parsed.value;
-        } catch (_e) {
-            return null;
-        }
-    },
-
-    writeSessionCache(key, value, ttlMs) {
-        try {
-            sessionStorage.setItem(key, JSON.stringify({
-                value,
-                expiresAt: Date.now() + Math.max(1000, Number(ttlMs) || 0)
-            }));
-        } catch (_e) {
-            // Ignore storage failures (private mode / quota).
+        const hadToken = Boolean(this.token);
+        const nextToken = token || null;
+        const hasToken = Boolean(nextToken);
+        this.token = nextToken;
+        if (hadToken !== hasToken) {
+            this.clearAuthCache();
         }
     },
 
     clearAuthCache() {
-        this.roleCache = { value: null, expiresAt: 0, inflight: null };
-        this.sessionCache = { value: null, expiresAt: 0, inflight: null };
-        try {
-            sessionStorage.removeItem(this.roleCacheKey);
-            sessionStorage.removeItem(this.sessionCacheKey);
-        } catch (_e) {
-            // Ignore storage failures.
-        }
+        this._roleCache = '';
+        this._roleCacheAt = 0;
+        this._pendingRolePromise = null;
     },
 
     async request(method, path, body) {
+        const headers = {
+            'Content-Type': 'application/json',
+            'Cache-Control': 'no-cache',
+            'Pragma': 'no-cache',
+        };
+        if (this.token) {
+            headers.Authorization = 'Bearer ' + this.token;
+        }
         const opts = {
             method,
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': 'Bearer ' + (this.token || ''),
-            },
+            cache: 'no-store',
+            headers,
         };
         if (body && method !== 'GET') opts.body = JSON.stringify(body);
 
         // For GET with query params
         let url = this.baseUrl + path;
+        const localFallbackUrl = '/api' + path;
+        const canRetryViaProxy = String(this.baseUrl || '').includes(':5016/api');
 
-        const res = await fetch(url, opts);
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Request failed');
-        return data;
+        if (typeof window._ebSetApiLoading === 'function') window._ebSetApiLoading(true);
+        let res;
+        try {
+            try {
+                res = await fetch(url, opts);
+            } catch (primaryFetchError) {
+                if (!canRetryViaProxy) throw primaryFetchError;
+                url = localFallbackUrl;
+                res = await fetch(url, opts);
+            }
+        } finally {
+            if (typeof window._ebSetApiLoading === 'function') window._ebSetApiLoading(false);
+        }
+        const contentType = String(res.headers.get('content-type') || '').toLowerCase();
+
+        let data = null;
+        let text = '';
+        try {
+            if (contentType.includes('application/json')) {
+                data = await res.json();
+            } else {
+                text = await res.text();
+                if (text) {
+                    try {
+                        data = JSON.parse(text);
+                    } catch (_e) {
+                        data = null;
+                    }
+                }
+            }
+        } catch (_e) {
+            data = null;
+        }
+
+        if (!res.ok) {
+            const apiMessage = data && typeof data === 'object' ? data.error || data.message : '';
+            const message = apiMessage || text || ('Request failed (' + res.status + ')');
+            if (Number(res.status) === 401) {
+                const normalizedMessage = String(message || '').toLowerCase();
+                const shouldClearSession = normalizedMessage.includes('invalid token')
+                    || normalizedMessage.includes('authentication required')
+                    || normalizedMessage.includes('expired');
+                if (shouldClearSession) {
+                    try {
+                        this.setToken(null);
+                        this.clearAuthCache();
+                    } catch (_e) {
+                        // ignore cache/token cleanup errors
+                    }
+                    try {
+                        window.sessionStorage.removeItem('eb:devToken');
+                    } catch (_e) {
+                        // ignore storage cleanup errors
+                    }
+                }
+            }
+            const err = new Error(message);
+            err.status = res.status;
+            if (data && typeof data === 'object') {
+                err.code = data.code || null;
+                err.response = data;
+                err.details = data.details || data.validation || data.approvalContext || null;
+            }
+            throw err;
+        }
+
+        const normalizedMethod = String(method || 'GET').toUpperCase();
+        const isMutation = normalizedMethod !== 'GET' && normalizedMethod !== 'HEAD' && normalizedMethod !== 'OPTIONS';
+        if (isMutation && typeof window !== 'undefined') {
+            const payload = { method: normalizedMethod, path: String(path || ''), at: Date.now() };
+            try {
+                window.dispatchEvent(new CustomEvent('eb:data-mutated', { detail: payload }));
+            } catch (_e) {
+                // ignore event dispatch failures
+            }
+            try {
+                window.localStorage.setItem('EB_DATA_TOUCH', JSON.stringify(payload));
+            } catch (_e) {
+                // ignore storage failures
+            }
+        }
+
+        if (res.status === 204 || res.status === 205 || res.status === 304) return {};
+        if (data && typeof data === 'object') return data;
+        if (typeof data === 'string') return data;
+        if (typeof text === 'string' && text.length) return text;
+        return {};
     },
 
     get(path) { return this.request('GET', path); },
     post(path, body) { return this.request('POST', path, body); },
     put(path, body) { return this.request('PUT', path, body); },
-    del(path) { return this.request('DELETE', path); },
-
-    // ── Convenience methods matching old google.script.run calls ──
-    getMyRole(options = {}) {
-        const forceRefresh = options && options.force === true;
-        const now = Date.now();
-        if (!forceRefresh && this.roleCache.value && this.roleCache.expiresAt > now) {
-            return Promise.resolve(this.roleCache.value);
+    del(path, body) { return this.request('DELETE', path, body); },
+    async requestText(path) {
+        const primaryUrl = this.baseUrl + path;
+        const fallbackUrl = '/api' + path;
+        const canRetryViaProxy = String(this.baseUrl || '').includes(':5016/api');
+        const headers = {
+            'Cache-Control': 'no-cache',
+            'Pragma': 'no-cache',
+        };
+        if (this.token) {
+            headers.Authorization = 'Bearer ' + this.token;
         }
-        if (!forceRefresh) {
-            const persisted = this.readSessionCache(this.roleCacheKey);
-            if (persisted) {
-                const role = String(persisted).toUpperCase();
-                this.roleCache = { value: role, expiresAt: now + this.roleCacheTtlMs, inflight: null };
-                return Promise.resolve(role);
+        const opts = {
+            method: 'GET',
+            cache: 'no-store',
+            headers
+        };
+        let res;
+        try {
+            res = await fetch(primaryUrl, opts);
+        } catch (primaryFetchError) {
+            if (!canRetryViaProxy) throw primaryFetchError;
+            res = await fetch(fallbackUrl, opts);
+        }
+        const text = await res.text();
+        if (!res.ok) {
+            let message = text || ('Request failed (' + res.status + ')');
+            try {
+                const parsed = JSON.parse(text);
+                message = parsed?.error || parsed?.message || message;
+            } catch (_e) {
+                // keep text fallback
             }
-            if (this.roleCache.inflight) return this.roleCache.inflight;
+            const err = new Error(message);
+            err.status = res.status;
+            throw err;
+        }
+        return text;
+    },
+    // ── Convenience methods matching old google.script.run calls ──
+    cacheRole(role) {
+        const normalized = String(role || '').trim().toUpperCase();
+        if (!normalized) return '';
+        this._roleCache = normalized;
+        this._roleCacheAt = Date.now();
+        try {
+            window.localStorage.setItem('EARLYBIRD_LAST_ROLE', normalized);
+        } catch (_e) {
+            // ignore storage failures
+        }
+        try {
+            if (window.EarlyBirdNav && typeof window.EarlyBirdNav.setRole === 'function') {
+                window.EarlyBirdNav.setRole(normalized);
+            }
+        } catch (_e) {
+            // ignore nav helper failures
+        }
+        return normalized;
+    },
+    getMyRole(options) {
+        const opts = options || {};
+        const force = Boolean(opts.force);
+        const cacheTtlMs = Number(opts.cacheTtlMs || 30 * 1000);
+        const now = Date.now();
+
+        if (!force && this._roleCache && now - this._roleCacheAt <= cacheTtlMs) {
+            return Promise.resolve(this._roleCache);
         }
 
-        const inflight = this.get('/users/role')
-            .then((r) => String((r && r.role) || 'GUEST').toUpperCase())
-            .then((role) => {
-                this.roleCache = { value: role, expiresAt: Date.now() + this.roleCacheTtlMs, inflight: null };
-                this.writeSessionCache(this.roleCacheKey, role, this.roleCacheTtlMs);
-                return role;
+        if (!this.token) {
+            return Promise.resolve(this.cacheRole('GUEST'));
+        }
+
+        if (!force && this._pendingRolePromise) {
+            return this._pendingRolePromise;
+        }
+
+        this._pendingRolePromise = this.get('/users/role')
+            .then((r) => this.cacheRole(r && r.role) || String(r?.role || '').trim().toUpperCase() || 'GUEST')
+            .catch((err) => {
+                if (err && Number(err.status) === 401) {
+                    return this.cacheRole('GUEST');
+                }
+                throw err;
             })
             .finally(() => {
-                this.roleCache.inflight = null;
+                this._pendingRolePromise = null;
             });
-        this.roleCache.inflight = inflight;
-        return inflight;
+
+        return this._pendingRolePromise;
     },
-    getMe() { return this.get('/users/me'); },
+    getMe() {
+        return this.get('/users/me').then((me) => {
+            this.cacheRole(me?.role);
+            return me;
+        });
+    },
 
     // Customers
     getCustomers(params) {
         // params: { page, limit, search, ... }
-        const q = new URLSearchParams(params).toString();
-        return this.get('/customers?' + q);
+        const safeParams = (params && typeof params === 'object') ? params : {};
+        const q = new URLSearchParams(safeParams).toString();
+        return this.get('/customers' + (q ? ('?' + q) : '')).then((payload) => {
+            if (Array.isArray(payload)) {
+                return {
+                    items: payload,
+                    customers: payload,
+                    total: payload.length,
+                    page: 1
+                };
+            }
+
+            if (payload && typeof payload === 'object') {
+                const items = Array.isArray(payload.items)
+                    ? payload.items
+                    : (Array.isArray(payload.customers)
+                        ? payload.customers
+                        : (Array.isArray(payload.data) ? payload.data : []));
+                return {
+                    ...payload,
+                    items,
+                    customers: items,
+                    total: Number(payload.total || items.length || 0),
+                    page: Number(payload.page || 1)
+                };
+            }
+
+            return {
+                items: [],
+                customers: [],
+                total: 0,
+                page: 1
+            };
+        });
     },
     getCustomerDetail(id) { return this.get('/customers/' + id); },
     createCustomer(data) { return this.post('/customers', data); },
     updateCustomer(id, data) { return this.put('/customers/' + id, data); },
-    getOverdueCustomers() { return this.get('/customers/overdue'); },
+    deleteCustomer(id, options) {
+        const customerId = encodeURIComponent(String(id || '').trim());
+        const deleteLinkedData = options && Object.prototype.hasOwnProperty.call(options, 'deleteLinkedData')
+            ? options.deleteLinkedData
+            : undefined;
+        const query = (deleteLinkedData === undefined || deleteLinkedData === null)
+            ? ''
+            : ('?deleteLinkedData=' + (deleteLinkedData ? '1' : '0'));
+        return this.del('/customers/' + customerId + query, options || {});
+    },
+    getOverdueCustomers(options) {
+        const minDaysCandidate = typeof options === 'number'
+            ? options
+            : Number(options?.minDays ?? options?.overdueDays ?? 40);
+        const minDays = Number.isFinite(minDaysCandidate) ? Math.max(0, Math.round(minDaysCandidate)) : 40;
+        return this.get('/customers/overdue?minDays=' + minDays);
+    },
+    getCustomerTrust(params) {
+        const q = new URLSearchParams(params || {}).toString();
+        return this.get('/customers/trust' + (q ? ('?' + q) : ''));
+    },
     getCustomerLedger(id) { return this.get('/customers/' + id + '/ledger'); },
     getCustomerPreferences(id) { return this.get('/customers/' + id + '/preferences'); },
     updateCustomerPreferences(id, data) { return this.put('/customers/' + id + '/preferences', data); },
@@ -131,20 +353,46 @@ const API = {
     // Subscriptions
     getSubscriptions(customerId) { return this.get('/subscriptions?customerId=' + customerId); },
     createSubscription(data) { return this.post('/subscriptions', data); },
-    changeSubscriptionStatus(id, status, reason) { return this.put('/subscriptions/' + id + '/status', { status, reason }); },
+    changeSubscriptionStatus(id, status, reason, effectiveDate) { return this.put('/subscriptions/' + id + '/status', { status, reason, effectiveDate }); },
+    updateSubscription(id, data) { return this.put('/subscriptions/' + id, data || {}); },
+    deleteSubscription(id, options) {
+        const subId = encodeURIComponent(String(id || '').trim());
+        return this.del('/subscriptions/' + subId, options || {});
+    },
+    restoreSubscription(id) {
+        const subId = encodeURIComponent(String(id || '').trim());
+        return this.post('/subscriptions/' + subId + '/restore', {});
+    },
 
     // Deliveries
     getDeliveries(params) {
-        // params: { date, shift, search, status }
+        // params: { date, shift, areaId, productId, marketingBy, customerId, deliveryUserId, search, status }
         const q = new URLSearchParams(params).toString();
         return this.get('/deliveries?' + q);
     },
-    markDeliveryDone(id, qty, notes) { return this.put('/deliveries/' + id + '/done', { qty, notes }); },
+    markDeliveryDone(id, qty, notes, options) {
+        const payload = { qty, notes };
+        if (options && typeof options === 'object') {
+            if (options.requestClarification !== undefined) {
+                payload.requestClarification = !!options.requestClarification;
+            }
+            if (options.clarificationNote !== undefined) {
+                payload.clarificationNote = options.clarificationNote;
+            }
+        }
+        return this.put('/deliveries/' + id + '/done', payload);
+    },
     skipDelivery(id, reason) { return this.put('/deliveries/' + id + '/skip', { reason }); },
     async generateDeliveries(date, shift) {
         return this.request('POST', '/deliveries/generate', { date, shift });
     },
-    getDeliverySummary(date) { return this.get('/deliveries/summary?date=' + date); },
+    getDeliverySummary(dateOrParams) {
+        const params = (dateOrParams && typeof dateOrParams === 'object' && !Array.isArray(dateOrParams))
+            ? { ...dateOrParams }
+            : { date: dateOrParams };
+        const q = new URLSearchParams(params || {}).toString();
+        return this.get('/deliveries/summary' + (q ? ('?' + q) : ''));
+    },
 
     // Billing
     async generateBills(month) {
@@ -169,12 +417,34 @@ const API = {
     getMasterSheetGrid(month, filters = {}, page = 1, pageSize = 50) {
         // If filters is a string (legacy call), treat it as productId
         const p = typeof filters === 'string' ? { productId: filters } : filters;
-        const params = { month, page, pageSize, ...p };
+        const params = { month, includeTrust: 0, ...p };
+        if (page !== undefined && page !== null) params.page = page;
+        if (pageSize !== undefined && pageSize !== null) params.pageSize = pageSize;
+        if (p && (p.noCache === 1 || p.noCache === true || String(p.noCache || '').toLowerCase() === 'true')) {
+            params.noCache = 1;
+        }
         const q = new URLSearchParams(params).toString();
         return this.get('/mastersheet/grid?' + q);
     },
-    getGridSummary(month) { return this.get('/mastersheet/summary?month=' + month); },
+    getGridSummary(month, options = {}) {
+        const params = { month };
+        if (options && options.overdueDays !== undefined) {
+            const overdueDays = Number(options.overdueDays);
+            if (Number.isFinite(overdueDays)) params.overdueDays = Math.max(0, Math.round(overdueDays));
+        }
+        if (options && (options.noCache === 1 || options.noCache === true || String(options.noCache || '').toLowerCase() === 'true')) {
+            params.noCache = 1;
+        }
+        const q = new URLSearchParams(params).toString();
+        return this.get('/mastersheet/summary?' + q);
+    },
     editGridCell(data) { return this.put('/mastersheet/cell', data); },
+    // Combined startup bundle — areas + users + products + summary + grid in one HTTP call
+    getAdminBoot(options = {}) {
+        const params = { month: options.month || new Date().toISOString().slice(0, 7) };
+        const q = new URLSearchParams(params).toString();
+        return this.get('/admin/boot?' + q);
+    },
 
     // Products & Areas
     getProducts() { return this.get('/products'); },
@@ -216,6 +486,13 @@ const API = {
     getUsers() { return this.get('/users'); },
     updateUser(email, data) { return this.put('/users/' + email, data); },
     createUser(data) { return this.post('/users', data); },
+    resetUserPassword(email, data) {
+        return this.post('/users/' + encodeURIComponent(String(email || '').trim()) + '/reset-password', data || {});
+    },
+    listUserPasswordResets(params) {
+        const q = new URLSearchParams(params || {}).toString();
+        return this.get('/users/password-resets' + (q ? ('?' + q) : ''));
+    },
 
     // Config
     getAllConfig() { return this.get('/config'); },
@@ -223,7 +500,100 @@ const API = {
 
     // Marketing
     getMarketingDashboard() { return this.get('/marketing/dashboard'); },
-    onboardCustomer(data) { return this.post('/marketing/onboard', data); },
+    async onboardCustomer(data) {
+        const payload = (data && typeof data === 'object') ? data : {};
+        const products = [];
+        if (Array.isArray(payload.products)) {
+            payload.products.forEach((p) => {
+                if (!p || !p.productId) return;
+                products.push({
+                    productId: p.productId,
+                    qty: p.qty ?? p.defaultQty,
+                    shift: p.shift,
+                    startDate: p.startDate,
+                    scheduleType: p.scheduleType ?? p.pattern,
+                    price: p.price
+                });
+            });
+        } else if (payload.productId) {
+            products.push({
+                productId: payload.productId,
+                qty: payload.qty ?? payload.defaultQty,
+                shift: payload.shift,
+                startDate: payload.startDate,
+                scheduleType: payload.scheduleType ?? payload.pattern,
+                price: payload.price
+            });
+        }
+
+        const customerPayload = {
+            customerId: payload.customerId ? String(payload.customerId).trim() : undefined,
+            name: payload.name,
+            mobile: payload.mobile,
+            address: payload.address,
+            areaId: payload.areaId,
+            subArea: payload.subArea,
+            deliveryUserId: payload.deliveryUserId,
+            marketingBy: payload.marketingBy,
+            status: payload.status,
+            paymentMode: payload.paymentMode,
+            initialBalance: Number(
+                payload.initialBalance ?? payload.prevBalance ?? payload.balance ?? 0
+            ) || 0,
+            lat: payload.lat,
+            lng: payload.lng,
+            housePhotoUrl: payload.housePhotoUrl,
+            email: payload.email
+        };
+
+        if (products.length) {
+            customerPayload.subscriptions = products.map((p) => ({
+                productId: p.productId,
+                defaultQty: Number(p.qty ?? 1) || 1,
+                shift: String(p.shift || 'MORNING').toUpperCase(),
+                startDate: p.startDate || null,
+                scheduleType: String(p.scheduleType || 'DAILY').toUpperCase(),
+                price: p.price === undefined || p.price === null || p.price === ''
+                    ? null
+                    : Number(p.price)
+            }));
+        }
+
+        // Reuse finalized admin onboarding base: create customer through /api/customers.
+        const created = await this.createCustomer(customerPayload);
+        if (created && created.pendingApproval) {
+            return {
+                ...created,
+                success: true,
+                subId: null,
+                subIds: []
+            };
+        }
+        const customerId = created?.customerId || customerPayload.customerId;
+
+        const subIds = [];
+        for (const p of products) {
+            const subRes = await this.createSubscription({
+                customerId,
+                productId: String(p.productId),
+                defaultQty: Number(p.qty ?? 1) || 1,
+                shift: String(p.shift || 'MORNING').toUpperCase(),
+                startDate: p.startDate || null,
+                scheduleType: String(p.scheduleType || 'DAILY').toUpperCase(),
+                price: p.price === undefined || p.price === null || p.price === ''
+                    ? null
+                    : Number(p.price)
+            });
+            if (subRes?.subId) subIds.push(subRes.subId);
+        }
+
+        return {
+            success: true,
+            customerId,
+            subId: subIds[0] || null,
+            subIds
+        };
+    },
     submitRequest(data) { return this.post('/marketing/request', data); },
     submitDeliveryRequest(data) { return this.post('/delivery/raise-request', data); },
     getMyRequests(search) { return this.get('/marketing/requests' + (search ? '?search=' + encodeURIComponent(search) : '')); },
@@ -308,56 +678,13 @@ const API = {
     updateCell(customerId, date, qty, productId, subscriptionId) {
         return this.put('/mastersheet/cell', { customerId, date, qty, productId, subscriptionId });
     },
-    backfillCells(date, rows, options = {}) {
-        return this.post('/mastersheet/backfill', {
-            date,
-            rows: Array.isArray(rows) ? rows : [],
-            atomic: options.atomic === true,
-            maxRows: options.maxRows
-        });
-    },
 
     // ═══════════════════════════════════════
     // NEW MODULE METHODS (Batch 1-3 endpoints)
     // ═══════════════════════════════════════
 
     // ── Auth Deep ──
-    getSessionInfo(options = {}) {
-        const forceRefresh = options && options.force === true;
-        const now = Date.now();
-        if (!forceRefresh && this.sessionCache.value && this.sessionCache.expiresAt > now) {
-            return Promise.resolve(this.sessionCache.value);
-        }
-        if (!forceRefresh) {
-            const persisted = this.readSessionCache(this.sessionCacheKey);
-            if (persisted && typeof persisted === 'object') {
-                this.sessionCache = { value: persisted, expiresAt: now + this.sessionCacheTtlMs, inflight: null };
-                return Promise.resolve(persisted);
-            }
-            if (this.sessionCache.inflight) return this.sessionCache.inflight;
-        }
-
-        const inflight = this.get('/auth/session')
-            .then((session) => {
-                const value = session && typeof session === 'object' ? session : { user: null, role: 'GUEST' };
-                const normalizedRole = String(value.role || (value.user && value.user.role) || 'GUEST').toUpperCase();
-                const normalized = { ...value, role: normalizedRole };
-                this.sessionCache = {
-                    value: normalized,
-                    expiresAt: Date.now() + this.sessionCacheTtlMs,
-                    inflight: null
-                };
-                this.writeSessionCache(this.sessionCacheKey, normalized, this.sessionCacheTtlMs);
-                this.roleCache = { value: normalizedRole, expiresAt: Date.now() + this.roleCacheTtlMs, inflight: null };
-                this.writeSessionCache(this.roleCacheKey, normalizedRole, this.roleCacheTtlMs);
-                return normalized;
-            })
-            .finally(() => {
-                this.sessionCache.inflight = null;
-            });
-        this.sessionCache.inflight = inflight;
-        return inflight;
-    },
+    getSessionInfo() { return this.get('/auth/session'); },
     getUserMap() { return this.get('/auth/user-map'); },
     checkRole(role) { return this.post('/auth/check-role', { role }); },
     checkPermission(permission) { return this.post('/auth/check-permission', { permission }); },
@@ -372,6 +699,19 @@ const API = {
 
     // ── Customer Portal ──
     portalLogin(token, customerId) { return this.post('/portal/login', { token, customerId }); },
+    getCustomerPortalShareLink(customerId, month) {
+        const params = new URLSearchParams();
+        if (month) params.set('month', String(month));
+        const q = params.toString();
+        return this.get('/portal/share-link/' + encodeURIComponent(String(customerId || '').trim()) + (q ? ('?' + q) : ''));
+    },
+    portalGetMonthSummary(customerId, month, portalToken) {
+        const params = new URLSearchParams();
+        if (month) params.set('month', String(month));
+        if (portalToken) params.set('portalToken', String(portalToken));
+        const q = params.toString();
+        return this.get('/portal/month-summary/' + encodeURIComponent(String(customerId || '').trim()) + (q ? ('?' + q) : ''));
+    },
     portalGetHistory(customerId, portalToken) {
         const q = portalToken ? ('?portalToken=' + encodeURIComponent(portalToken)) : '';
         return this.get('/portal/history/' + customerId + q);
@@ -387,27 +727,112 @@ const API = {
     updateSubscriptionSchedule(id, schedule) { return this.put('/subscriptions/' + id + '/schedule', schedule); },
     setCalendarOverride(id, data) { return this.post('/subscriptions/' + id + '/override', data); },
     skipDay(id, date, reason) { return this.post('/subscriptions/' + id + '/skip-day', { date, reason }); },
-    pauseDateRange(id, startDate, endDate) { return this.post('/subscriptions/' + id + '/pause-range', { startDate, endDate }); },
+    pauseDateRange(id, startDate, endDate, reason) { return this.post('/subscriptions/' + id + '/pause-range', { startDate, endDate, reason }); },
     bulkCalendarUpdate(id, updates) { return this.post('/subscriptions/' + id + '/bulk-update', { updates }); },
     editDayQty(id, date, qty, reason) { return this.put('/subscriptions/' + id + '/day-qty', { date, qty, reason }); },
     removeCalendarOverride(id, date) { return this.del('/subscriptions/' + id + '/override/' + date); },
+    setSubscriptionDeliveryAssignee(id, deliveryUserId) {
+        return this.put('/subscriptions/' + id + '/delivery-assignee', { deliveryUserId });
+    },
+    setSubscriptionDeliveryAssigneeForDate(id, date, deliveryUserId) {
+        return this.put('/subscriptions/' + id + '/delivery-assignee/day', { date, deliveryUserId });
+    },
     getCustomerCalendar(customerId, month) { return this.get('/subscriptions/calendar/' + customerId + '?month=' + (month || '')); },
     computeCostImpact(id, changes) { return this.post('/subscriptions/' + id + '/cost-impact', changes); },
 
     // ── Delivery Boy Extras ──
     getMyRoute(date, shift) { return this.get('/delivery/my-route?date=' + (date || '') + '&shift=' + (shift || '')); },
-    markAllDeliveriesDone(date, shift) { return this.post('/deliveries/mark-all-done', { date, shift }); },
-    updateDeliveryQty(id, qty) { return this.put('/deliveries/' + id + '/qty', { qty }); },
+    markAllDeliveriesDone(date, shift, options) {
+        const payload = { date, shift };
+        if (options && typeof options === 'object') {
+            if (options.requestClarification !== undefined) {
+                payload.requestClarification = !!options.requestClarification;
+            }
+            if (options.clarificationNote !== undefined) {
+                payload.clarificationNote = options.clarificationNote;
+            }
+            if (options.deliveryUserId !== undefined) {
+                payload.deliveryUserId = options.deliveryUserId;
+            }
+            if (options.areaId !== undefined) {
+                payload.areaId = options.areaId;
+            }
+            if (options.productId !== undefined) {
+                payload.productId = options.productId;
+            }
+            if (options.marketingBy !== undefined) {
+                payload.marketingBy = options.marketingBy;
+            }
+            if (options.customerId !== undefined) {
+                payload.customerId = options.customerId;
+            }
+            if (options.search !== undefined) {
+                payload.search = options.search;
+            }
+        }
+        return this.post('/deliveries/mark-all-done', payload);
+    },
+    updateDeliveryQty(id, qty, notes) {
+        const payload = { qty };
+        if (notes !== undefined) payload.notes = notes;
+        return this.put('/deliveries/' + id + '/qty', payload);
+    },
     getMyDashboardStats() { return this.get('/delivery/dashboard'); },
     getMyDutyStatus() { return this.get('/delivery/duty-status'); },
     getMyPendingBills() { return this.get('/delivery/pending-bills'); },
     getMyNotifications() { return this.get('/delivery/notifications'); },
     getMyActivityLog() { return this.get('/delivery/activity-log'); },
+    getDeliveryClarifications(status, date, limit) {
+        const q = new URLSearchParams({
+            ...(status ? { status } : {}),
+            ...(date ? { date } : {}),
+            ...(limit ? { limit } : {})
+        }).toString();
+        return this.get('/delivery/clarifications' + (q ? ('?' + q) : ''));
+    },
+    respondDeliveryClarification(requestId, response, status) {
+        return this.put('/delivery/clarifications/' + encodeURIComponent(requestId) + '/respond', { response, status });
+    },
 
     // ── Billing Extras ──
     approvePayment(id) { return this.put('/billing/payments/' + id + '/approve'); },
     closeMonthlyBill(month) { return this.put('/billing/close', { month }); },
     generateBillingSnapshot(month) { return this.post('/billing/snapshot', { month }); },
+    getMonthWorkflowStatus(month) {
+        return this.get('/admin/month-workflow/status?month=' + encodeURIComponent(String(month || '').trim()));
+    },
+    reopenMonthForAdjustments(month, reason) {
+        return this.post('/admin/month-workflow/reopen', {
+            month: String(month || '').trim(),
+            reason: reason || ''
+        });
+    },
+    recloseMonthAfterAdjustments(month, options) {
+        const payload = {
+            month: String(month || '').trim(),
+            regenerateBills: options?.regenerateBills !== false,
+            snapshot: options?.snapshot !== false,
+            reason: options?.reason || ''
+        };
+        return this.post('/admin/month-workflow/reclose', payload);
+    },
+    getMonthlyAccountabilityReport(month, auditLimit) {
+        const params = new URLSearchParams({
+            month: String(month || '').trim(),
+            ...(auditLimit ? { auditLimit: String(auditLimit) } : {})
+        }).toString();
+        return this.get('/admin/accountability/report' + (params ? ('?' + params) : ''));
+    },
+    async downloadMonthlyAccountabilityCsv(month, auditLimit) {
+        const params = new URLSearchParams({
+            month: String(month || '').trim(),
+            format: 'csv',
+            ...(auditLimit ? { auditLimit: String(auditLimit) } : {})
+        }).toString();
+        const csvText = await this.get('/admin/accountability/report?' + params);
+        downloadTextAsFile(String(csvText || ''), 'accountability_' + String(month || 'report') + '.csv', 'text/csv');
+        return { success: true };
+    },
 
     // ── MasterSheet Extras ──
     exportExcel(month) { return this.get('/mastersheet/export-excel?month=' + (month || '')); },
@@ -423,12 +848,28 @@ const API = {
     getConfigValue(key) { return this.get('/config/' + key); },
     setConfigValue(key, value) { return this.put('/config/' + key, { value }); },
     getAdminInitData() { return this.get('/admin/init-data'); },
+    getAdminDateDetail(params) {
+        const q = new URLSearchParams(params || {}).toString();
+        return this.get('/admin/date-detail' + (q ? ('?' + q) : ''));
+    },
     getDeliveryUsers() { return this.get('/users/delivery'); },
     getMarketingUsers() { return this.get('/users/marketing'); },
 
     // ── Route Extras ──
     getRouteAnalytics(month) { return this.get('/routes/analytics?month=' + (month || '')); },
     assignDeliveryBoyToArea(data) { return this.post('/routes/assign', data); },
+    getAreaProductAssignments(params) {
+        const q = new URLSearchParams(params || {}).toString();
+        return this.get('/routes/area-product-assignments' + (q ? ('?' + q) : ''));
+    },
+    upsertAreaProductAssignment(data) { return this.post('/routes/area-product-assign', data); },
+    bulkUpsertAreaProductAssignments(items, options = {}) {
+        return this.post('/routes/area-product-assign/bulk', {
+            items: Array.isArray(items) ? items : [],
+            replaceArea: !!options.replaceArea,
+            areaId: options.areaId || ''
+        });
+    },
 
     // ── WhatsApp Extras ──
     sendWhatsAppMessage(to, message) { return this.post('/whatsapp/send', { to, message }); },
@@ -564,12 +1005,30 @@ const API = {
     // ── Requests & Approvals (6) ──
     getRequestReasons(type) { return this.get('/requests/reasons?type=' + (type || '')); },
     createDispute(data) { return this.post('/requests/dispute', data); },
-    listPendingRequests(search) { return this.get('/requests/pending' + (search ? '?search=' + encodeURIComponent(search) : '')); },
+    listPendingRequests(params) {
+        if (typeof params === 'string') {
+            return this.get('/requests/pending' + (params ? '?search=' + encodeURIComponent(params) : ''));
+        }
+        const q = new URLSearchParams(params || {}).toString();
+        return this.get('/requests/pending' + (q ? ('?' + q) : ''));
+    },
     getPendingRequestCounts() { return this.get('/requests/pending-counts'); },
     approveRequest(id) { return this.put('/requests/' + id + '/approve'); },
     rejectRequest(id, reason) { return this.put('/requests/' + id + '/reject', { reason }); },
 
     // ── Reconciliation (8) ──
+    // ── Commission / Bonus ──
+    generateCommission(month, amountPerCustomer) {
+        return this.post('/commission/generate', { month, amountPerCustomer });
+    },
+    addBonusEntry(data) { return this.post('/commission/bonus', data || {}); },
+    updateCommissionStatus(entryId, status) {
+        return this.put('/commission/' + encodeURIComponent(String(entryId || '').trim()) + '/status', { status });
+    },
+    getCommissionSummary(params) {
+        const q = new URLSearchParams(params || {}).toString();
+        return this.get('/commission/summary' + (q ? ('?' + q) : ''));
+    },
     detectBankFormat(headers) { return this.post('/reconciliation/detect-format', { headers }); },
     parseStatement(data, format) { return this.post('/reconciliation/parse', { data, format }); },
     matchPayments(transactions) { return this.post('/reconciliation/match', { transactions }); },
@@ -584,11 +1043,15 @@ const API = {
     validateImportRows(rows, entityType) { return this.post('/smart-import/validate', { rows, entityType }); },
     detectNewEntities(rows, entityType) { return this.post('/smart-import/detect-new', { rows, entityType }); },
     autoCreatePendingEntities(entities, entityType) { return this.post('/smart-import/auto-create', { entities, entityType }); },
-    detectSpellingDuplicates(names) { return this.post('/smart-import/detect-duplicates', { names }); },
+    detectSpellingDuplicates(names, entityType) { return this.post('/smart-import/detect-duplicates', { names, entityType }); },
     mergeEntityNames(sourceId, targetId, entityType) { return this.post('/smart-import/merge', { sourceId, targetId, entityType }); },
     propagateNameCorrection(oldName, newName, entityType) { return this.post('/smart-import/propagate-correction', { oldName, newName, entityType }); },
     finalizePendingEntity(id) { return this.put('/smart-import/finalize/' + id); },
-    commitImport(rows, entityType) { return this.post('/smart-import/commit', { rows, entityType }); },
+    commitImport(rows, entityType, options = {}) {
+        const payload = { rows, entityType };
+        if (options && typeof options === 'object' && options.approval) payload.approval = options.approval;
+        return this.post('/smart-import/commit', payload);
+    },
     getImportPreview(rows) { return this.post('/smart-import/preview', { rows }); },
     resolveImportError(index, resolution) { return this.put('/smart-import/resolve-error/' + index, resolution); },
     bulkResolveErrors(resolutions) { return this.post('/smart-import/bulk-resolve', { resolutions }); },
@@ -598,10 +1061,13 @@ const API = {
 
     // ── QR / UPI (5) ──
     getQRConfig() { return this.get('/qr/config'); },
+    updateQRConfig(data) { return this.put('/qr/config', data); },
     getUPIDeepLink(customerId, amount, note) { return this.post('/qr/upi-link', { customerId, amount, note }); },
     generateQRCode(customerId, amount, month) { return this.post('/qr/generate', { customerId, amount, month }); },
     getCustomerQRCode(id) { return this.get('/qr/customer/' + id); },
-    generateBulkQRCodes(customerIds) { return this.post('/qr/bulk', { customerIds }); },
+    generateBulkQRCodes(customerIds, month) {
+        return this.post('/qr/bulk', { customerIds, month });
+    },
 
     // ── Backup (4) ──
     autoBackup() { return this.post('/backup/auto'); },
@@ -614,7 +1080,19 @@ const API = {
     logDutyEnd(user) { return this.post('/attendance/duty-end', { user }); },
     listAttendance(date) { return this.get('/attendance?date=' + (date || '')); },
     getAdminNotifications(limit) { return this.get('/attendance/notifications?limit=' + (limit || 50)); },
-    generateMonthlySalary(month) { return this.post('/attendance/salary', { month }); },
+    generateMonthlySalary(monthOrPayload) {
+        const payload = (monthOrPayload && typeof monthOrPayload === 'object' && !Array.isArray(monthOrPayload))
+            ? monthOrPayload
+            : { month: monthOrPayload };
+        return this.post('/attendance/salary', payload);
+    },
+    getAttendanceSalaryHistory(params) {
+        const q = new URLSearchParams(params || {}).toString();
+        return this.get('/attendance/salary/history' + (q ? ('?' + q) : ''));
+    },
+    getAttendanceSalaryRun(runId) {
+        return this.get('/attendance/salary/' + encodeURIComponent(String(runId || '').trim()));
+    },
     logWhatsAppEvent(data) { return this.post('/attendance/whatsapp-event', data); },
 
     // ── Admin Monitor (1) ──
@@ -634,6 +1112,12 @@ const API = {
     getAdminEtaTelemetry(params) {
         const q = new URLSearchParams(params || {}).toString();
         return this.get('/admin/eta-telemetry' + (q ? ('?' + q) : ''));
+    },
+    getIntegrationCutover() {
+        return this.get('/admin/integration/cutover');
+    },
+    updateIntegrationCutover(payload) {
+        return this.put('/admin/integration/cutover', payload || {});
     },
     getEtaModelStats(days, driverId) {
         const q = new URLSearchParams({ ...(days ? { days: String(days) } : {}), ...(driverId ? { driverId } : {}) }).toString();
@@ -657,6 +1141,15 @@ const API = {
     },
     selfServicePauseSubscription(subId, startDate, endDate, reason) {
         return this.post('/customer/self-service/subscriptions/' + subId + '/pause', { startDate, endDate, reason });
+    },
+    listSelfServicePauseRequests(status, month, customerId, limit) {
+        const q = new URLSearchParams({
+            ...(status ? { status } : {}),
+            ...(month ? { month } : {}),
+            ...(customerId ? { customerId } : {}),
+            ...(limit ? { limit } : {})
+        }).toString();
+        return this.get('/customer/self-service/pause-requests' + (q ? ('?' + q) : ''));
     },
     selfServiceResumeSubscription(subId, resumeDate) {
         return this.post('/customer/self-service/subscriptions/' + subId + '/resume', { resumeDate });
@@ -710,28 +1203,5 @@ const API = {
     ocrParseOrder(data) { return this.post('/customer/self-service/orders/ocr', data); }
 };
 
-// Keep helper/cache methods callable but out of public API contract scans.
-Object.defineProperties(API, {
-    readSessionCache: {
-        value: API.readSessionCache,
-        writable: true,
-        configurable: true,
-        enumerable: false
-    },
-    writeSessionCache: {
-        value: API.writeSessionCache,
-        writable: true,
-        configurable: true,
-        enumerable: false
-    },
-    clearAuthCache: {
-        value: API.clearAuthCache,
-        writable: true,
-        configurable: true,
-        enumerable: false
-    }
-});
-
 // Make globally available
 window.API = API;
-

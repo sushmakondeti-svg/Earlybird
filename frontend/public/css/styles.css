@@ -59,6 +59,29 @@ body {
   gap: 8px
 }
 
+.eb-brand-link {
+  cursor: pointer;
+  user-select: none;
+}
+
+.eb-brand-link:focus {
+  outline: 2px solid rgba(99, 102, 241, .8);
+  outline-offset: 2px;
+}
+
+.eb-logo-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.eb-logo-text {
+  display: inline-flex;
+  align-items: center;
+}
+
 .app-header .logo span {
   font-size: 11px;
   color: #94a3b8;

@@ -1,0 +1,320 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EarlyBird - Customer Portal</title>
+<link rel="stylesheet" href="/css/styles.css">
+  <style>
+    .top{position:sticky;top:0;z-index:40;background:linear-gradient(135deg,#4f46e5,#1d4ed8);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .title{font-weight:700;font-size:16px}.meta{font-size:11px;opacity:.9}
+    .wrap{max-width:980px;margin:0 auto;padding:14px 16px 84px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:10px 0 14px}
+    .k{background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px}.k .l{font-size:10px;color:var(--muted);text-transform:uppercase;font-weight:600}.k .v{font-size:20px;font-weight:700;margin-top:4px}
+    .pill{display:inline-flex;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+    .po{background:#fff7ed;color:#c2410c}.pg{background:#dcfce7;color:#166534}.pr{background:#e2e8f0;color:#334155}
+    .tw{overflow-x:auto}.mono{font-family:var(--mono);font-size:12px}.act{display:flex;gap:6px;flex-wrap:wrap}.hide{display:none!important}
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <div class="title">EarlyBird Customer Portal</div>
+      <div class="meta" id="userLine">Loading session...</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <a class="btn bm" href="/" style="text-decoration:none">Home</a>
+      <button class="btn bs" onclick="Auth.signOut()">Sign Out</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="C" id="scopeCard">
+      <h3>Customer Scope</h3>
+      <div class="fg" style="margin-bottom:0">
+        <div class="fi" id="scopeInputWrap">
+          <label>Customer ID (Admin/Marketing)</label>
+          <input id="scopeCustomerId" placeholder="CUST001">
+        </div>
+        <div class="fi" style="justify-content:flex-end">
+          <button class="btn bp" onclick="reloadAll()">Load</button>
+        </div>
+      </div>
+      <div class="muted" id="scopeHint"></div>
+    </div>
+
+    <div class="grid">
+      <div class="k"><div class="l">Unread Notifications</div><div class="v" id="kUnread">0</div></div>
+      <div class="k"><div class="l">Open Tickets</div><div class="v" id="kTickets">0</div></div>
+      <div class="k"><div class="l">Active Mandates</div><div class="v" id="kMandates">0</div></div>
+      <div class="k"><div class="l">Subscriptions</div><div class="v" id="kSubs">0</div></div>
+    </div>
+
+    <div class="C">
+      <h3>Profile and ETA</h3>
+      <div class="fg">
+        <div class="fi"><label>Customer ID</label><input id="pCustomerId" readonly></div>
+        <div class="fi"><label>Name</label><input id="pName" readonly></div>
+        <div class="fi"><label>Email</label><input id="pEmail" readonly></div>
+        <div class="fi"><label>Mobile</label><input id="pMobile" readonly></div>
+        <div class="fi" style="grid-column:1/-1"><label>Address</label><input id="pAddress" readonly></div>
+      </div>
+      <div class="C" style="margin-bottom:0;padding:12px">
+        <h3 style="margin-bottom:8px">Live ETA</h3>
+        <div id="etaBlock" class="muted">No ETA loaded yet.</div>
+      </div>
+    </div>
+
+    <div class="C">
+      <h3>Subscription Actions</h3>
+      <div class="fg">
+        <div class="fi"><label>Subscription</label><select id="subSelect"></select></div>
+        <div class="fi"><label>Pause Start</label><input id="pauseStart" type="date"></div>
+        <div class="fi"><label>Pause End</label><input id="pauseEnd" type="date"></div>
+        <div class="fi"><label>Resume Date</label><input id="resumeDate" type="date"></div>
+        <div class="fi"><label>Skip Date</label><input id="skipDate" type="date"></div>
+        <div class="fi" style="grid-column:1/-1"><label>Reason</label><input id="subReason" placeholder="Optional reason"></div>
+      </div>
+      <div class="act" style="margin-bottom:10px">
+        <button class="btn bw" onclick="pauseSelectedSub()">Pause Range</button>
+        <button class="btn bg" onclick="resumeSelectedSub()">Resume</button>
+        <button class="btn bm" onclick="skipSelectedSub()">Skip Day</button>
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Sub ID</th><th>Product</th><th>Shift</th><th>Qty</th><th>Status</th></tr></thead>
+          <tbody id="subsTable"><tr><td colspan="5" class="muted">No subscriptions loaded.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="C">
+      <h3>Address Change Request</h3>
+      <div class="fg">
+        <div class="fi" style="grid-column:1/-1"><label>New Address</label><textarea id="newAddress" rows="2" placeholder="Enter new delivery address"></textarea></div>
+        <div class="fi"><label>Latitude (Optional)</label><input id="newLat" type="number" step="any" placeholder="12.9716"></div>
+        <div class="fi"><label>Longitude (Optional)</label><input id="newLng" type="number" step="any" placeholder="77.5946"></div>
+        <div class="fi"><label>Note (Optional)</label><input id="newAddrNote" placeholder="Landmark, gate code, etc."></div>
+      </div>
+      <button class="btn bp" onclick="submitAddressChange()">Submit Address Change</button>
+    </div>
+
+    <div class="C">
+      <h3>Support Tickets</h3>
+      <div class="fg">
+        <div class="fi"><label>Category</label><select id="ticketCategory"><option value="GENERAL">GENERAL</option><option value="DELIVERY">DELIVERY</option><option value="BILLING">BILLING</option><option value="PRODUCT">PRODUCT</option></select></div>
+        <div class="fi"><label>Priority</label><select id="ticketPriority"><option value="LOW">LOW</option><option value="MEDIUM" selected>MEDIUM</option><option value="HIGH">HIGH</option></select></div>
+        <div class="fi" style="grid-column:1/-1"><label>Subject</label><input id="ticketSubject" placeholder="Issue summary"></div>
+        <div class="fi" style="grid-column:1/-1"><label>Description</label><textarea id="ticketDescription" rows="3" placeholder="Describe the issue"></textarea></div>
+      </div>
+      <button class="btn bp" onclick="createTicket()">Create Ticket</button>
+      <div class="tw" style="margin-top:10px">
+        <table>
+          <thead><tr><th>Ticket</th><th>Subject</th><th>Priority</th><th>Status</th><th>Updated</th></tr></thead>
+          <tbody id="ticketsTable"><tr><td colspan="5" class="muted">No tickets loaded.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="C">
+      <h3>Payment Intents</h3>
+      <div class="fg">
+        <div class="fi"><label>Amount</label><input id="intentAmount" type="number" min="1" step="0.01" placeholder="500"></div>
+        <div class="fi"><label>Month</label><input id="intentMonth" type="month"></div>
+        <div class="fi"><label>Provider</label><select id="intentProvider"><option value="UPI">UPI</option><option value="CARD">CARD</option><option value="BANK">BANK</option><option value="NETBANKING">NETBANKING</option></select></div>
+      </div>
+      <button class="btn bg" onclick="createIntent()">Create Payment Intent</button>
+      <div class="tw" style="margin-top:10px">
+        <table>
+          <thead><tr><th>Intent</th><th>Month</th><th>Amount</th><th>Provider</th><th>Status</th><th>Created</th></tr></thead>
+          <tbody id="intentsTable"><tr><td colspan="6" class="muted">No intents loaded.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="C">
+      <h3>Autopay Mandates</h3>
+      <div class="fg">
+        <div class="fi"><label>Provider</label><select id="mandateProvider"><option value="UPI">UPI</option><option value="BANK">BANK</option></select></div>
+        <div class="fi"><label>UPI VPA (Optional)</label><input id="mandateVpa" placeholder="name@bank"></div>
+        <div class="fi"><label>Max Amount</label><input id="mandateMaxAmount" type="number" min="1" step="0.01" placeholder="2000"></div>
+        <div class="fi"><label>Frequency</label><select id="mandateFreq"><option value="MONTHLY">MONTHLY</option><option value="WEEKLY">WEEKLY</option></select></div>
+        <div class="fi"><label>Start Date (Optional)</label><input id="mandateStart" type="date"></div>
+      </div>
+      <button class="btn bp" onclick="createMandate()">Create Mandate</button>
+      <div class="tw" style="margin-top:10px">
+        <table>
+          <thead><tr><th>Mandate</th><th>Provider</th><th>Max</th><th>Status</th><th>Last Charge</th><th>Actions</th></tr></thead>
+          <tbody id="mandatesTable"><tr><td colspan="6" class="muted">No mandates loaded.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="C">
+      <h3>Notifications</h3>
+      <div class="fg">
+        <div class="fi"><label>Status Filter</label><select id="notifStatus" onchange="loadNotifications()"><option value="">ALL</option><option value="UNREAD">UNREAD</option><option value="READ">READ</option></select></div>
+        <div class="fi"><label>Limit</label><input id="notifLimit" type="number" min="1" max="200" value="50" onchange="loadNotifications()"></div>
+        <div class="fi" style="justify-content:flex-end"><button class="btn bw" onclick="markAllNotificationsRead()">Mark All Read</button></div>
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Type</th><th>Title</th><th>Message</th><th>Status</th><th>Created</th><th>Action</th></tr></thead>
+          <tbody id="notificationsTable"><tr><td colspan="6" class="muted">No notifications loaded.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="ta" id="toasts"></div>
+  </div>
+
+  <script src="/vendor/firebase-app-compat.js"></script>
+  <script src="/vendor/firebase-auth-compat.js"></script>
+  <script src="/js/api.js?v=3"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/utils.js"></script>
+<script src="/js/route-manifest.js"></script>
+<script src="/js/route-guard.js"></script>
+<script src="/js/ui/page-actions.js"></script>
+<script src="/js/ui/header-shell.js"></script>
+<script src="/js/page-bootstrap.js"></script>
+
+  <script>
+    const ST={role:'',profile:null,subscriptions:[],tickets:[],intents:[],mandates:[]};
+    function val(id){const e=$(id);return e?String(e.value||'').trim():'';}
+    function isoDate(d){if(!d)return '-';const t=new Date(d);return Number.isNaN(t.getTime())?String(d):t.toLocaleString();}
+    function scopedCustomerId(){return val('scopeCustomerId')||'';}
+    function customerArg(){return ST.role==='CUSTOMER'?'':scopedCustomerId();}
+
+    function renderProfile(){
+      const p=ST.profile||{};$('pCustomerId').value=p.customerId||'';$('pName').value=p.name||'';$('pEmail').value=p.email||'';$('pMobile').value=p.mobile||'';$('pAddress').value=p.address||'';
+      if(ST.role!=='CUSTOMER'&&p.customerId&&!scopedCustomerId())$('scopeCustomerId').value=p.customerId;
+      $('scopeHint').textContent=ST.role==='CUSTOMER'?'Customer session is auto-scoped by your login identity.':'Provide customer ID to view or operate self-service as admin/marketing.';
+    }
+
+    function renderEta(eta){
+      if(!eta||!eta.etaAvailable){$('etaBlock').innerHTML='<span class="muted">No active delivery ETA available.</span>';return;}
+      const e=eta.etaMinutes===null||eta.etaMinutes===undefined?'NA':String(eta.etaMinutes)+' min';
+      $('etaBlock').innerHTML='<div><b>Status:</b> '+esc(eta.status||'UNKNOWN')+'</div><div><b>ETA:</b> '+esc(e)+'</div><div><b>Expected At:</b> '+esc(eta.expectedAt?isoDate(eta.expectedAt):'-')+'</div><div><b>Updated:</b> '+esc(eta.updatedAt?isoDate(eta.updatedAt):'-')+'</div><div><b>Note:</b> '+esc(eta.note||'-')+'</div>';
+    }
+
+    function renderSubscriptions(){
+      const rows=ST.subscriptions||[];$('kSubs').textContent=String(rows.length);
+      let o='<option value="">Select subscription...</option>';rows.forEach((s)=>{o+='<option value="'+esc(s.subId||'')+'">'+esc((s.subId||'-')+' - '+(s.productName||s.productId||''))+'</option>';});$('subSelect').innerHTML=o;
+      if(!rows.length){$('subsTable').innerHTML='<tr><td colspan="5" class="muted">No subscriptions found.</td></tr>';return;}
+      let h='';rows.forEach((s)=>{const st=String(s.status||'').toUpperCase();const c=st==='ACTIVE'?'pg':'po';h+='<tr><td class="mono">'+esc(s.subId||'-')+'</td><td>'+esc(s.productName||s.productId||'-')+'</td><td>'+esc(s.shift||'-')+'</td><td>'+esc(String(s.defaultQty??s.qty??'-'))+'</td><td><span class="pill '+c+'">'+esc(st||'UNKNOWN')+'</span></td></tr>';});
+      $('subsTable').innerHTML=h;
+    }
+
+    function renderTickets(){
+      const rows=ST.tickets||[];$('kTickets').textContent=String(rows.filter((t)=>String(t.status||'').toUpperCase()==='OPEN').length);
+      if(!rows.length){$('ticketsTable').innerHTML='<tr><td colspan="5" class="muted">No tickets found.</td></tr>';return;}
+      let h='';rows.forEach((t)=>{const st=String(t.status||'').toUpperCase();const c=st==='OPEN'?'po':'pr';h+='<tr><td class="mono">'+esc(t.ticketId||'-')+'</td><td>'+esc(t.subject||'-')+'</td><td>'+esc(t.priority||'-')+'</td><td><span class="pill '+c+'">'+esc(st||'NA')+'</span></td><td>'+esc(isoDate(t.updatedAt||t.createdAt))+'</td></tr>';});
+      $('ticketsTable').innerHTML=h;
+    }
+    function renderIntents(){
+      const rows=ST.intents||[];
+      if(!rows.length){$('intentsTable').innerHTML='<tr><td colspan="6" class="muted">No payment intents found.</td></tr>';return;}
+      let h='';rows.forEach((r)=>{h+='<tr><td class="mono">'+esc(r.intentId||'-')+'</td><td>'+esc(r.month||'-')+'</td><td>'+esc(String(r.amount||0))+' '+esc(r.currency||'INR')+'</td><td>'+esc(r.provider||'-')+'</td><td>'+esc(r.status||'-')+'</td><td>'+esc(isoDate(r.createdAt))+'</td></tr>';});
+      $('intentsTable').innerHTML=h;
+    }
+
+    function renderMandates(){
+      const rows=ST.mandates||[];$('kMandates').textContent=String(rows.filter((m)=>String(m.status||'').toUpperCase()==='ACTIVE').length);
+      if(!rows.length){$('mandatesTable').innerHTML='<tr><td colspan="6" class="muted">No mandates found.</td></tr>';return;}
+      let h='';
+      rows.forEach((m)=>{
+        const st=String(m.status||'').toUpperCase();
+        let a='';
+        if(st!=='ACTIVE'&&st!=='REVOKED')a+='<button class="btn bg" style="padding:4px 8px;font-size:11px" onclick="activateMandate(\''+String(m.mandateId||'').replace(/'/g,'&#39;')+'\')">Activate</button>';
+        if(st!=='REVOKED')a+='<button class="btn bw" style="padding:4px 8px;font-size:11px" onclick="revokeMandate(\''+String(m.mandateId||'').replace(/'/g,'&#39;')+'\')">Revoke</button>';
+        if(!a)a='<span class="muted">-</span>';
+        h+='<tr><td class="mono">'+esc(m.mandateId||'-')+'</td><td>'+esc(m.provider||'-')+'</td><td>'+esc(String(m.maxAmount||0))+'</td><td>'+esc(st||'-')+'</td><td>'+esc(m.lastChargeStatus?(m.lastChargeStatus+' @ '+isoDate(m.lastChargeAt)):'-')+'</td><td>'+a+'</td></tr>';
+      });
+      $('mandatesTable').innerHTML=h;
+    }
+
+    function renderNotifications(payload){
+      const rows=Array.isArray(payload&&payload.items)?payload.items:[];$('kUnread').textContent=String(Number(payload&&payload.unreadCount||0));
+      if(!rows.length){$('notificationsTable').innerHTML='<tr><td colspan="6" class="muted">No notifications found.</td></tr>';return;}
+      let h='';rows.forEach((n)=>{const st=String(n.status||'UNREAD').toUpperCase();const c=st==='READ'?'pr':'po';const a=st==='READ'?'<span class="muted">Read</span>':'<button class="btn bm" style="padding:4px 8px;font-size:11px" onclick="markNotificationRead(\''+String(n.notificationId||'').replace(/'/g,'&#39;')+'\')">Mark Read</button>';h+='<tr><td>'+esc(n.type||'-')+'</td><td>'+esc(n.title||'-')+'</td><td>'+esc(n.message||'-')+'</td><td><span class="pill '+c+'">'+esc(st)+'</span></td><td>'+esc(isoDate(n.createdAt))+'</td><td>'+a+'</td></tr>';});
+      $('notificationsTable').innerHTML=h;
+    }
+
+    async function loadProfileAndSubscriptions(){
+      ST.profile=await API.getSelfServiceProfile(customerArg()||undefined);renderProfile();
+      if(!ST.profile||!ST.profile.customerId){ST.subscriptions=[];renderSubscriptions();return;}
+      const subs=await API.getSubscriptions(ST.profile.customerId);ST.subscriptions=Array.isArray(subs)?subs:[];renderSubscriptions();
+    }
+    async function loadEta(){renderEta(await API.getMyEta(customerArg()||undefined));}
+    async function loadTickets(){const r=await API.listSupportTickets('',customerArg()||undefined);ST.tickets=Array.isArray(r)?r:[];renderTickets();}
+    async function loadIntents(){const r=await API.listPaymentIntents(customerArg()||undefined);ST.intents=Array.isArray(r)?r:[];renderIntents();}
+    async function loadMandates(){const r=await API.listAutopayMandates(customerArg()||undefined);ST.mandates=Array.isArray(r)?r:[];renderMandates();}
+
+    async function loadNotifications(){
+      try{const st=val('notifStatus')||undefined;const lim=Number(val('notifLimit')||50);const data=await API.listSelfServiceNotifications(st,lim,customerArg()||undefined);renderNotifications(data||{items:[],unreadCount:0});}
+      catch(e){toast(e.message||'Unable to load notifications','er');}
+    }
+
+    async function reloadAll(){
+      try{await loadProfileAndSubscriptions();await Promise.all([loadEta(),loadTickets(),loadIntents(),loadMandates(),loadNotifications()]);toast('Customer portal data refreshed','ok');}
+      catch(e){console.error(e);toast(e.message||'Unable to load customer data','er');}
+    }
+
+    function selectedSubId(){return val('subSelect');}
+    async function pauseSelectedSub(){const id=selectedSubId(),s=val('pauseStart'),e=val('pauseEnd');if(!id||!s||!e){toast('Select subscription and pause dates','er');return;}try{await API.selfServicePauseSubscription(id,s,e,val('subReason'));toast('Subscription paused','ok');await reloadAll();}catch(err){toast(err.message||'Pause failed','er');}}
+    async function resumeSelectedSub(){const id=selectedSubId();if(!id){toast('Select a subscription','er');return;}const d=val('resumeDate')||new Date().toISOString().slice(0,10);try{await API.selfServiceResumeSubscription(id,d);toast('Subscription resumed','ok');await reloadAll();}catch(err){toast(err.message||'Resume failed','er');}}
+    async function skipSelectedSub(){const id=selectedSubId(),d=val('skipDate');if(!id||!d){toast('Select subscription and skip date','er');return;}try{await API.selfServiceSkipDay(id,d,val('subReason'));toast('Delivery skipped for selected day','ok');await reloadAll();}catch(err){toast(err.message||'Skip day failed','er');}}
+
+    async function submitAddressChange(){
+      const a=val('newAddress');if(!a){toast('New address is required','er');return;}
+      try{await API.selfServiceAddressChange(a,val('newLat')||undefined,val('newLng')||undefined,val('newAddrNote')||undefined);toast('Address change request submitted','ok');$('newAddress').value='';$('newLat').value='';$('newLng').value='';$('newAddrNote').value='';await loadNotifications();}
+      catch(e){toast(e.message||'Address change failed','er');}
+    }
+
+    async function createTicket(){
+      const subject=val('ticketSubject'),description=val('ticketDescription');
+      if(!subject||!description){toast('Subject and description are required','er');return;}
+      try{await API.createSupportTicket({customerId:customerArg()||undefined,category:val('ticketCategory')||'GENERAL',priority:val('ticketPriority')||'MEDIUM',subject,description});toast('Support ticket created','ok');$('ticketSubject').value='';$('ticketDescription').value='';await Promise.all([loadTickets(),loadNotifications()]);}
+      catch(e){toast(e.message||'Ticket creation failed','er');}
+    }
+
+    async function createIntent(){
+      const amount=Number(val('intentAmount')||0);if(!Number.isFinite(amount)||amount<=0){toast('Amount must be greater than 0','er');return;}
+      try{await API.createPaymentIntent({customerId:customerArg()||undefined,amount,month:val('intentMonth')||new Date().toISOString().slice(0,7),provider:val('intentProvider')||'UPI'});toast('Payment intent created','ok');$('intentAmount').value='';await Promise.all([loadIntents(),loadNotifications()]);}
+      catch(e){toast(e.message||'Payment intent failed','er');}
+    }
+    async function createMandate(){
+      const m=Number(val('mandateMaxAmount')||0);if(!Number.isFinite(m)||m<=0){toast('Max amount must be greater than 0','er');return;}
+      try{await API.createAutopayMandate({customerId:customerArg()||undefined,provider:val('mandateProvider')||'UPI',vpa:val('mandateVpa')||undefined,maxAmount:m,frequency:val('mandateFreq')||'MONTHLY',startDate:val('mandateStart')||undefined});toast('Autopay mandate created','ok');$('mandateVpa').value='';$('mandateMaxAmount').value='';$('mandateStart').value='';await Promise.all([loadMandates(),loadNotifications()]);}
+      catch(e){toast(e.message||'Mandate creation failed','er');}
+    }
+
+    async function activateMandate(id){if(!id)return;try{await API.activateAutopayMandate(id);toast('Mandate activated','ok');await Promise.all([loadMandates(),loadNotifications()]);}catch(e){toast(e.message||'Activation failed','er');}}
+    async function revokeMandate(id){if(!id)return;const reason=prompt('Optional revoke reason:')||'';try{await API.revokeAutopayMandate(id,reason);toast('Mandate revoked','ok');await Promise.all([loadMandates(),loadNotifications()]);}catch(e){toast(e.message||'Revoke failed','er');}}
+    async function markNotificationRead(id){if(!id)return;try{await API.markSelfServiceNotificationRead(id);await loadNotifications();}catch(e){toast(e.message||'Unable to mark notification read','er');}}
+    async function markAllNotificationsRead(){try{await API.markAllSelfServiceNotificationsRead(customerArg()||undefined);toast('All notifications marked as read','ok');await loadNotifications();}catch(e){toast(e.message||'Unable to mark all notifications','er');}}
+
+    async function init(){
+      const boot = await EarlyBirdPageBootstrap.bootstrapPage({ pageId: 'customer' });if(!boot.ok){return;}const user=boot.user;
+      $('userLine').textContent=user.email||'Logged in';
+      $('intentMonth').value=new Date().toISOString().slice(0,7);
+      const today=new Date().toISOString().slice(0,10);$('pauseStart').value=today;$('pauseEnd').value=today;$('resumeDate').value=today;$('skipDate').value=today;
+      try{ST.role=await API.getMyRole();}catch(e){toast('Unable to determine role: '+e.message,'er');return;}
+
+      if(!['CUSTOMER','ADMIN','MARKETING'].includes(ST.role)){
+        $('scopeCard').innerHTML='<h3>Access Denied</h3><div class="muted">This portal is available only for CUSTOMER, ADMIN, or MARKETING roles.</div>';
+        return;
+      }
+      $('userLine').textContent=(user.email||'Logged in')+' | Role: '+ST.role;
+      if(ST.role==='CUSTOMER')$('scopeInputWrap').classList.add('hide');
+      await reloadAll();
+    }
+
+    init();
+  </script>
+</body>
+</html>
+
+
+
+

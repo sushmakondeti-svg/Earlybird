@@ -1,0 +1,1090 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/img/earlybird-logo.svg">
+  <title>EarlyBird - Customer Monthly Summary</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-soft: #e2e8f0;
+      --ok: #166534;
+      --warn: #b45309;
+      --err: #b91c1c;
+      --brand: #1d4ed8;
+    }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, #dbeafe, #f8fafc 45%);
+      color: var(--text-main);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+    }
+    .top {
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .top h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+    .muted {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: end;
+      flex-wrap: wrap;
+    }
+    .controls label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .controls input {
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--brand);
+      color: #fff;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn.alt {
+      background: #1e293b;
+    }
+    .btn.soft {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+    .kpis {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .kpi {
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .kpi .l {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: .2px;
+      font-weight: 700;
+    }
+    .kpi .v {
+      margin-top: 4px;
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .grid2 {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 12px;
+    }
+    .customer-line {
+      margin-top: 8px;
+      font-size: 13px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .customer-line b {
+      min-width: 90px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .2px;
+    }
+    .status-paid {
+      background: #dcfce7;
+      color: var(--ok);
+    }
+    .status-unpaid {
+      background: #ffedd5;
+      color: var(--warn);
+    }
+    .status-overdue {
+      background: #fee2e2;
+      color: var(--err);
+    }
+    .qr-wrap {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .qr-img {
+      width: 220px;
+      height: 220px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      object-fit: contain;
+      background: #fff;
+      padding: 10px;
+      box-sizing: border-box;
+    }
+    .qr-actions {
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+    .table-wrap {
+      margin-top: 12px;
+      overflow: auto;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      background: #fff;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+    }
+    th, td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 12px;
+    }
+    th {
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-weight: 800;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    .items {
+      display: grid;
+      gap: 4px;
+    }
+    .item {
+      font-size: 11px;
+      padding: 3px 6px;
+      border-radius: 7px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+    .right {
+      text-align: right;
+      white-space: nowrap;
+    }
+    .msg {
+      margin: 10px 0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #7f1d1d;
+    }
+    .loader {
+      padding: 16px 0;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+    .req-types {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .req-type {
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .req-type.active {
+      background: #1d4ed8;
+      color: #ffffff;
+      border-color: #1d4ed8;
+    }
+    .req-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .req-grid .full {
+      grid-column: 1 / -1;
+    }
+    .req-grid label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .req-grid input,
+    .req-grid select,
+    .req-grid textarea {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+    .req-grid textarea {
+      min-height: 78px;
+      resize: vertical;
+    }
+    .req-status {
+      margin-top: 8px;
+      font-size: 12px;
+      border-radius: 10px;
+      padding: 8px 10px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1e3a8a;
+    }
+    .req-status.error {
+      border-color: #fecaca;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+    @media (max-width: 980px) {
+      .kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .grid2 {
+        grid-template-columns: 1fr;
+      }
+      .qr-img {
+        width: 180px;
+        height: 180px;
+      }
+      .req-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card top">
+      <div>
+        <h1>Monthly Customer Summary</h1>
+        <div class="muted" id="metaLine">Secure link view</div>
+      </div>
+      <div class="controls">
+        <div>
+          <label for="monthInput">Month</label>
+          <input id="monthInput" type="month">
+        </div>
+        <button class="btn" id="loadBtn" type="button">Load Month</button>
+      </div>
+    </div>
+
+    <div class="msg" id="msgBox" style="display:none"></div>
+
+    <div class="card loader" id="loader">Loading monthly summary...</div>
+
+    <div id="content" style="display:none">
+      <div class="grid2">
+        <div class="card">
+          <h3 style="margin:0">Customer</h3>
+          <div class="customer-line"><b>ID</b><span id="cCustomerId">-</span></div>
+          <div class="customer-line"><b>Name</b><span id="cName">-</span></div>
+          <div class="customer-line"><b>Mobile</b><span id="cMobile">-</span></div>
+          <div class="customer-line"><b>Address</b><span id="cAddress">-</span></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0">Bill Status</h3>
+          <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px">
+            <div class="kpi">
+              <div class="l">Tentative Total</div>
+              <div class="v" id="bTentative">Rs 0</div>
+            </div>
+            <div class="kpi">
+              <div class="l">Billed</div>
+              <div class="v" id="bBilled">Rs 0</div>
+            </div>
+            <div class="kpi">
+              <div class="l">Unbilled</div>
+              <div class="v" id="bUnbilled">Rs 0</div>
+            </div>
+            <div class="kpi">
+              <div class="l">Paid</div>
+              <div class="v" id="bPaid">Rs 0</div>
+            </div>
+            <div class="kpi">
+              <div class="l">Pending (Full Month)</div>
+              <div class="v" id="bPending">Rs 0</div>
+            </div>
+            <div class="kpi">
+              <div class="l">Billed Due</div>
+              <div class="v" id="bBilledDue">Rs 0</div>
+            </div>
+          </div>
+          <div style="margin-top:10px">
+            <span id="billStatusPill" class="status-pill status-unpaid">UNPAID</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3 style="margin:0 0 8px">Month Overview</h3>
+        <div class="kpis" id="summaryKpis"></div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3 style="margin:0 0 8px">Subscription Billing Breakdown</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Subscription</th>
+                <th class="right">Tentative</th>
+                <th class="right">Billed</th>
+                <th class="right">Unbilled</th>
+                <th class="right">Paid</th>
+                <th class="right">Pending</th>
+              </tr>
+            </thead>
+            <tbody id="subBillingRows">
+              <tr><td colspan="6" class="muted">Loading subscription billing...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3 style="margin:0 0 8px">Pay With Customer QR</h3>
+        <div class="muted">Use this QR only for payment. Link/button payments are disabled.</div>
+        <div class="qr-wrap">
+          <img id="qrImage" class="qr-img" alt="Customer payment QR">
+          <div class="qr-actions">
+            <div><b id="dueText">Outstanding: Rs 0</b></div>
+            <div class="muted" id="upiMetaLine"></div>
+            <div class="muted" id="qrNote"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3 style="margin:0 0 6px">Customer Request Center</h3>
+        <div class="muted">Submit requests from this same link. Every request goes to Admin Pending Requests.</div>
+
+        <div class="req-types" id="reqTypeButtons">
+          <button type="button" class="req-type" data-type="ADD_PRODUCT">New Product</button>
+          <button type="button" class="req-type" data-type="BILL_REQUEST">Bill Request</button>
+          <button type="button" class="req-type" data-type="ADJUSTMENT_REQUEST">Adjustment</button>
+          <button type="button" class="req-type" data-type="QTY_CHANGE">Quantity</button>
+          <button type="button" class="req-type" data-type="PAUSE">Pause</button>
+          <button type="button" class="req-type" data-type="STOP">Stop</button>
+          <button type="button" class="req-type" data-type="START">Start</button>
+          <button type="button" class="req-type" data-type="RESTART">Restart</button>
+        </div>
+
+        <div class="req-grid">
+          <div>
+            <label for="reqType">Request Type</label>
+            <select id="reqType">
+              <option value="ADD_PRODUCT">ADD_PRODUCT</option>
+              <option value="BILL_REQUEST">BILL_REQUEST</option>
+              <option value="ADJUSTMENT_REQUEST">ADJUSTMENT_REQUEST</option>
+              <option value="QTY_CHANGE">QTY_CHANGE</option>
+              <option value="PAUSE">PAUSE</option>
+              <option value="STOP">STOP</option>
+              <option value="START">START</option>
+              <option value="RESTART">RESTART</option>
+            </select>
+          </div>
+          <div>
+            <label for="reqMonth">Month</label>
+            <input id="reqMonth" type="month">
+          </div>
+          <div>
+            <label for="reqEffectiveDate">Effective Date</label>
+            <input id="reqEffectiveDate" type="date">
+          </div>
+          <div>
+            <label for="reqBillRef">Bill Ref/ID</label>
+            <input id="reqBillRef" type="text" placeholder="Optional bill reference">
+          </div>
+          <div>
+            <label for="reqStartDate">Start Date</label>
+            <input id="reqStartDate" type="date">
+          </div>
+          <div>
+            <label for="reqEndDate">End Date</label>
+            <input id="reqEndDate" type="date">
+          </div>
+          <div>
+            <label for="reqProduct">Product</label>
+            <input id="reqProduct" type="text" placeholder="Product name or product ID">
+          </div>
+          <div>
+            <label for="reqQuantity">Quantity</label>
+            <input id="reqQuantity" type="number" min="0" step="0.5" placeholder="Requested qty">
+          </div>
+          <div>
+            <label for="reqAmount">Amount</label>
+            <input id="reqAmount" type="number" min="0" step="0.01" placeholder="Requested amount">
+          </div>
+          <div class="full">
+            <label for="reqNote">Details / Note</label>
+            <textarea id="reqNote" placeholder="Explain what needs to be changed."></textarea>
+          </div>
+        </div>
+
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" id="submitReqBtn" type="button">Submit Request</button>
+          <button class="btn soft" id="resetReqBtn" type="button">Reset Form</button>
+        </div>
+
+        <div id="reqStatusLine" class="req-status" style="display:none"></div>
+      </div>
+
+      <div class="card" style="margin-top:12px;padding:10px 12px">
+        <b>Day-wise Usage Summary</b>
+        <div class="muted" style="margin-top:4px">Each day shows products, planned quantity, delivered quantity, and day cost.</div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:90px">Date</th>
+              <th>Products Used</th>
+              <th class="right" style="width:100px">Planned Qty</th>
+              <th class="right" style="width:110px">Delivered Qty</th>
+              <th class="right" style="width:100px">Day Amount</th>
+              <th style="width:140px">Status</th>
+            </tr>
+          </thead>
+          <tbody id="dayRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const state = {
+        customerId: '',
+        month: '',
+        mobile: '',
+        areaId: '',
+        shareName: '',
+        portalToken: '',
+        payload: null
+      };
+
+      function $(id) { return document.getElementById(id); }
+      function esc(v) {
+        return String(v == null ? '' : v)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+      function q(name) {
+        return String(new URLSearchParams(window.location.search).get(name) || '').trim();
+      }
+      function qAny(names) {
+        for (const name of (Array.isArray(names) ? names : [])) {
+          const value = q(name);
+          if (value) return value;
+        }
+        return '';
+      }
+      async function fetchJsonSafe(url, options) {
+        const res = await fetch(url, options || {});
+        const data = await res.json().catch(function () { return {}; });
+        return { res: res, data: data };
+      }
+      function fmtNum(v) {
+        const n = Number(v || 0);
+        if (!Number.isFinite(n)) return '0';
+        return n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+      }
+      function fmtMoney(v) {
+        return 'Rs ' + fmtNum(v);
+      }
+      function fmtDate(iso) {
+        const d = new Date(String(iso || '') + 'T00:00:00');
+        if (Number.isNaN(d.getTime())) return String(iso || '-');
+        return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+      }
+      function setMsg(text) {
+        const box = $('msgBox');
+        if (!text) {
+          box.style.display = 'none';
+          box.textContent = '';
+          return;
+        }
+        box.style.display = 'block';
+        box.textContent = text;
+      }
+      function setLoading(isLoading) {
+        $('loader').style.display = isLoading ? 'block' : 'none';
+      }
+      function setContentVisible(visible) {
+        $('content').style.display = visible ? 'block' : 'none';
+      }
+      function getStatusClass(status) {
+        const s = String(status || '').toUpperCase();
+        if (s === 'PAID' || s === 'SETTLED') return 'status-paid';
+        if (s === 'OVERDUE') return 'status-overdue';
+        return 'status-unpaid';
+      }
+      function toNumberOrNull(raw) {
+        const text = String(raw == null ? '' : raw).trim();
+        if (!text) return null;
+        const parsed = Number(text);
+        return Number.isFinite(parsed) ? parsed : null;
+      }
+      function setRequestStatus(text, kind) {
+        const box = $('reqStatusLine');
+        if (!box) return;
+        if (!text) {
+          box.style.display = 'none';
+          box.textContent = '';
+          box.className = 'req-status';
+          return;
+        }
+        box.style.display = 'block';
+        box.className = kind === 'error' ? 'req-status error' : 'req-status';
+        box.textContent = text;
+      }
+      function highlightRequestType(type) {
+        const active = String(type || '').trim().toUpperCase();
+        document.querySelectorAll('#reqTypeButtons .req-type').forEach(function (btn) {
+          const btnType = String(btn.getAttribute('data-type') || '').trim().toUpperCase();
+          btn.classList.toggle('active', btnType === active);
+        });
+      }
+      function onRequestTypeChange() {
+        const type = String($('reqType').value || 'QTY_CHANGE').toUpperCase();
+        highlightRequestType(type);
+        const note = $('reqNote');
+        if (!note || note.value.trim()) return;
+        const placeholders = {
+          ADD_PRODUCT: 'Mention required product, brand, quantity, and preferred start date.',
+          BILL_REQUEST: 'Explain billing issue: wrong total, missing payment, or statement mismatch.',
+          ADJUSTMENT_REQUEST: 'Mention adjustment reason and expected adjustment amount.',
+          QTY_CHANGE: 'Mention new quantity and from which date it should apply.',
+          PAUSE: 'Mention pause reason. Provide start and end date.',
+          STOP: 'Mention stop reason and effective date.',
+          START: 'Mention start date and required product/quantity.',
+          RESTART: 'Mention restart date and expected schedule.'
+        };
+        note.placeholder = placeholders[type] || 'Explain request details.';
+      }
+      function resetRequestForm() {
+        if ($('reqType')) $('reqType').value = 'QTY_CHANGE';
+        if ($('reqMonth')) $('reqMonth').value = state.month || new Date().toISOString().slice(0, 7);
+        const today = new Date().toISOString().slice(0, 10);
+        if ($('reqEffectiveDate')) $('reqEffectiveDate').value = today;
+        if ($('reqStartDate')) $('reqStartDate').value = '';
+        if ($('reqEndDate')) $('reqEndDate').value = '';
+        if ($('reqBillRef')) $('reqBillRef').value = '';
+        if ($('reqProduct')) $('reqProduct').value = '';
+        if ($('reqQuantity')) $('reqQuantity').value = '';
+        if ($('reqAmount')) $('reqAmount').value = '';
+        if ($('reqNote')) $('reqNote').value = '';
+        setRequestStatus('');
+        onRequestTypeChange();
+      }
+      function buildRequestPayload() {
+        const type = String($('reqType').value || 'QTY_CHANGE').trim().toUpperCase();
+        const month = String($('reqMonth').value || state.month || '').trim();
+        const effectiveDate = String($('reqEffectiveDate').value || '').trim();
+        const startDate = String($('reqStartDate').value || '').trim();
+        const endDate = String($('reqEndDate').value || '').trim();
+        const billRef = String($('reqBillRef').value || '').trim();
+        const product = String($('reqProduct').value || '').trim();
+        const note = String($('reqNote').value || '').trim();
+        const qty = toNumberOrNull($('reqQuantity').value);
+        const amount = toNumberOrNull($('reqAmount').value);
+
+        if (type === 'PAUSE' && (!startDate || !endDate)) {
+          throw new Error('Pause request needs both start date and end date.');
+        }
+        if (type === 'QTY_CHANGE' && !(qty > 0)) {
+          throw new Error('Quantity request needs a valid quantity greater than 0.');
+        }
+        if (type === 'ADD_PRODUCT' && !product && !note) {
+          throw new Error('New product request needs product name/ID or note.');
+        }
+
+        const parts = ['Type: ' + type];
+        if (month) parts.push('Month: ' + month);
+        if (effectiveDate) parts.push('Effective Date: ' + effectiveDate);
+        if (startDate || endDate) parts.push('Range: ' + (startDate || '-') + ' to ' + (endDate || '-'));
+        if (product) parts.push('Product: ' + product);
+        if (qty !== null) parts.push('Quantity: ' + qty);
+        if (amount !== null) parts.push('Amount: Rs ' + amount);
+        if (billRef) parts.push('Bill Ref: ' + billRef);
+        if (note) parts.push('Note: ' + note);
+        const details = parts.join(' | ');
+
+        return {
+          customerId: state.customerId,
+          portalToken: state.portalToken,
+          type: type,
+          details: details,
+          note: note,
+          month: month || null,
+          effectiveDate: effectiveDate || null,
+          startDate: startDate || null,
+          endDate: endDate || null,
+          billRef: billRef || null,
+          productId: product || null,
+          requestedQty: qty,
+          requestedAmount: amount,
+          source: 'SHARED_LINK',
+          requestSource: 'SHARED_LINK'
+        };
+      }
+      async function submitPortalRequest() {
+        if (!state.customerId || !state.portalToken) {
+          setRequestStatus('Missing secure link context. Re-open the link from admin.', 'error');
+          return;
+        }
+        const btn = $('submitReqBtn');
+        try {
+          const payload = buildRequestPayload();
+          setRequestStatus('');
+          btn.disabled = true;
+          btn.textContent = 'Submitting...';
+          const res = await fetch('/api/portal/request', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json().catch(function () { return {}; });
+          if (!res.ok) {
+            if (res.status === 401) {
+              throw new Error('Link expired. Ask admin to generate a new customer link.');
+            }
+            throw new Error(data.error || ('Request failed (' + res.status + ')'));
+          }
+          setRequestStatus('Request submitted: ' + (data.requestId || '-') + '. It is now visible in Admin Pending Requests.');
+          if ($('reqNote')) $('reqNote').value = '';
+        } catch (e) {
+          setRequestStatus(e.message || 'Unable to submit request.', 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Submit Request';
+        }
+      }
+
+      function deriveBillingModel(payload) {
+        const summary = payload.summary || {};
+        const summaryBilling = (summary && typeof summary.billing === 'object') ? summary.billing : {};
+        const bill = payload.bill || {};
+        const tentative = Number(
+          bill.tentativeAmount !== undefined
+            ? bill.tentativeAmount
+            : (summaryBilling.tentativeAmount !== undefined
+              ? summaryBilling.tentativeAmount
+              : (summary.totalCost || bill.amount || 0))
+        ) || 0;
+        const billed = Number(
+          bill.billedAmount !== undefined
+            ? bill.billedAmount
+            : (summaryBilling.billedAmount !== undefined
+              ? summaryBilling.billedAmount
+              : (bill.amount || 0))
+        ) || 0;
+        const paid = Number(
+          bill.paidAmount !== undefined
+            ? bill.paidAmount
+            : (summaryBilling.paidAmount || 0)
+        ) || 0;
+        const unbilled = Number(
+          bill.unbilledAmount !== undefined
+            ? bill.unbilledAmount
+            : (summaryBilling.unbilledAmount !== undefined
+              ? summaryBilling.unbilledAmount
+              : Math.max(tentative - billed, 0))
+        ) || 0;
+        const billedDue = Number(
+          bill.billedDueAmount !== undefined
+            ? bill.billedDueAmount
+            : (summaryBilling.billedDueAmount !== undefined
+              ? summaryBilling.billedDueAmount
+              : Math.max(billed - paid, 0))
+        ) || 0;
+        const pending = Number(
+          bill.pendingAmount !== undefined
+            ? bill.pendingAmount
+            : (summaryBilling.pendingAmount !== undefined
+              ? summaryBilling.pendingAmount
+              : (Math.max(billedDue, 0) + Math.max(unbilled, 0)))
+        ) || 0;
+        const status = String(
+          bill.status || (pending <= 0 ? 'PAID' : (billed > 0 ? 'UNPAID' : 'UNBILLED'))
+        ).toUpperCase();
+        return { tentative, billed, unbilled, paid, billedDue, pending, status };
+      }
+
+      function renderCustomer(payload) {
+        const customer = payload.customer || {};
+        const billing = deriveBillingModel(payload);
+        const month = payload.month || state.month;
+
+        $('metaLine').textContent = 'Customer: ' + (customer.customerId || state.customerId || '-') + ' | Month: ' + month;
+        $('monthInput').value = month;
+        $('cCustomerId').textContent = customer.customerId || state.customerId || '-';
+        $('cName').textContent = customer.name || '-';
+        $('cMobile').textContent = customer.mobile || '-';
+        $('cAddress').textContent = customer.address || '-';
+
+        $('bTentative').textContent = fmtMoney(billing.tentative);
+        $('bBilled').textContent = fmtMoney(billing.billed);
+        $('bUnbilled').textContent = fmtMoney(billing.unbilled);
+        $('bPaid').textContent = fmtMoney(billing.paid);
+        $('bPending').textContent = fmtMoney(billing.pending);
+        $('bBilledDue').textContent = fmtMoney(billing.billedDue);
+
+        const pill = $('billStatusPill');
+        pill.className = 'status-pill ' + getStatusClass(billing.status);
+        pill.textContent = billing.status;
+      }
+
+      function renderSummary(payload) {
+        const summary = payload.summary || {};
+        const billing = deriveBillingModel(payload);
+        const kpis = [
+          ['Total Cost', fmtMoney(summary.totalCost || 0)],
+          ['Delivery Days', fmtNum(summary.deliveryDays || 0)],
+          ['Total Deliveries', fmtNum(summary.totalDeliveries || 0)],
+          ['Skipped Days', fmtNum(summary.skippedDays || 0)],
+          ['Avg Per Day', fmtMoney(summary.avgPerDay || 0)],
+          ['Pause Requests', fmtNum(summary.pauseRequestCount || 0)],
+          ['Billed', fmtMoney(billing.billed)],
+          ['Unbilled', fmtMoney(billing.unbilled)],
+          ['Paid', fmtMoney(billing.paid)],
+          ['Pending', fmtMoney(billing.pending)]
+        ];
+        $('summaryKpis').innerHTML = kpis.map(function (it) {
+          return '<div class="kpi"><div class="l">' + esc(it[0]) + '</div><div class="v">' + esc(it[1]) + '</div></div>';
+        }).join('');
+      }
+
+      function renderSubscriptionBilling(payload) {
+        const summary = payload.summary || {};
+        const rows = Array.isArray(summary.productBreakdown) ? summary.productBreakdown : [];
+        const host = $('subBillingRows');
+        if (!host) return;
+        if (!rows.length) {
+          host.innerHTML = '<tr><td colspan="6" class="muted">No subscription breakdown available for this month.</td></tr>';
+          return;
+        }
+        host.innerHTML = rows.map(function (row) {
+          const tentative = Number(row.tentativeAmount !== undefined ? row.tentativeAmount : row.total || 0) || 0;
+          const billed = Number(row.billedAmount || 0) || 0;
+          const unbilled = Number(row.unbilledAmount || 0) || 0;
+          const paid = Number(row.paidAmount || 0) || 0;
+          const pending = Number(row.pendingAmount || 0) || 0;
+          const label = String(row.productName || row.productId || row.subId || 'Subscription');
+          return '<tr>'
+            + '<td>' + esc(label) + (row.subId ? ('<div class="muted">' + esc(String(row.subId)) + '</div>') : '') + '</td>'
+            + '<td class="right">' + esc(fmtMoney(tentative)) + '</td>'
+            + '<td class="right">' + esc(fmtMoney(billed)) + '</td>'
+            + '<td class="right">' + esc(fmtMoney(unbilled)) + '</td>'
+            + '<td class="right">' + esc(fmtMoney(paid)) + '</td>'
+            + '<td class="right">' + esc(fmtMoney(pending)) + '</td>'
+            + '</tr>';
+        }).join('');
+      }
+
+      function renderQr(payload) {
+        const qr = payload.qr || {};
+        const billing = deriveBillingModel(payload);
+        const qrImage = $('qrImage');
+        const qrNote = $('qrNote');
+        const dueText = $('dueText');
+        const upiMetaLine = $('upiMetaLine');
+        const vpa = String(qr.vpa || '').trim();
+        const payeeName = String(qr.payeeName || '').trim();
+        const txnRef = String(qr.transactionRef || '').trim();
+        const note = String(qr.note || '').trim();
+        const placeholderVpa = !!qr.placeholderVpa;
+
+        qrImage.src = String(qr.qrImageUrl || '');
+        qrNote.textContent = 'Note: ' + (note || '-') + ' | Ref: ' + (txnRef || '-') + ' | Pay by scanning this QR in your UPI app.';
+        dueText.textContent = 'Pending (Full Month): ' + fmtMoney(billing.pending);
+        if (upiMetaLine) {
+          if (vpa) {
+            upiMetaLine.textContent = 'UPI ID: ' + vpa
+              + (payeeName ? (' | Payee: ' + payeeName) : '')
+              + (txnRef ? (' | Ref: ' + txnRef) : '');
+          } else {
+            upiMetaLine.textContent = 'UPI ID unavailable. Ask admin to configure UPI VPA in Settings.';
+          }
+        }
+        if (placeholderVpa) {
+          setMsg('UPI ID is not configured properly (placeholder detected). Ask admin to set real UPI VPA in Settings.');
+        }
+
+        if (!qr.qrImageUrl) qrImage.style.display = 'none';
+        else qrImage.style.display = 'block';
+      }
+
+      function renderDays(payload) {
+        const days = Array.isArray(payload.days) ? payload.days : [];
+        const rows = days.map(function (day) {
+          const products = Array.isArray(day.products) ? day.products : [];
+          const plannedQty = products.reduce(function (sum, p) { return sum + (Number(p.expectedQty || 0) || 0); }, 0);
+          const deliveredQty = products.reduce(function (sum, p) {
+            const aq = Number(p.actualQty);
+            return sum + (Number.isFinite(aq) ? aq : 0);
+          }, 0);
+          const statuses = [];
+          products.forEach(function (p) {
+            const s = String(p.status || '').toUpperCase();
+            if (s && statuses.indexOf(s) === -1) statuses.push(s);
+          });
+          const itemHtml = products.length
+            ? '<div class="items">' + products.map(function (p) {
+              const unit = String(p.unit || '').trim();
+              const planned = Number(p.expectedQty || 0) || 0;
+              const actual = Number(p.actualQty);
+              const actualText = Number.isFinite(actual) ? (' | Delivered ' + fmtNum(actual) + (unit ? (' ' + unit) : '')) : '';
+              return '<div class="item"><b>' + esc(p.productName || p.productId || '-') + '</b>: ' + esc(fmtNum(planned)) + (unit ? (' ' + esc(unit)) : '') + esc(actualText) + '</div>';
+            }).join('') + '</div>'
+            : '<span class="muted">No delivery</span>';
+          const dayAmount = Number(day.dayCost || 0) || 0;
+          return '<tr>' +
+            '<td>' + esc(fmtDate(day.date)) + '<div class="muted">' + esc(day.date || '-') + '</div></td>' +
+            '<td>' + itemHtml + '</td>' +
+            '<td class="right">' + esc(fmtNum(plannedQty)) + '</td>' +
+            '<td class="right">' + esc(fmtNum(deliveredQty)) + '</td>' +
+            '<td class="right">' + esc(fmtMoney(dayAmount)) + '</td>' +
+            '<td>' + esc(statuses.join(', ') || 'NO_DELIVERY') + '</td>' +
+            '</tr>';
+        }).join('');
+        $('dayRows').innerHTML = rows || '<tr><td colspan="6" class="muted">No day-wise entries found for this month.</td></tr>';
+      }
+
+      async function loadData() {
+        setMsg('');
+        setLoading(true);
+        setContentVisible(false);
+        const params = new URLSearchParams();
+        if (state.month) params.set('month', state.month);
+        if (state.portalToken) params.set('portalToken', state.portalToken);
+        const url = '/api/portal/month-summary/' + encodeURIComponent(state.customerId) + '?' + params.toString();
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          const data = await res.json().catch(function () { return {}; });
+          if (!res.ok) {
+            if (res.status === 401) {
+              throw new Error('This secure link is invalid or expired. Ask admin to generate a new link.');
+            }
+            throw new Error(data.error || ('Unable to load monthly summary (' + res.status + ')'));
+          }
+          state.payload = data || {};
+          renderCustomer(state.payload);
+          renderSummary(state.payload);
+          renderSubscriptionBilling(state.payload);
+          renderQr(state.payload);
+          renderDays(state.payload);
+          setContentVisible(true);
+        } catch (e) {
+          setMsg(e.message || 'Unable to load monthly summary.');
+          setContentVisible(false);
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      async function ensurePortalTokenFromCompactLink() {
+        if (state.portalToken) return;
+        if (!state.customerId) {
+          throw new Error('Missing link parameters. Required: customerId.');
+        }
+
+        async function fallbackPortalLogin() {
+          if (!state.mobile) {
+            throw new Error('Missing link parameters. Required: mobile.');
+          }
+          const out = await fetchJsonSafe('/api/portal/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              customerId: state.customerId,
+              mobile: state.mobile
+            })
+          });
+          if (!out.res.ok) {
+            if (out.res.status === 401) {
+              throw new Error('Shared link verification failed. Ask admin for a new customer link.');
+            }
+            throw new Error(out.data.error || ('Unable to verify shared link (' + out.res.status + ')'));
+          }
+          const token = String(out.data.portalToken || out.data.token || '').trim();
+          if (!token) throw new Error('Shared link token could not be created.');
+          state.portalToken = token;
+        }
+
+        if (!state.mobile) {
+          throw new Error('Missing link parameters. Required: mobile.');
+        }
+
+        if (!state.areaId) {
+          await fallbackPortalLogin();
+          return;
+        }
+
+        const shareAuth = await fetchJsonSafe('/api/portal/share-auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            customerId: state.customerId,
+            mobile: state.mobile,
+            areaId: state.areaId,
+            month: state.month
+          })
+        });
+        if (shareAuth.res.ok) {
+          state.portalToken = String(shareAuth.data.portalToken || shareAuth.data.token || '').trim();
+          if (state.portalToken) return;
+        }
+
+        // Compatibility fallback for older or manually edited links.
+        await fallbackPortalLogin();
+      }
+
+      function applyMonthFromInput() {
+        const nextMonth = String($('monthInput').value || '').trim();
+        if (!/^\d{4}-\d{2}$/.test(nextMonth)) {
+          setMsg('Select a valid month.');
+          return;
+        }
+        state.month = nextMonth;
+        if ($('reqMonth')) $('reqMonth').value = state.month;
+        const params = new URLSearchParams(window.location.search);
+        params.set('month', state.month);
+        window.history.replaceState({}, '', window.location.pathname + '?' + params.toString());
+        loadData();
+      }
+
+      async function init() {
+        state.customerId = qAny(['customerId', 'customerid', 'custid', 'custId', 'cid']);
+        state.month = qAny(['month', 'm']) || new Date().toISOString().slice(0, 7);
+        state.mobile = qAny(['mobile', 'mb', 'phone', 'ph']);
+        state.areaId = qAny(['areaId', 'areaid', 'aid', 'area']);
+        state.shareName = qAny(['name', 'nm']);
+        state.portalToken = qAny(['portalToken', 'token', 'pt']);
+        $('monthInput').value = state.month;
+
+        if (!state.customerId) {
+          setLoading(false);
+          setMsg('Missing customer link parameters. Ensure customer ID is present.');
+          return;
+        }
+
+        $('loadBtn').addEventListener('click', applyMonthFromInput);
+        $('monthInput').addEventListener('change', applyMonthFromInput);
+        $('submitReqBtn').addEventListener('click', submitPortalRequest);
+        $('resetReqBtn').addEventListener('click', resetRequestForm);
+        $('reqType').addEventListener('change', onRequestTypeChange);
+        document.querySelectorAll('#reqTypeButtons .req-type').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const type = String(btn.getAttribute('data-type') || '').trim().toUpperCase();
+            if (!type) return;
+            $('reqType').value = type;
+            onRequestTypeChange();
+          });
+        });
+        resetRequestForm();
+        try {
+          await ensurePortalTokenFromCompactLink();
+        } catch (e) {
+          setLoading(false);
+          setMsg(e.message || 'Unable to verify customer link.');
+          return;
+        }
+        loadData();
+      }
+
+      init();
+    })();
+  </script>
+  <script>
+    (function () {
+      if (!('serviceWorker' in navigator)) return;
+      if (!window.isSecureContext && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') return;
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
+      });
+    })();
+  </script>
+</body>
+</html>
+

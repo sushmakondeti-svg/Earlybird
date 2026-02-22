@@ -1,12 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EarlyBird — Backup</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/styles.css">
+    <title>EarlyBird â€” Backup</title>
+<link rel="stylesheet" href="/css/styles.css">
     <style>
         .backup-card {
             background: #fff;
@@ -77,12 +76,13 @@
             margin: 0 0 8px
         }
     </style>
+    <link rel="stylesheet" href="/css/admin-unified-theme.css?v=admin-20260217-02">
 </head>
 
-<body>
+<body class="eb-admin-theme">
     <div class="app-shell">
         <div class="app-header">
-            <div class="logo">💾 EarlyBird <span>Backup</span></div>
+            <div class="logo">ðŸ’¾ EarlyBird <span>Backup</span></div>
             <div class="header-actions">
                 <span id="userInfo" style="font-size:11px;color:#94a3b8"></span>
                 <button onclick="window.location.href='/'">Home</button>
@@ -93,17 +93,17 @@
         <div style="padding:24px">
             <!-- CREATE BACKUP -->
             <div class="C" style="padding:20px;margin-bottom:20px">
-                <h2 style="margin:0 0 12px">💾 Create Backup</h2>
+                <h2 style="margin:0 0 12px">ðŸ’¾ Create Backup</h2>
                 <div style="display:flex;gap:10px;align-items:end">
                     <div class="fi" style="flex:1"><label>Backup Label</label><input id="backupLabel"
                             placeholder="e.g. Before month-end close"></div>
                     <button class="btn bg" onclick="createBackup()" style="height:38px">Create Backup</button>
-                    <button class="btn bp" onclick="autoBackup()" style="height:38px">🤖 Auto Backup</button>
+                    <button class="btn bp" onclick="autoBackup()" style="height:38px">ðŸ¤– Auto Backup</button>
                 </div>
             </div>
 
             <!-- BACKUP LIST -->
-            <h2>📋 Backup History</h2>
+            <h2>ðŸ“‹ Backup History</h2>
             <div id="backupList">
                 <div class="ld">
                     <div class="sp"></div> Loading...
@@ -112,28 +112,34 @@
 
             <!-- RESTORE -->
             <div class="danger-zone">
-                <h3>⚠️ Restore from Backup</h3>
+                <h3>âš ï¸ Restore from Backup</h3>
                 <p style="font-size:13px;color:#64748b;margin:0 0 12px">Restoring will overwrite all current data with
                     the selected backup. This action cannot be undone.</p>
                 <div style="display:flex;gap:10px;align-items:end">
                     <div class="fi" style="flex:1"><label>Backup ID</label><input id="restoreId"
                             placeholder="Enter backup ID to restore"></div>
                     <button class="btn" style="background:var(--err);color:#fff;height:38px"
-                        onclick="restoreBackup()">⚠️ Restore</button>
+                        onclick="restoreBackup()">âš ï¸ Restore</button>
                 </div>
             </div>
         </div>
     </div>
     <div class="ta" id="toasts"></div>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-    <script src="/js/api.js"></script>
+    <script src="/vendor/firebase-app-compat.js"></script>
+    <script src="/vendor/firebase-auth-compat.js"></script>
+    <script src="/js/api.js?v=3"></script>
     <script src="/js/auth.js"></script>
     <script src="/js/utils.js"></script>
+<script src="/js/route-manifest.js"></script>
+<script src="/js/route-guard.js"></script>
+<script src="/js/ui/page-actions.js"></script>
+<script src="/js/ui/header-shell.js"></script>
+<script src="/js/page-bootstrap.js"></script>
     <script>
         async function init() {
-            const user = await Auth.init();
-            if (!user) { window.location.href = '/'; return; }
+            const boot = await EarlyBirdPageBootstrap.bootstrapPage({ pageId: 'backup' });
+            if (!boot.ok) { return; }
+            const user = boot.user;
             $('userInfo').textContent = user.email;
             loadBackups();
         }
@@ -146,12 +152,12 @@
                     <div class="backup-card">
                         <div class="info">
                             <div class="label">${esc(b.label || 'Backup')}</div>
-                            <div class="meta">📅 ${new Date(b.createdAt).toLocaleString()} | ID: ${b.backupId}</div>
+                            <div class="meta">ðŸ“… ${new Date(b.createdAt).toLocaleString()} | ID: ${b.backupId}</div>
                         </div>
                         <span class="tg ${b.type === 'auto' ? 'tg-y' : 'tg-g'}">${b.type === 'auto' ? 'AUTO' : 'MANUAL'}</span>
-                        <div class="size">${b.size || '—'}</div>
+                        <div class="size">${b.size || 'â€”'}</div>
                     </div>`).join('');
-            } catch (e) { $('backupList').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+            } catch (e) { $('backupList').innerHTML = `<div style="color:var(--err)">${esc(e.message)}</div>`; }
         }
 
         async function createBackup() {
@@ -166,7 +172,7 @@
         async function restoreBackup() {
             const id = $('restoreId').value;
             if (!id) { alert('Enter a backup ID'); return; }
-            if (!confirm('⚠️ ARE YOU SURE?\n\nThis will overwrite ALL current data with the selected backup. This CANNOT be undone.')) return;
+            if (!confirm('âš ï¸ ARE YOU SURE?\n\nThis will overwrite ALL current data with the selected backup. This CANNOT be undone.')) return;
             if (!confirm('FINAL WARNING: All current data will be replaced. Continue?')) return;
             try { await API.restoreFromBackup(id); toast('Restore complete!', 'ok'); } catch (e) { alert(e.message); }
         }
@@ -175,3 +181,8 @@
 </body>
 
 </html>
+
+
+
+
+

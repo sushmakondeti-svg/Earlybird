@@ -1,7 +1,42 @@
+# .gcloudignore — files excluded when uploading source to Cloud Build
+# Windows null device — has epoch timestamp 0 which causes ZIP crash
+nul
 .git
 .gitignore
+.gitattributes
 node_modules
 functions
 data
 *.log
 service-account.json
+
+# Local dev files
+.env
+.env.local
+.env.development
+*.bat
+deploy-cloud-run.log
+
+# Frontend (served by Firebase Hosting, not Cloud Run)
+frontend/public/
+
+# Test / docs / artifacts
+tests/
+docs/
+artifacts/
+.agent/
+
+# Legacy / backup
+*.backup.html
+*.legacy.*
+
+# SQLite DB files
+*.db
+*.db-shm
+*.db-wal
+
+# OS / IDE
+.vscode/
+.idea/
+*.DS_Store
+Thumbs.db

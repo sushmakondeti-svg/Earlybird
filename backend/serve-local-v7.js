@@ -668,7 +668,7 @@ app.get('/api/mastersheet/summary', requireRoles(['ADMIN', 'MARKETING']), async 
     }
 });
 
-app.put('/api/mastersheet/cell', requireAdmin, async (req, res) => {
+app.put('/api/mastersheet/cell', requireRoles(['ADMIN', 'MARKETING']), async (req, res) => {
     try {
         const { customerId, date, qty, productId, subscriptionId } = req.body;
         const parsedQty = parseFloat(qty);

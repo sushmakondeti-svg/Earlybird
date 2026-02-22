@@ -4,40 +4,40 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EarlyBird — QR Billing</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>EarlyBird - QR Billing</title>
     <link rel="stylesheet" href="/css/styles.css">
     <style>
         .qr-card {
-            background: #fff;
+            background: var(--card, #fff);
             border: 1px solid var(--bd);
             border-radius: 12px;
             padding: 20px;
             text-align: center;
-            transition: all .2s
+            transition: all .2s;
         }
 
         .qr-card:hover {
-            box-shadow: 0 4px 12px rgba(0, 0, 0, .08)
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
         }
 
         .qr-placeholder {
             width: 160px;
             height: 160px;
-            background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+            background: linear-gradient(135deg, var(--input-bg, #f1f5f9), var(--card-strong, #e2e8f0));
             border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
             margin: 10px auto;
-            font-size: 48px
+            font-size: 18px;
+            color: #475569;
         }
 
         .qr-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
             gap: 16px;
-            margin-top: 16px
+            margin-top: 16px;
         }
 
         .fi label {
@@ -45,7 +45,7 @@
             font-weight: 600;
             color: #64748b;
             margin-bottom: 4px;
-            display: block
+            display: block;
         }
 
         .fi input,
@@ -54,57 +54,52 @@
             padding: 8px 10px;
             border: 1px solid var(--bd);
             border-radius: 8px;
-            font-size: 13px
+            font-size: 13px;
         }
     </style>
+    <link rel="stylesheet" href="/css/admin-unified-theme.css?v=admin-20260217-02">
+    <link rel="stylesheet" href="/css/mastersheet-neural-local.css?v=neural-live-20260218-02">
 </head>
 
-<body>
+<body class="eb-admin-theme theme-neural-local" data-theme="ocean" data-mode="dark">
     <div class="app-shell">
         <div class="app-header">
-            <div class="logo">📱 EarlyBird <span>QR Billing</span></div>
+            <div class="logo" style="cursor:pointer" title="Go to Home" onclick="window.location.href='/mastersheet.html'">&#x1F9FE; EarlyBird <span>QR Billing</span></div>
             <div class="header-actions">
                 <span id="userInfo" style="font-size:11px;color:#94a3b8"></span>
-                <button onclick="window.location.href='/'">Home</button>
+                <button onclick="window.location.href='/mastersheet.html'">Home</button>
                 <button onclick="Auth.signOut()">Sign Out</button>
             </div>
         </div>
         <div class="tab-bar">
-            <div class="tab act" data-tab="pGenerate">📱 Generate QR</div>
-            <div class="tab" data-tab="pBulk">📦 Bulk QR</div>
-            <div class="tab" data-tab="pConfig">⚙️ UPI Config</div>
+            <div class="tab act" data-tab="pGenerate">Customer QR</div>
+            <div class="tab" data-tab="pBulk">Bulk QR</div>
+            <div class="tab" data-tab="pConfig">UPI Config</div>
         </div>
 
-        <!-- GENERATE -->
         <div class="panel show" id="pGenerate" style="padding:24px">
-            <h2>Generate Customer QR Code</h2>
+            <h2>Customer QR (Stored)</h2>
             <div class="fg" style="max-width:500px">
                 <div class="fi"><label>Customer ID</label><input id="qrCustId" placeholder="Enter customer ID"></div>
-                <div class="fi"><label>Amount ₹</label><input id="qrAmount" type="number" placeholder="Bill amount">
+                <div class="fi">
+                    <button class="btn bp" onclick="loadCustomerQR()">Load Customer QR</button>
+                    <button class="btn" style="margin-left:8px;background:#e2e8f0" onclick="getUPILink()">Get UPI Link</button>
                 </div>
-                <div class="fi"><label>Note</label><input id="qrNote" placeholder="Monthly bill - Jan 2026"></div>
-                <div class="fi"><button class="btn bp" onclick="generateQR()">Generate QR Code</button>
-                    <button class="btn" style="margin-left:8px;background:#e2e8f0" onclick="getUPILink()">Get UPI
-                        Link</button>
-                </div>
+                <p style="color:var(--muted);font-size:12px;margin-top:6px">QR is generated once per customer and reused monthly. Amount is not embedded.</p>
             </div>
             <div id="qrResult" style="margin-top:20px"></div>
         </div>
 
-        <!-- BULK -->
         <div class="panel" id="pBulk" style="padding:24px">
-            <h2>📦 Bulk QR Generation</h2>
-            <p style="color:var(--muted);font-size:13px">Generate QR codes for all customers with outstanding bills.</p>
-            <div class="fi" style="max-width:300px;margin-bottom:16px">
-                <label>Month</label><input type="month" id="bulkMonth">
-            </div>
-            <button class="btn bg" onclick="bulkGenerate()">Generate All QR Codes</button>
+            <h2>Bulk Customer QR</h2>
+            <p style="color:var(--muted);font-size:13px">Load stored customer QR profiles and export CSV.</p>
+            <button class="btn bg" onclick="bulkGenerate()">Load All Customer QRs</button>
+            <button class="btn" style="margin-left:8px;background:#e2e8f0" onclick="exportBulkCsv()">Export QR CSV</button>
             <div class="qr-grid" id="bulkResults"></div>
         </div>
 
-        <!-- CONFIG -->
         <div class="panel" id="pConfig" style="padding:24px">
-            <h2>⚙️ UPI Configuration</h2>
+            <h2>UPI Configuration</h2>
             <div id="configArea">
                 <div class="ld">
                     <div class="sp"></div> Loading...
@@ -113,61 +108,207 @@
         </div>
     </div>
     <div class="ta" id="toasts"></div>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-    <script src="/js/api.js"></script>
+
+    <script src="/vendor/firebase-app-compat.js"></script>
+    <script src="/vendor/firebase-auth-compat.js"></script>
+    <script src="/js/api.js?v=3"></script>
     <script src="/js/auth.js"></script>
     <script src="/js/utils.js"></script>
+<script src="/js/route-manifest.js"></script>
+<script src="/js/route-guard.js"></script>
+<script src="/js/ui/page-actions.js"></script>
+<script src="/js/ui/header-shell.js"></script>
+<script src="/js/page-bootstrap.js"></script>
     <script>
-        async function init() {
-            const user = await Auth.init();
-            if (!user) { window.location.href = '/'; return; }
-            $('userInfo').textContent = user.email;
-            $('bulkMonth').value = new Date().toISOString().slice(0, 7);
-            document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
-                document.querySelectorAll('.tab').forEach(x => x.classList.remove('act'));
-                document.querySelectorAll('.panel').forEach(p => p.classList.remove('show'));
-                $(t.dataset.tab).classList.add('show'); t.classList.add('act');
-                if (t.dataset.tab === 'pConfig') loadConfig();
-            }));
+        (function applyNeuralTheme() {
+            const KEY_THEME = 'EB_NEURAL_LOCAL_THEME';
+            const KEY_MODE = 'EB_NEURAL_LOCAL_MODE';
+            const theme = localStorage.getItem(KEY_THEME) || document.body.getAttribute('data-theme') || 'ocean';
+            const mode = localStorage.getItem(KEY_MODE) || document.body.getAttribute('data-mode') || 'dark';
+            document.body.setAttribute('data-theme', theme);
+            document.body.setAttribute('data-mode', mode);
+        })();
+    </script>
+
+    <script>
+        let _bulkCodes = [];
+
+        function normalizeItems(payload) {
+            if (Array.isArray(payload)) return payload;
+            if (!payload || typeof payload !== 'object') return [];
+            if (Array.isArray(payload.items)) return payload.items;
+            if (Array.isArray(payload.customers)) return payload.customers;
+            if (Array.isArray(payload.data)) return payload.data;
+            return [];
         }
 
-        async function generateQR() {
+        function collectCustomerIds(payload) {
+            const rows = normalizeItems(payload);
+            const seen = new Set();
+            const ids = [];
+            rows.forEach((row) => {
+                const customerId = String(
+                    row?.customerId
+                    || row?.customer_id
+                    || row?.id
+                    || ''
+                ).trim();
+                if (!customerId || seen.has(customerId)) return;
+                seen.add(customerId);
+                ids.push(customerId);
+            });
+            return ids;
+        }
+
+        function normalizeBulkCodes(payload) {
+            if (!payload || typeof payload !== 'object') return [];
+            if (Array.isArray(payload.codes)) return payload.codes;
+            if (Array.isArray(payload.results)) return payload.results;
+            if (Array.isArray(payload.items)) return payload.items;
+            return [];
+        }
+
+        function normalizeMonth(value) {
+            const raw = String(value || '').trim();
+            if (/^\d{4}-\d{2}$/.test(raw)) return raw;
+            return new Date().toISOString().slice(0, 7);
+        }
+
+        function csvEscape(value) {
+            const v = String(value === undefined || value === null ? '' : value);
+            if (/[",\r\n]/.test(v)) return `"${v.replace(/"/g, '""')}"`;
+            return v;
+        }
+
+        function exportBulkCsv() {
+            if (!Array.isArray(_bulkCodes) || !_bulkCodes.length) {
+                toast('Load bulk QR first', 'er');
+                return;
+            }
+            const month = normalizeMonth(new Date().toISOString().slice(0, 7));
+            const header = ['CustomerID', 'CustomerName', 'Mobile', 'MonthRef', 'AmountDue', 'UPILink', 'QRImageURL'];
+            const rows = _bulkCodes.map((row) => ([
+                row.customerId || '',
+                row.customerName || '',
+                row.mobile || '',
+                month,
+                Number(row.amount || 0),
+                row.upiLink || '',
+                row.qrImageUrl || row.qrData || ''
+            ]));
+            const csv = [header, ...rows].map((line) => line.map(csvEscape).join(',')).join('\r\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `earlybird_bulk_qr_${month}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            toast(`Exported ${rows.length} QR rows`, 'ok');
+        }
+
+        async function init() {
+            const boot = await EarlyBirdPageBootstrap.bootstrapPage({ pageId: 'qr-billing' });
+            if (!boot.ok) { return; }
+            const user = boot.user;
+
+            $('userInfo').textContent = user.email || '';
+
+            document.querySelectorAll('.tab').forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.tab').forEach((x) => x.classList.remove('act'));
+                    document.querySelectorAll('.panel').forEach((p) => p.classList.remove('show'));
+                    $(tab.dataset.tab).classList.add('show');
+                    tab.classList.add('act');
+                    if (tab.dataset.tab === 'pConfig') loadConfig();
+                });
+            });
+        }
+
+        function renderCustomerQrCard(result, sourceLabel) {
+            const qrData = result?.qrData || result?.qrImageUrl || '';
+            const upiLink = result?.upiLink || '';
+            const customerId = result?.customerId || $('qrCustId').value || '';
+            const customerName = result?.customerName || '';
+            const note = result?.note || '';
+            const customerLink = result?.customerLink || '';
+            const copyUpiPayload = JSON.stringify(String(upiLink || ''));
+            const copyCustomerPayload = JSON.stringify(String(customerLink || ''));
+
+            $('qrResult').innerHTML = `<div class="qr-card" style="max-width:380px">
+                <h3>${esc(sourceLabel || 'Customer QR')}</h3>
+                <div class="qr-placeholder">${qrData ? '<img src="' + esc(qrData) + '" style="width:160px;height:160px;border-radius:12px">' : 'QR'}</div>
+                <p style="font-size:12px;color:var(--muted);margin-top:8px">${esc(customerName || customerId)}</p>
+                <p style="font-size:12px;color:var(--muted)">Customer ID: ${esc(customerId)}</p>
+                <p style="font-size:12px;color:var(--muted)">UPI Note (Mobile): ${esc(note || '-')}</p>
+                ${upiLink ? `<div style="margin-top:10px;font-size:11px;word-break:break-all;color:var(--muted)">${esc(upiLink)}</div>` : ''}
+                ${customerLink ? `<div style="margin-top:8px;font-size:11px;word-break:break-all;color:var(--muted)">${esc(customerLink)}</div>` : ''}
+                <div style="margin-top:10px">
+                    ${upiLink ? `<button class="btn bp" onclick='navigator.clipboard.writeText(${copyUpiPayload});toast("UPI link copied","ok")'>Copy UPI Link</button>` : ''}
+                    ${customerLink ? `<button class="btn" style="margin-left:8px;background:#e2e8f0" onclick='navigator.clipboard.writeText(${copyCustomerPayload});toast("Customer link copied","ok")'>Copy Customer Link</button>` : ''}
+                </div>
+            </div>`;
+        }
+
+        async function loadCustomerQR() {
             try {
-                const result = await API.generateQRCode($('qrCustId').value, parseFloat($('qrAmount').value), '');
-                $('qrResult').innerHTML = `<div class="qr-card" style="max-width:300px">
-                    <h3>QR Code</h3>
-                    <div class="qr-placeholder">${result.qrData ? '<img src="' + result.qrData + '" style="width:160px;height:160px;border-radius:12px">' : '📱'}</div>
-                    <p style="font-size:12px;color:var(--muted);margin-top:8px">Customer: ${$('qrCustId').value}</p>
-                    <p style="font-size:16px;font-weight:700;color:var(--pri)">₹${$('qrAmount').value}</p>
-                    ${result.upiLink ? `<div style="margin-top:10px;font-size:11px;word-break:break-all;color:var(--muted)">${result.upiLink}</div>` : ''}
-                    <button class="btn bp" style="margin-top:10px" onclick="window.print()">🖨 Print</button>
-                </div>`;
-                toast('QR generated!', 'ok');
-            } catch (e) { $('qrResult').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+                const customerId = String($('qrCustId').value || '').trim();
+                if (!customerId) {
+                    toast('Customer ID is required', 'er');
+                    return;
+                }
+                const result = await API.getCustomerQRCode(customerId);
+                renderCustomerQrCard(result, 'Stored Customer QR');
+                toast('Customer QR loaded', 'ok');
+            } catch (e) {
+                $('qrResult').innerHTML = `<div style="color:var(--err)">${esc(e.message || 'Failed to load QR')}</div>`;
+            }
         }
 
         async function getUPILink() {
             try {
-                const result = await API.getUPIDeepLink($('qrCustId').value, parseFloat($('qrAmount').value), $('qrNote').value);
-                $('qrResult').innerHTML = `<div class="C" style="padding:16px">
-                    <h3>UPI Deep Link</h3>
-                    <div style="background:#f8fafc;padding:12px;border-radius:8px;font-family:monospace;font-size:12px;word-break:break-all;margin-top:8px">${result.link || result.upiLink}</div>
-                    <button class="btn bp" style="margin-top:10px" onclick="navigator.clipboard.writeText('${result.link || result.upiLink}');toast('Copied!','ok')">📋 Copy Link</button></div>`;
-            } catch (e) { alert(e.message); }
+                const customerId = String($('qrCustId').value || '').trim();
+                if (!customerId) {
+                    toast('Customer ID is required', 'er');
+                    return;
+                }
+                const result = await API.getUPIDeepLink(customerId);
+                renderCustomerQrCard(result, 'Stored UPI Profile');
+            } catch (e) {
+                toast(e.message || 'Unable to generate UPI link', 'er');
+            }
         }
 
         async function bulkGenerate() {
             try {
-                const customers = await API.getCustomers({});
-                const ids = (customers.customers || customers || []).map(c => c.customerId);
+                const customerPayload = await API.getCustomers({ page: 1, pageSize: 5000 });
+                const ids = collectCustomerIds(customerPayload);
+                if (!ids.length) {
+                    $('bulkResults').innerHTML = '<div class="muted">No customers found for this account scope.</div>';
+                    toast('No customers found', 'er');
+                    return;
+                }
+
                 const result = await API.generateBulkQRCodes(ids);
-                $('bulkResults').innerHTML = (result.codes || []).map(c => `
-                    <div class="qr-card"><div class="qr-placeholder">📱</div>
-                    <p style="font-weight:600">${esc(c.customerName || c.customerId)}</p>
-                    <p style="color:var(--pri);font-weight:700">₹${c.amount}</p></div>`).join('') || '<div class="muted">No QR codes generated.</div>';
-                toast(`${(result.codes || []).length} QR codes generated`, 'ok');
-            } catch (e) { alert(e.message); }
+                const codes = normalizeBulkCodes(result);
+                _bulkCodes = codes;
+
+                $('bulkResults').innerHTML = codes.map((c) => `
+                    <div class="qr-card">
+                        <div class="qr-placeholder">${c.qrData || c.qrImageUrl ? '<img src="' + esc(c.qrData || c.qrImageUrl) + '" style="width:140px;height:140px;border-radius:10px">' : 'QR'}</div>
+                        <p style="font-weight:600">${esc(c.customerName || c.customerId || 'Unknown')}</p>
+                        <p style="font-size:12px;color:var(--muted)">${esc(c.customerId || '')} ${c.mobile ? ('| ' + esc(c.mobile)) : ''}</p>
+                        <p style="font-size:12px;color:var(--muted)">Note: ${esc(c.note || '-')}</p>
+                        <p style="color:var(--pri);font-weight:700">${Number(c.amount || 0) > 0 ? ('Due Rs ' + esc(c.amount || 0)) : 'No due for this month'}</p>
+                    </div>
+                `).join('') || '<div class="muted">No QR codes generated.</div>';
+
+                toast(`${codes.length} customer QRs loaded`, codes.length ? 'ok' : 'er');
+            } catch (e) {
+                toast(e.message || 'Bulk QR generation failed', 'er');
+            }
         }
 
         async function loadConfig() {
@@ -175,15 +316,43 @@
                 const cfg = await API.getQRConfig();
                 $('configArea').innerHTML = `<div class="C" style="padding:20px">
                     <div class="fg" style="max-width:400px">
-                        <div class="fi"><label>Merchant Name</label><input value="${esc(cfg.merchantName || '')}" id="cfgMerchant"></div>
-                        <div class="fi"><label>UPI VPA</label><input value="${esc(cfg.vpa || '')}" id="cfgVPA" placeholder="merchant@upi"></div>
-                        <div class="fi"><label>Currency</label><input value="${cfg.currency || 'INR'}" id="cfgCurrency"></div>
+                        <div class="fi"><label>Merchant Name</label><input value="${esc(cfg.merchantName || cfg.upiPayeeName || '')}" id="cfgMerchant"></div>
+                        <div class="fi"><label>UPI VPA</label><input value="${esc(cfg.vpa || cfg.upiVpa || '')}" id="cfgVPA" placeholder="merchant@upi"></div>
+                        <div class="fi"><label>Merchant Code</label><input value="${esc(cfg.merchantCode || cfg.upiMerchantCode || '')}" id="cfgMerchantCode" placeholder="optional"></div>
+                        <div class="fi"><label>Currency</label><input value="${esc(cfg.currency || 'INR')}" id="cfgCurrency"></div>
                     </div>
-                    <p style="color:var(--muted);font-size:12px;margin-top:12px">These settings are used when generating QR codes and UPI deep links.</p></div>`;
-            } catch (e) { $('configArea').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+                    <div style="margin-top:10px">
+                        <button class="btn bp" onclick="saveConfig()">Save Config</button>
+                    </div>
+                    <p style="color:var(--muted);font-size:12px;margin-top:12px">These settings are used for QR code and UPI link generation.</p>
+                </div>`;
+            } catch (e) {
+                $('configArea').innerHTML = `<div style="color:var(--err)">${esc(e.message || 'Failed to load config')}</div>`;
+            }
         }
+
+        async function saveConfig() {
+            try {
+                const payload = {
+                    upiPayeeName: $('cfgMerchant') ? $('cfgMerchant').value.trim() : '',
+                    upiVpa: $('cfgVPA') ? $('cfgVPA').value.trim() : '',
+                    upiMerchantCode: $('cfgMerchantCode') ? $('cfgMerchantCode').value.trim() : '',
+                    currency: $('cfgCurrency') ? $('cfgCurrency').value.trim().toUpperCase() : 'INR'
+                };
+                await API.updateQRConfig(payload);
+                toast('UPI config updated', 'ok');
+                await loadConfig();
+            } catch (e) {
+                toast(e.message || 'Unable to save UPI config', 'er');
+            }
+        }
+
         init();
     </script>
 </body>
 
 </html>
+
+
+
+

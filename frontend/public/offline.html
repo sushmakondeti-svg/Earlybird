@@ -1,0 +1,47 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>EarlyBird - Offline</title>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 20% 20%, #1e293b 0%, #0f172a 60%, #020617 100%);
+      color: #e2e8f0;
+      font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+    }
+    .card {
+      width: min(92vw, 460px);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 14px;
+      padding: 22px;
+      background: rgba(15, 23, 42, 0.8);
+      box-shadow: 0 20px 40px rgba(2, 6, 23, 0.35);
+    }
+    h1 { margin: 0 0 8px; font-size: 22px; }
+    p { margin: 0 0 14px; color: #cbd5e1; line-height: 1.5; }
+    a {
+      display: inline-block;
+      text-decoration: none;
+      color: #f8fafc;
+      background: #2563eb;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>You are offline</h1>
+    <p>EarlyBird cannot reach the network right now. Reconnect and try again.</p>
+    <a href="/index.html">Retry</a>
+  </main>
+</body>
+</html>
+

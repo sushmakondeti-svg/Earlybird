@@ -80,7 +80,7 @@ function loadDbContext(dbPath) {
 
     const dbModulePath = require.resolve('./database');
     delete require.cache[dbModulePath];
-    const { db, initDb } = require('./database');
+    const { db, initDb } = require('./backend/database');
     initDb();
     db.pragma('foreign_keys = ON');
     return db;

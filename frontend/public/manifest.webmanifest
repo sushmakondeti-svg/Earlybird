@@ -1,0 +1,19 @@
+{
+  "name": "EarlyBird Admin Platform",
+  "short_name": "EarlyBird",
+  "description": "Milk delivery operations, billing, reconciliation, and admin workflows.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/img/earlybird-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

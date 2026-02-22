@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="EarlyBird Logo">
+  <defs>
+    <linearGradient id="ebg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#ebg)"/>
+  <path d="M18 18h18a10 10 0 0 1 0 20H28v8h18v8H18z" fill="#fff"/>
+  <circle cx="50" cy="18" r="8" fill="#fff"/>
+</svg>

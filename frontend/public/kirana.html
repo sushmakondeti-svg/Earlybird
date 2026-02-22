@@ -1,433 +1,1251 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
+
 <head>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{--bg:#f8f9fb;--card:#fff;--border:#dde1e8;--text:#111827;--muted:#6b7280;--pri:#3730a3;--pri-lt:#eef2ff;--ok:#059669;--ok-lt:#d1fae5;--err:#dc2626;--err-lt:#fee2e2;--warn:#d97706;--warn-lt:#fef3c7;--hdr:#0f172a;--r:8px;--font:'DM Sans',system-ui,sans-serif;--mono:'JetBrains Mono',monospace}
-*{box-sizing:border-box;margin:0;padding:0}body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px}
-.hdr{background:var(--hdr);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.hdr .logo{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}.hdr .logo span{background:linear-gradient(135deg,#6366f1,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:11px}
-.hdr .sep{width:1px;height:24px;background:#334155}
-.hdr a{color:#94a3b8;text-decoration:none;padding:6px 12px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer}.hdr a:hover,.hdr a.act{background:#1e293b;color:#fff}
-.hdr-right{margin-left:auto;display:flex;align-items:center;gap:8px}
-.hdr-btn{border:1px solid #334155;background:#0b1220;color:#cbd5e1;padding:6px 10px;border-radius:6px;font-size:12px;cursor:pointer}
-.hdr-btn:hover{background:#1e293b;color:#fff}
-.meta{font-size:11px;color:#94a3b8}
-.wrap{max-width:1200px;margin:0 auto;padding:16px}
-.tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:2px solid var(--border);padding-bottom:8px}
-.tab{padding:8px 16px;border:none;background:none;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted);border-radius:6px 6px 0 0;font-family:inherit}.tab:hover{color:var(--text)}.tab.act{background:var(--pri);color:#fff}
-.S{display:none}.S.act{display:block}
-.crd{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px}
-.crd h3{font-size:14px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:12px;text-align:center}
-.stat .v{font-size:24px;font-weight:700}.stat .l{font-size:10px;color:var(--muted);text-transform:uppercase;font-weight:600}
-.stat.bl .v{color:var(--pri)}.stat.gn .v{color:var(--ok)}.stat.rd .v{color:var(--err)}.stat.yw .v{color:var(--warn)}
-.fi{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}.fi label{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase}
-input,select,textarea{padding:8px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;font-family:var(--font);width:100%}
-.btn{padding:8px 16px;border:none;border-radius:var(--r);font-weight:600;font-size:12px;cursor:pointer;font-family:var(--font);display:inline-flex;align-items:center;gap:4px}
-.bp{background:var(--pri);color:#fff}.bg{background:var(--ok);color:#fff}.br{background:var(--err);color:#fff}.bw{background:var(--warn);color:#fff}.bm{background:#e5e7eb;color:var(--text)}
-table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;padding:6px 8px;border-bottom:2px solid var(--border);font-size:10px;color:var(--muted);text-transform:uppercase}
-td{padding:6px 8px;border-bottom:1px solid #f1f5f9}.st{padding:1px 6px;border-radius:10px;font-size:9px;font-weight:700}
-.st-a{background:var(--ok-lt);color:#065f46}.st-p{background:var(--warn-lt);color:#92400e}.st-s{background:var(--err-lt);color:#991b1b}
-.ib{padding:3px 8px;border:none;border-radius:4px;font-size:10px;font-weight:700;cursor:pointer;font-family:var(--font)}.ib-p{background:var(--pri);color:#fff}.ib-g{background:var(--ok);color:#fff}.ib-y{background:var(--warn);color:#fff}.ib-r{background:var(--err);color:#fff}
-.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;align-items:center;justify-content:center}.modal-bg.open{display:flex}
-.modal{background:var(--card);border-radius:10px;max-width:560px;width:90%;max-height:80vh;overflow-y:auto;padding:20px;position:relative}
-.modal h2{font-size:16px;margin-bottom:12px}.mclose{position:absolute;top:12px;right:16px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted)}
-.toast-area{position:fixed;top:16px;right:16px;z-index:200}.toast{padding:8px 16px;border-radius:8px;font-size:12px;font-weight:600;color:#fff;margin-bottom:6px;animation:sl .25s}
-.toast.ok{background:var(--ok)}.toast.er{background:var(--err)}.toast.wa{background:var(--warn)}.toast.in{background:var(--pri)}
-@keyframes sl{from{transform:translateX(100px);opacity:0}to{transform:none;opacity:1}}
-.progress{height:8px;border-radius:4px;background:#e2e8f0;overflow:hidden;margin:6px 0}.progress .bar{height:100%;border-radius:4px;transition:.3s}
-.bar-ok{background:var(--ok)}.bar-warn{background:var(--warn)}.bar-err{background:var(--err)}
-.mono{font-family:var(--mono)}.text-r{text-align:right}.fw{font-weight:700}
-.empty{text-align:center;padding:24px;color:var(--muted)}
-@media(max-width:768px){.g2,.g3,.g4{grid-template-columns:1fr}}
-</style>
+    :root {
+      --bg: #f8f9fb;
+      --card: #fff;
+      --border: #dde1e8;
+      --text: #111827;
+      --muted: #6b7280;
+      --pri: #3730a3;
+      --pri-lt: #eef2ff;
+      --ok: #059669;
+      --ok-lt: #d1fae5;
+      --err: #dc2626;
+      --err-lt: #fee2e2;
+      --warn: #d97706;
+      --warn-lt: #fef3c7;
+      --hdr: #0f172a;
+      --r: 8px;
+      --font: 'DM Sans', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', monospace
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px
+    }
+
+    .hdr {
+      background: var(--hdr);
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap
+    }
+
+    .hdr .logo {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .hdr .logo span {
+      background: linear-gradient(135deg, #6366f1, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-size: 11px
+    }
+
+    .hdr .sep {
+      width: 1px;
+      height: 24px;
+      background: #334155
+    }
+
+    .hdr a {
+      color: #94a3b8;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer
+    }
+
+    .hdr a:hover,
+    .hdr a.act {
+      background: #1e293b;
+      color: #fff
+    }
+
+    .hdr-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .hdr-btn {
+      border: 1px solid #334155;
+      background: #0b1220;
+      color: #cbd5e1;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer
+    }
+
+    .hdr-btn:hover {
+      background: #1e293b;
+      color: #fff
+    }
+
+    .meta {
+      font-size: 11px;
+      color: #94a3b8
+    }
+
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 8px
+    }
+
+    .tab {
+      padding: 8px 16px;
+      border: none;
+      background: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+      border-radius: 6px 6px 0 0;
+      font-family: inherit
+    }
+
+    .tab:hover {
+      color: var(--text)
+    }
+
+    .tab.act {
+      background: var(--pri);
+      color: #fff
+    }
+
+    .S {
+      display: none
+    }
+
+    .S.act {
+      display: block
+    }
+
+    .crd {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 16px;
+      margin-bottom: 12px
+    }
+
+    .crd h3 {
+      font-size: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .g2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px
+    }
+
+    .g3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px
+    }
+
+    .g4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 12px;
+      text-align: center
+    }
+
+    .stat .v {
+      font-size: 24px;
+      font-weight: 700
+    }
+
+    .stat .l {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 600
+    }
+
+    .stat.bl .v {
+      color: var(--pri)
+    }
+
+    .stat.gn .v {
+      color: var(--ok)
+    }
+
+    .stat.rd .v {
+      color: var(--err)
+    }
+
+    .stat.yw .v {
+      color: var(--warn)
+    }
+
+    .fi {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 8px
+    }
+
+    .fi label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase
+    }
+
+    input,
+    select,
+    textarea {
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      font-size: 13px;
+      font-family: var(--font);
+      width: 100%
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: var(--r);
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: var(--font);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px
+    }
+
+    .bp {
+      background: var(--pri);
+      color: #fff
+    }
+
+    .bg {
+      background: var(--ok);
+      color: #fff
+    }
+
+    .br {
+      background: var(--err);
+      color: #fff
+    }
+
+    .bw {
+      background: var(--warn);
+      color: #fff
+    }
+
+    .bm {
+      background: #e5e7eb;
+      color: var(--text)
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px
+    }
+
+    th {
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: 2px solid var(--border);
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase
+    }
+
+    td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #f1f5f9
+    }
+
+    .st {
+      padding: 1px 6px;
+      border-radius: 10px;
+      font-size: 9px;
+      font-weight: 700
+    }
+
+    .st-a {
+      background: var(--ok-lt);
+      color: #065f46
+    }
+
+    .st-p {
+      background: var(--warn-lt);
+      color: #92400e
+    }
+
+    .st-s {
+      background: var(--err-lt);
+      color: #991b1b
+    }
+
+    .ib {
+      padding: 3px 8px;
+      border: none;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: var(--font)
+    }
+
+    .ib-p {
+      background: var(--pri);
+      color: #fff
+    }
+
+    .ib-g {
+      background: var(--ok);
+      color: #fff
+    }
+
+    .ib-y {
+      background: var(--warn);
+      color: #fff
+    }
+
+    .ib-r {
+      background: var(--err);
+      color: #fff
+    }
+
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .5);
+      z-index: 100;
+      align-items: center;
+      justify-content: center
+    }
+
+    .modal-bg.open {
+      display: flex
+    }
+
+    .modal {
+      background: var(--card);
+      border-radius: 10px;
+      max-width: 560px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      padding: 20px;
+      position: relative
+    }
+
+    .modal h2 {
+      font-size: 16px;
+      margin-bottom: 12px
+    }
+
+    .mclose {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: var(--muted)
+    }
+
+    .toast-area {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 200
+    }
+
+    .toast {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 6px;
+      animation: sl .25s
+    }
+
+    .toast.ok {
+      background: var(--ok)
+    }
+
+    .toast.er {
+      background: var(--err)
+    }
+
+    .toast.wa {
+      background: var(--warn)
+    }
+
+    .toast.in {
+      background: var(--pri)
+    }
+
+    @keyframes sl {
+      from {
+        transform: translateX(100px);
+        opacity: 0
+      }
+
+      to {
+        transform: none;
+        opacity: 1
+      }
+    }
+
+    .progress {
+      height: 8px;
+      border-radius: 4px;
+      background: #e2e8f0;
+      overflow: hidden;
+      margin: 6px 0
+    }
+
+    .progress .bar {
+      height: 100%;
+      border-radius: 4px;
+      transition: .3s
+    }
+
+    .bar-ok {
+      background: var(--ok)
+    }
+
+    .bar-warn {
+      background: var(--warn)
+    }
+
+    .bar-err {
+      background: var(--err)
+    }
+
+    .mono {
+      font-family: var(--mono)
+    }
+
+    .text-r {
+      text-align: right
+    }
+
+    .fw {
+      font-weight: 700
+    }
+
+    .empty {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted)
+    }
+
+    .dense-toolbar {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px
+    }
+
+    .dense-hint {
+      font-size: 11px;
+      color: var(--muted)
+    }
+
+    .dense-wrap {
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow-x: auto
+    }
+
+    .dense-table {
+      min-width: 980px
+    }
+
+    .dense-table th,
+    .dense-table td {
+      padding: 4px 6px
+    }
+
+    .dense-table input,
+    .dense-table select {
+      font-size: 12px;
+      padding: 6px
+    }
+
+    .dense-row-ok {
+      background: #ecfdf5
+    }
+
+    .dense-row-er {
+      background: #fef2f2
+    }
+
+    @media(max-width:768px) {
+
+      .g2,
+      .g3,
+      .g4 {
+        grid-template-columns: 1fr
+      }
+    }
+  </style>
+    <link rel="stylesheet" href="/css/admin-unified-theme.css?v=admin-20260217-02">
 </head>
-<body>
 
-<div class="hdr">
-<div class="logo">&#x1f3ea; EarlyBird <span>KIRANA</span></div><div class="sep"></div>
-<a class="act" onclick="showTab('dash', this)">Dashboard</a>
-<a onclick="showTab('products', this)">Products</a>
-<a onclick="showTab('suppliers', this)">Suppliers</a>
-<a onclick="showTab('stock', this)">Stock</a>
-<a onclick="showTab('templates', this)">Templates</a>
-<a onclick="showTab('alerts', this)">Alerts <span id="alertBadge" style="background:var(--err);color:#fff;font-size:9px;padding:1px 5px;border-radius:10px;display:none">0</span></a>
-<div class="hdr-right">
-  <span class="meta" id="userMeta">Loading...</span>
-  <button class="hdr-btn" onclick="window.location.href='/'">Home</button>
-  <button class="hdr-btn" onclick="Auth.signOut()">Sign Out</button>
-</div>
-</div>
+<body class="eb-admin-theme">
 
-<div class="wrap">
+  <div class="hdr">
+    <div class="logo">&#x1f3ea; EarlyBird <span>KIRANA</span></div>
+    <div class="sep"></div>
+    <a class="act" onclick="showTab('dash', this)">Dashboard</a>
+    <a onclick="showTab('products', this)">Products</a>
+    <a onclick="showTab('suppliers', this)">Suppliers</a>
+    <a onclick="showTab('stock', this)">Stock</a>
+    <a onclick="showTab('templates', this)">Templates</a>
+    <a onclick="showTab('alerts', this)">Alerts <span id="alertBadge"
+        style="background:var(--err);color:#fff;font-size:9px;padding:1px 5px;border-radius:10px;display:none">0</span></a>
+    <div class="hdr-right">
+      <span class="meta" id="userMeta">Loading...</span>
+      <button class="hdr-btn" onclick="window.location.href='/'">Home</button>
+      <button class="hdr-btn" onclick="Auth.signOut()">Sign Out</button>
+    </div>
+  </div>
 
-<!-- ========== DASHBOARD ========== -->
-<div class="S act" id="pDash">
-<div class="g4" id="dashStats"><div class="stat bl"><div class="v" id="dProdCount">-</div><div class="l">Products</div></div><div class="stat gn"><div class="v" id="dStockVal">-</div><div class="l">Stock Value</div></div><div class="stat yw"><div class="v" id="dSupCount">-</div><div class="l">Suppliers</div></div><div class="stat rd"><div class="v" id="dAlerts">-</div><div class="l">Alerts</div></div></div>
+  <div class="wrap">
 
-<div class="g2" style="margin-top:16px">
-<div class="crd"><h3>&#x1f4e6; Stock Summary</h3><div id="stockSummary"><div class="empty">Loading...</div></div></div>
-<div class="crd"><h3>&#x1f514; Recent Alerts</h3><div id="recentAlerts"><div class="empty">Loading...</div></div></div>
-</div>
+    <!-- ========== DASHBOARD ========== -->
+    <div class="S act" id="pDash">
+      <div class="g4" id="dashStats">
+        <div class="stat bl">
+          <div class="v" id="dProdCount">-</div>
+          <div class="l">Products</div>
+        </div>
+        <div class="stat gn">
+          <div class="v" id="dStockVal">-</div>
+          <div class="l">Stock Value</div>
+        </div>
+        <div class="stat yw">
+          <div class="v" id="dSupCount">-</div>
+          <div class="l">Suppliers</div>
+        </div>
+        <div class="stat rd">
+          <div class="v" id="dAlerts">-</div>
+          <div class="l">Alerts</div>
+        </div>
+      </div>
 
-<div class="crd"><h3>&#x1f4c8; Today's Supply Log</h3><div id="todaySupply"><div class="empty">Loading...</div></div></div>
-</div>
+      <div class="g2" style="margin-top:16px">
+        <div class="crd">
+          <h3>&#x1f4e6; Stock Summary</h3>
+          <div id="stockSummary">
+            <div class="empty">Loading...</div>
+          </div>
+        </div>
+        <div class="crd">
+          <h3>&#x1f514; Recent Alerts</h3>
+          <div id="recentAlerts">
+            <div class="empty">Loading...</div>
+          </div>
+        </div>
+      </div>
 
-<!-- ========== PRODUCTS ========== -->
-<div class="S" id="pProducts">
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-<h2>Product Catalog</h2><button class="btn bp" onclick="showAddProduct()">&#xff0b; Add Product</button></div>
-<div id="productList"><div class="empty">Loading...</div></div>
-</div>
+      <div class="crd">
+        <h3>&#x1f4c8; Today's Supply Log</h3>
+        <div id="todaySupply">
+          <div class="empty">Loading...</div>
+        </div>
+      </div>
+    </div>
 
-<!-- ========== SUPPLIERS ========== -->
-<div class="S" id="pSuppliers">
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-<h2>Supplier Management</h2><button class="btn bp" onclick="showAddSupplier()">&#xff0b; Add Supplier</button></div>
-<div id="supplierList"><div class="empty">Loading...</div></div>
+    <!-- ========== PRODUCTS ========== -->
+    <div class="S" id="pProducts">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h2>Product Catalog</h2><button class="btn bp" onclick="showAddProduct()">&#xff0b; Add Product</button>
+      </div>
+      <div id="productList">
+        <div class="empty">Loading...</div>
+      </div>
+    </div>
 
-<div class="crd" style="margin-top:16px"><h3>&#x1f4cb; Record Supply</h3>
-<div class="g2">
-<div class="fi"><label>Supplier</label><select id="rsSupplier"><option value="">Select...</option></select></div>
-<div class="fi"><label>Product</label><select id="rsProduct"><option value="">Select...</option></select></div>
-<div class="fi"><label>Quantity</label><input id="rsQty" type="number" step="0.5"/></div>
-<div class="fi"><label>Rate/Unit</label><input id="rsRate" type="number"/></div>
-<div class="fi"><label>Batch No</label><input id="rsBatch" placeholder="Optional"/></div>
-<div class="fi"><label>Quality</label><select id="rsQuality"><option>GOOD</option><option>AVERAGE</option><option>POOR</option></select></div>
-</div>
-<div class="fi"><label>Notes</label><input id="rsNotes" placeholder="Optional"/></div>
-<button class="btn bg" onclick="doRecordSupply()">&#x2713; Record Supply</button>
-<span id="rsMsg" style="margin-left:8px;font-size:12px"></span>
-</div>
-</div>
+    <!-- ========== SUPPLIERS ========== -->
+    <div class="S" id="pSuppliers">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h2>Supplier Management</h2><button class="btn bp" onclick="showAddSupplier()">&#xff0b; Add Supplier</button>
+      </div>
+      <div id="supplierList">
+        <div class="empty">Loading...</div>
+      </div>
 
-<!-- ========== STOCK ========== -->
-<div class="S" id="pStock">
-<h2 style="margin-bottom:12px">Stock & Inventory</h2>
-<div class="g3" id="stockCards"><div class="empty">Loading...</div></div>
-<div class="crd" style="margin-top:16px"><h3>&#x1f4d6; Supply Log</h3>
-<div class="g2" style="margin-bottom:8px">
-<div class="fi"><label>From</label><input type="date" id="slFrom"/></div>
-<div class="fi"><label>To</label><input type="date" id="slTo"/></div>
-</div>
-<button class="btn bm" onclick="loadSupplyLog()" style="margin-bottom:8px">Load Log</button>
-<div id="supplyLogTbl"><div class="empty">Loading...</div></div>
-</div>
-</div>
+      <div class="crd" style="margin-top:16px">
+        <h3>&#x1f4cb; Record Supply</h3>
+        <div class="g2">
+          <div class="fi"><label>Supplier</label><select id="rsSupplier">
+              <option value="">Select...</option>
+            </select></div>
+          <div class="fi"><label>Product</label><select id="rsProduct">
+              <option value="">Select...</option>
+            </select></div>
+          <div class="fi"><label>Quantity</label><input id="rsQty" type="number" step="0.5" /></div>
+          <div class="fi"><label>Rate/Unit</label><input id="rsRate" type="number" /></div>
+          <div class="fi"><label>Batch No</label><input id="rsBatch" placeholder="Optional" /></div>
+          <div class="fi"><label>Quality</label><select id="rsQuality">
+              <option>GOOD</option>
+              <option>AVERAGE</option>
+              <option>POOR</option>
+            </select></div>
+        </div>
+        <div class="fi"><label>Notes</label><input id="rsNotes" placeholder="Optional" /></div>
+        <button class="btn bg" onclick="doRecordSupply()">&#x2713; Record Supply</button>
+        <span id="rsMsg" style="margin-left:8px;font-size:12px"></span>
+      </div>
 
-<!-- ========== TEMPLATES ========== -->
-<div class="S" id="pTemplates">
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-<h2>Subscription Templates</h2><button class="btn bp" onclick="showAddTemplate()">&#xff0b; Create Template</button></div>
-<p style="font-size:12px;color:var(--muted);margin-bottom:12px">Pre-configured product bundles for quick customer onboarding.</p>
-<div id="templateList"><div class="empty">Loading...</div></div>
-</div>
+      <div class="crd" style="margin-top:16px">
+        <h3>&#x26a1; Quick Intake (Dense Mode)</h3>
+        <div class="dense-toolbar">
+          <div class="fi" style="min-width:160px;flex:0 0 auto"><label>Date</label><input id="diDate" type="date" /></div>
+          <button class="btn bm" onclick="addDenseRow()">&#xff0b; Add Line</button>
+          <button class="btn bm" onclick="clearDenseRows()">Clear</button>
+          <button class="btn bg" onclick="submitDenseRows()">&#x2713; Submit All</button>
+          <span id="diMsg" style="font-size:12px;color:var(--muted)"></span>
+        </div>
+        <div class="dense-hint">Keyboard: Enter = next cell, Shift+Enter = previous, Ctrl+Enter = submit all.</div>
+        <div class="dense-wrap" style="margin-top:8px">
+          <table class="dense-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Supplier</th>
+                <th>Product</th>
+                <th>Qty</th>
+                <th>Rate</th>
+                <th>Quality</th>
+                <th>Batch</th>
+                <th>Notes</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="denseRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
 
-<!-- ========== ALERTS ========== -->
-<div class="S" id="pAlerts">
-<h2 style="margin-bottom:12px">Alerts & Notifications</h2>
-<div id="alertList"><div class="empty">Loading...</div></div>
-</div>
+    <!-- ========== STOCK ========== -->
+    <div class="S" id="pStock">
+      <h2 style="margin-bottom:12px">Stock & Inventory</h2>
+      <div class="g3" id="stockCards">
+        <div class="empty">Loading...</div>
+      </div>
+      <div class="crd" style="margin-top:16px">
+        <h3>&#x1f4d6; Supply Log</h3>
+        <div class="g2" style="margin-bottom:8px">
+          <div class="fi"><label>From</label><input type="date" id="slFrom" /></div>
+          <div class="fi"><label>To</label><input type="date" id="slTo" /></div>
+        </div>
+        <button class="btn bm" onclick="loadSupplyLog()" style="margin-bottom:8px">Load Log</button>
+        <div id="supplyLogTbl">
+          <div class="empty">Loading...</div>
+        </div>
+      </div>
+    </div>
 
-</div>
+    <!-- ========== TEMPLATES ========== -->
+    <div class="S" id="pTemplates">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h2>Subscription Templates</h2><button class="btn bp" onclick="showAddTemplate()">&#xff0b; Create
+          Template</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Pre-configured product bundles for quick customer
+        onboarding.</p>
+      <div id="templateList">
+        <div class="empty">Loading...</div>
+      </div>
+    </div>
 
-<!-- MODAL -->
-<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
-<div class="modal"><button class="mclose" onclick="closeModal()">&#x00d7;</button><div id="modalContent"></div></div>
-</div>
-<div class="toast-area" id="toasts"></div>
+    <!-- ========== ALERTS ========== -->
+    <div class="S" id="pAlerts">
+      <h2 style="margin-bottom:12px">Alerts & Notifications</h2>
+      <div id="alertList">
+        <div class="empty">Loading...</div>
+      </div>
+    </div>
 
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-<script src="/js/api.js"></script>
-<script src="/js/auth.js"></script>
-<script src="/js/utils.js"></script>
-<script>
-var $=function(id){return document.getElementById(id)};
-function openModal(){$("modalBg").classList.add("open")}
-function closeModal(){$("modalBg").classList.remove("open")}
-function toast(m,t){var d=document.createElement('div');d.className='toast '+(t||'in');d.textContent=m;$('toasts').appendChild(d);setTimeout(function(){d.remove()},4000)}
-function esc(s){var d=document.createElement('div');d.textContent=s||'';return d.innerHTML}
-function fmt(n){return (Number(n)||0).toLocaleString('en-IN')}
+  </div>
 
-function toKiranaStockPayload(payload){
-  var rows=Array.isArray(payload)?payload:((payload&&Array.isArray(payload.products))?payload.products:[]);
-  var products=rows.map(function(p){
-    var totalIn=Number(p.totalIn!==undefined?p.totalIn:(p.supplied!==undefined?p.supplied:0));
-    var totalOut=Number(p.totalOut!==undefined?p.totalOut:(p.delivered!==undefined?p.delivered:0));
-    var balance=Number(p.balance!==undefined?p.balance:(totalIn-totalOut));
-    var unit=p.unit||'';
-    var value=Number(p.value!==undefined?p.value:(balance*Number(p.price||0)));
-    return {
-      name:p.name||p.productName||p.productId||'-',
-      totalIn:totalIn,
-      totalOut:totalOut,
-      balance:balance,
-      unit:unit,
-      value:value
+  <!-- MODAL -->
+  <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+    <div class="modal"><button class="mclose" onclick="closeModal()">&#x00d7;</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+  <div class="toast-area" id="toasts"></div>
+
+  <script src="/vendor/firebase-app-compat.js"></script>
+  <script src="/vendor/firebase-auth-compat.js"></script>
+  <script src="/js/api.js?v=3"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/utils.js"></script>
+<script src="/js/route-manifest.js"></script>
+<script src="/js/route-guard.js"></script>
+<script src="/js/ui/page-actions.js"></script>
+<script src="/js/ui/header-shell.js"></script>
+<script src="/js/page-bootstrap.js"></script>
+  <script>
+    var $ = function (id) { return document.getElementById(id) };
+    function openModal() { $("modalBg").classList.add("open") }
+    function closeModal() { $("modalBg").classList.remove("open") }
+    function toast(m, t) { var d = document.createElement('div'); d.className = 'toast ' + (t || 'in'); d.textContent = m; $('toasts').appendChild(d); setTimeout(function () { d.remove() }, 4000) }
+    function esc(s) { var d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML }
+    function fmt(n) { return (Number(n) || 0).toLocaleString('en-IN') }
+
+    function toKiranaStockPayload(payload) {
+      var rows = Array.isArray(payload) ? payload : ((payload && Array.isArray(payload.products)) ? payload.products : []);
+      var products = rows.map(function (p) {
+        var totalIn = Number(p.totalIn !== undefined ? p.totalIn : (p.supplied !== undefined ? p.supplied : 0));
+        var totalOut = Number(p.totalOut !== undefined ? p.totalOut : (p.delivered !== undefined ? p.delivered : 0));
+        var balance = Number(p.balance !== undefined ? p.balance : (totalIn - totalOut));
+        var unit = p.unit || '';
+        var value = Number(p.value !== undefined ? p.value : (balance * Number(p.price || 0)));
+        return {
+          name: p.name || p.productName || p.productId || '-',
+          totalIn: totalIn,
+          totalOut: totalOut,
+          balance: balance,
+          unit: unit,
+          value: value
+        };
+      });
+      var totalValue = products.reduce(function (sum, p) { return sum + Number(p.value || 0) }, 0);
+      return { totalValue: totalValue, products: products };
+    }
+
+    var LEGACY_API_MAP = {
+      getStockSummary: function () { return API.getStockSummary().then(toKiranaStockPayload) },
+      getUnreadAlertCount: function () { return API.getUnreadAlertCount().then(function (r) { return Number((r && r.count) || 0) }) }
     };
-  });
-  var totalValue=products.reduce(function(sum,p){return sum+Number(p.value||0)},0);
-  return {totalValue:totalValue,products:products};
-}
 
-var LEGACY_API_MAP={
-  getStockSummary:function(){return API.getStockSummary().then(toKiranaStockPayload)},
-  getUnreadAlertCount:function(){return API.getUnreadAlertCount().then(function(r){return Number((r&&r.count)||0)})}
-};
+    function normalizeError(err) {
+      if (err && typeof err.message === 'string') return err;
+      return new Error(String(err || 'Request failed'));
+    }
 
-function normalizeError(err){
-  if(err&&typeof err.message==='string')return err;
-  return new Error(String(err||'Request failed'));
-}
+    function R(fn, args, ok, fail) {
+      var callArgs = Array.isArray(args) ? args : [];
+      var executor = null;
+      if (typeof LEGACY_API_MAP[fn] === 'function') {
+        executor = function () { return LEGACY_API_MAP[fn].apply(API, callArgs) };
+      } else if (typeof API[fn] === 'function') {
+        executor = function () { return API[fn].apply(API, callArgs) };
+      }
+      if (!executor) {
+        var nfErr = new Error('API method not found: ' + fn);
+        if (typeof fail === 'function') fail(nfErr); else alert(nfErr.message);
+        return;
+      }
+      Promise.resolve()
+        .then(executor)
+        .then(ok || function () { })
+        .catch(function (err) {
+          var e = normalizeError(err);
+          if (typeof fail === 'function') fail(e);
+          else alert(e.message);
+        });
+    }
 
-function R(fn,args,ok,fail){
-  var callArgs=Array.isArray(args)?args:[];
-  var executor=null;
-  if(typeof LEGACY_API_MAP[fn]==='function'){
-    executor=function(){return LEGACY_API_MAP[fn].apply(API,callArgs)};
-  }else if(typeof API[fn]==='function'){
-    executor=function(){return API[fn].apply(API,callArgs)};
-  }
-  if(!executor){
-    var nfErr=new Error('API method not found: '+fn);
-    if(typeof fail==='function')fail(nfErr);else alert(nfErr.message);
-    return;
-  }
-  Promise.resolve()
-    .then(executor)
-    .then(ok||function(){})
-    .catch(function(err){
-      var e=normalizeError(err);
-      if(typeof fail==='function')fail(e);
-      else alert(e.message);
-    });
-}
+    var _products = [], _suppliers = [], _templates = [];
+    var _denseRowId = 0;
 
-var _products=[],_suppliers=[],_templates=[];
+    function showTab(t, el) {
+      document.querySelectorAll('.S').forEach(function (s) { s.classList.remove('act') });
+      document.querySelectorAll('.hdr a').forEach(function (a) { a.classList.remove('act') });
+      var map = { dash: 'pDash', products: 'pProducts', suppliers: 'pSuppliers', stock: 'pStock', templates: 'pTemplates', alerts: 'pAlerts' };
+      $(map[t]).classList.add('act');
+      if (el) el.classList.add('act');
+      if (t === 'products') loadProducts(); if (t === 'suppliers') loadSuppliers(); if (t === 'stock') loadStock();
+      if (t === 'templates') loadTemplates(); if (t === 'alerts') loadAlerts();
+    }
 
-function showTab(t,el){
-  document.querySelectorAll('.S').forEach(function(s){s.classList.remove('act')});
-  document.querySelectorAll('.hdr a').forEach(function(a){a.classList.remove('act')});
-  var map={dash:'pDash',products:'pProducts',suppliers:'pSuppliers',stock:'pStock',templates:'pTemplates',alerts:'pAlerts'};
-  $(map[t]).classList.add('act');
-  if(el)el.classList.add('act');
-  if(t==='products')loadProducts();if(t==='suppliers')loadSuppliers();if(t==='stock')loadStock();
-  if(t==='templates')loadTemplates();if(t==='alerts')loadAlerts();
-}
+    async function init() {
+      const boot = await EarlyBirdPageBootstrap.bootstrapPage({ pageId: 'kirana' });
+      if (!boot.ok) { return; }
+      var user = boot.user;
+      var role = 'GUEST';
+      try { role = await API.getMyRole() } catch (_e) { }
+      $("userMeta").textContent = (user.email || 'user') + ' | ' + role;
+      if (role !== 'ADMIN' && role !== 'SUPPLIER') {
+        alert('Unauthorized: ADMIN or SUPPLIER role required');
+        window.location.href = '/';
+        return;
+      }
 
-async function init(){
-  var user=await Auth.init();
-  if(!user){window.location.href='/';return;}
-  var role='GUEST';
-  try{role=await API.getMyRole()}catch(_e){}
-  $("userMeta").textContent=(user.email||'user')+' | '+role;
-  if(role!=='ADMIN'&&role!=='SUPPLIER'){
-    alert('Unauthorized: ADMIN or SUPPLIER role required');
-    window.location.href='/';
-    return;
-  }
+      loadDashboard();
+      initDenseMode();
+      // Load dropdowns
+      R("listActiveProducts", [], function (p) { _products = p || []; var sel = $("rsProduct"); sel.innerHTML = '<option value="">Select...</option>'; (p || []).forEach(function (x) { sel.add(new Option(x.name + " (" + x.unit + ")", x.productId)) }); refreshDenseSelectors() });
+      R("listSuppliers", [], function (s) { _suppliers = s || []; var sel = $("rsSupplier"); sel.innerHTML = '<option value="">Select...</option>'; (s || []).forEach(function (x) { sel.add(new Option(x.name, x.supplierId)) }); refreshDenseSelectors() });
+      // Alert badge
+      R("getUnreadAlertCount", [], function (c) { if (c > 0) { $("alertBadge").textContent = c; $("alertBadge").style.display = "inline" } }, function () { });
+    }
 
-  loadDashboard();
-  // Load dropdowns
-  R("listActiveProducts",[],function(p){_products=p||[];var sel=$("rsProduct");sel.innerHTML='<option value="">Select...</option>';(p||[]).forEach(function(x){sel.add(new Option(x.name+" ("+x.unit+")",x.productId))})});
-  R("listSuppliers",[],function(s){_suppliers=s||[];var sel=$("rsSupplier");sel.innerHTML='<option value="">Select...</option>';(s||[]).forEach(function(x){sel.add(new Option(x.name,x.supplierId))})});
-  // Alert badge
-  R("getUnreadAlertCount",[],function(c){if(c>0){$("alertBadge").textContent=c;$("alertBadge").style.display="inline"}},function(){});
-}
+    /* === DASHBOARD === */
+    function loadDashboard() {
+      R("listActiveProducts", [], function (p) { $("dProdCount").textContent = (p || []).length });
+      R("listSuppliers", [], function (s) { $("dSupCount").textContent = (s || []).length });
+      R("getUnreadAlertCount", [], function (c) { $("dAlerts").textContent = c });
+      R("getStockSummary", [], function (stock) {
+        $("dStockVal").textContent = "\u20b9" + fmt(stock.totalValue || 0);
+        var h = '<table><tr><th>Product</th><th>In</th><th>Out</th><th>Balance</th><th>Value</th></tr>';
+        (stock.products || []).forEach(function (p) {
+          h += '<tr><td><b>' + esc(p.name) + '</b></td><td class="mono text-r">' + p.totalIn + '</td><td class="mono text-r">' + p.totalOut + '</td><td class="mono text-r fw">' + p.balance + ' ' + p.unit + '</td><td class="mono text-r">\u20b9' + fmt(p.value) + '</td></tr>'
+        });
+        h += '</table>'; $("stockSummary").innerHTML = h || '<div class="empty">No stock data</div>';
+      }, function () { $("stockSummary").innerHTML = '<div class="empty">No data</div>' });
+      R("getMyAlerts", [5, true], function (alerts) {
+        if (!alerts || !alerts.length) { $("recentAlerts").innerHTML = '<div class="empty" style="color:var(--ok)">All clear!</div>'; return }
+        var h = ''; alerts.forEach(function (a) {
+          var col = a.severity === "CRITICAL" ? "var(--err)" : a.severity === "WARNING" ? "var(--warn)" : "var(--pri)";
+          h += '<div style="padding:8px;border-left:3px solid ' + col + ';margin-bottom:6px;font-size:12px"><b>' + esc(a.title) + '</b><div style="color:var(--muted);font-size:11px">' + esc(a.message) + '</div></div>'
+        });
+        $("recentAlerts").innerHTML = h;
+      }, function () { });
+      // Today supply
+      R("getSupplyLog", [{ dateFrom: new Date().toISOString().slice(0, 10) }], function (log) {
+        if (!log || !log.length) { $("todaySupply").innerHTML = '<div class="empty">No supply recorded today</div>'; return }
+        var h = '<table><tr><th>Supplier</th><th>Product</th><th>Qty</th><th>Rate</th><th>Amount</th><th>Quality</th></tr>';
+        log.forEach(function (r) { h += '<tr><td>' + esc(r.supplierName) + '</td><td>' + esc(r.productName) + '</td><td class="mono text-r">' + r.qty + '</td><td class="mono text-r">\u20b9' + r.rate + '</td><td class="mono text-r fw">\u20b9' + fmt(r.qty * r.rate) + '</td><td><span class="st ' + (r.quality === "GOOD" ? "st-a" : r.quality === "AVERAGE" ? "st-p" : "st-s") + '">' + r.quality + '</span></td></tr>' });
+        $("todaySupply").innerHTML = h + '</table>';
+      }, function () { });
+    }
 
-/* === DASHBOARD === */
-function loadDashboard(){
-  R("listActiveProducts",[],function(p){$("dProdCount").textContent=(p||[]).length});
-  R("listSuppliers",[],function(s){$("dSupCount").textContent=(s||[]).length});
-  R("getUnreadAlertCount",[],function(c){$("dAlerts").textContent=c});
-  R("getStockSummary",[],function(stock){
-    $("dStockVal").textContent="\u20b9"+fmt(stock.totalValue||0);
-    var h='<table><tr><th>Product</th><th>In</th><th>Out</th><th>Balance</th><th>Value</th></tr>';
-    (stock.products||[]).forEach(function(p){
-      h+='<tr><td><b>'+esc(p.name)+'</b></td><td class="mono text-r">'+p.totalIn+'</td><td class="mono text-r">'+p.totalOut+'</td><td class="mono text-r fw">'+p.balance+' '+p.unit+'</td><td class="mono text-r">\u20b9'+fmt(p.value)+'</td></tr>'});
-    h+='</table>';$("stockSummary").innerHTML=h||'<div class="empty">No stock data</div>';
-  },function(){$("stockSummary").innerHTML='<div class="empty">No data</div>'});
-  R("getMyAlerts",[5,true],function(alerts){
-    if(!alerts||!alerts.length){$("recentAlerts").innerHTML='<div class="empty" style="color:var(--ok)">All clear!</div>';return}
-    var h='';alerts.forEach(function(a){
-      var col=a.severity==="CRITICAL"?"var(--err)":a.severity==="WARNING"?"var(--warn)":"var(--pri)";
-      h+='<div style="padding:8px;border-left:3px solid '+col+';margin-bottom:6px;font-size:12px"><b>'+esc(a.title)+'</b><div style="color:var(--muted);font-size:11px">'+esc(a.message)+'</div></div>'});
-    $("recentAlerts").innerHTML=h;
-  },function(){});
-  // Today supply
-  R("getSupplyLog",[{dateFrom:new Date().toISOString().slice(0,10)}],function(log){
-    if(!log||!log.length){$("todaySupply").innerHTML='<div class="empty">No supply recorded today</div>';return}
-    var h='<table><tr><th>Supplier</th><th>Product</th><th>Qty</th><th>Rate</th><th>Amount</th><th>Quality</th></tr>';
-    log.forEach(function(r){h+='<tr><td>'+esc(r.supplierName)+'</td><td>'+esc(r.productName)+'</td><td class="mono text-r">'+r.qty+'</td><td class="mono text-r">\u20b9'+r.rate+'</td><td class="mono text-r fw">\u20b9'+fmt(r.qty*r.rate)+'</td><td><span class="st '+(r.quality==="GOOD"?"st-a":r.quality==="AVERAGE"?"st-p":"st-s")+'">'+r.quality+'</span></td></tr>'});
-    $("todaySupply").innerHTML=h+'</table>';
-  },function(){});
-}
+    /* === PRODUCTS === */
+    function loadProducts() {
+      R("listAllProducts", [], function (prods) {
+        _products = prods || [];
+        if (!prods.length) { $("productList").innerHTML = '<div class="empty">No products yet</div>'; return }
+        var h = '<table><tr><th>ID</th><th>Name</th><th>Unit</th><th>Price</th><th>Category</th><th>Status</th><th>Actions</th></tr>';
+        prods.forEach(function (p) {
+          h += '<tr><td class="mono" style="font-size:11px">' + p.productId + '</td><td><b>' + esc(p.name) + '</b></td><td>' + p.unit + '</td><td class="mono text-r">\u20b9' + p.price + '</td><td>' + (p.category || "-") + '</td><td><span class="st ' + (p.status === "ACTIVE" ? "st-a" : "st-s") + '">' + p.status + '</span></td>';
+          h += '<td><button class="ib ib-p" onclick="editProduct(\'' + p.productId + '\')">Edit</button></td></tr>'
+        });
+        $("productList").innerHTML = h + '</table>';
+        refreshDenseSelectors();
+      });
+    }
 
-/* === PRODUCTS === */
-function loadProducts(){
-  R("listAllProducts",[],function(prods){
-    _products=prods||[];
-    if(!prods.length){$("productList").innerHTML='<div class="empty">No products yet</div>';return}
-    var h='<table><tr><th>ID</th><th>Name</th><th>Unit</th><th>Price</th><th>Category</th><th>Status</th><th>Actions</th></tr>';
-    prods.forEach(function(p){
-      h+='<tr><td class="mono" style="font-size:11px">'+p.productId+'</td><td><b>'+esc(p.name)+'</b></td><td>'+p.unit+'</td><td class="mono text-r">\u20b9'+p.price+'</td><td>'+(p.category||"-")+'</td><td><span class="st '+(p.status==="ACTIVE"?"st-a":"st-s")+'">'+p.status+'</span></td>';
-      h+='<td><button class="ib ib-p" onclick="editProduct(\''+p.productId+'\')">Edit</button></td></tr>'});
-    $("productList").innerHTML=h+'</table>';
-  });
-}
+    function showAddProduct() {
+      var h = '<h2>&#xff0b; Add Product</h2>';
+      h += '<div class="fi"><label>Name</label><input id="apN"/></div>';
+      h += '<div class="fi"><label>Unit (L / Kg / Pcs)</label><input id="apU" value="L"/></div>';
+      h += '<div class="fi"><label>Price per Unit</label><input id="apP" type="number"/></div>';
+      h += '<div class="fi"><label>Category</label><select id="apC"><option>Milk</option><option>Ghee</option><option>Paneer</option><option>Curd</option><option>Buttermilk</option><option>Other</option></select></div>';
+      h += '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn bg" onclick="doAddProduct()">Add</button><button class="btn bm" onclick="closeModal()">Cancel</button></div><div id="apMsg" style="margin-top:8px"></div>';
+      $("modalContent").innerHTML = h; openModal();
+    }
+    function doAddProduct() {
+      var n = $("apN").value; if (!n) return alert("Name required");
+      R("addProduct", [n, $("apU").value, +$("apP").value, $("apC").value], function (id) { $("apMsg").innerHTML = '<div style="color:var(--ok)">\u2713 Added: ' + id + '</div>'; setTimeout(function () { closeModal(); loadProducts() }, 800) }, function (e) { $("apMsg").innerHTML = '<div style="color:var(--err)">' + e.message + '</div>' })
+    }
 
-function showAddProduct(){
-  var h='<h2>&#xff0b; Add Product</h2>';
-  h+='<div class="fi"><label>Name</label><input id="apN"/></div>';
-  h+='<div class="fi"><label>Unit (L / Kg / Pcs)</label><input id="apU" value="L"/></div>';
-  h+='<div class="fi"><label>Price per Unit</label><input id="apP" type="number"/></div>';
-  h+='<div class="fi"><label>Category</label><select id="apC"><option>Milk</option><option>Ghee</option><option>Paneer</option><option>Curd</option><option>Buttermilk</option><option>Other</option></select></div>';
-  h+='<div style="display:flex;gap:8px;margin-top:12px"><button class="btn bg" onclick="doAddProduct()">Add</button><button class="btn bm" onclick="closeModal()">Cancel</button></div><div id="apMsg" style="margin-top:8px"></div>';
-  $("modalContent").innerHTML=h;openModal();
-}
-function doAddProduct(){var n=$("apN").value;if(!n)return alert("Name required");
-  R("addProduct",[n,$("apU").value,+$("apP").value,$("apC").value],function(id){$("apMsg").innerHTML='<div style="color:var(--ok)">\u2713 Added: '+id+'</div>';setTimeout(function(){closeModal();loadProducts()},800)},function(e){$("apMsg").innerHTML='<div style="color:var(--err)">'+e.message+'</div>'})}
+    function editProduct(pid) {
+      var p = _products.find(function (x) { return x.productId === pid }); if (!p) return;
+      var h = '<h2>Edit Product</h2>';
+      h += '<div class="fi"><label>Name</label><input id="epN" value="' + esc(p.name) + '"/></div>';
+      h += '<div class="fi"><label>Unit</label><input id="epU" value="' + p.unit + '"/></div>';
+      h += '<div class="fi"><label>Price</label><input id="epP" type="number" value="' + p.price + '"/></div>';
+      h += '<div class="fi"><label>Category</label><input id="epC" value="' + (p.category || "") + '"/></div>';
+      h += '<div class="fi"><label>Status</label><select id="epS"><option ' + (p.status === "ACTIVE" ? "selected" : "") + '>ACTIVE</option><option ' + (p.status !== "ACTIVE" ? "selected" : "") + '>INACTIVE</option></select></div>';
+      h += '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn bg" onclick="doEditProduct(\'' + pid + '\')">Save</button><button class="btn bm" onclick="closeModal()">Cancel</button></div>';
+      $("modalContent").innerHTML = h; openModal();
+    }
+    function doEditProduct(pid) { R("updateProduct", [pid, { name: $("epN").value, unit: $("epU").value, price: +$("epP").value, category: $("epC").value, status: $("epS").value }], function () { toast("Updated", "ok"); closeModal(); loadProducts() }, function (e) { toast(e.message, "er") }) }
 
-function editProduct(pid){
-  var p=_products.find(function(x){return x.productId===pid});if(!p)return;
-  var h='<h2>Edit Product</h2>';
-  h+='<div class="fi"><label>Name</label><input id="epN" value="'+esc(p.name)+'"/></div>';
-  h+='<div class="fi"><label>Unit</label><input id="epU" value="'+p.unit+'"/></div>';
-  h+='<div class="fi"><label>Price</label><input id="epP" type="number" value="'+p.price+'"/></div>';
-  h+='<div class="fi"><label>Category</label><input id="epC" value="'+(p.category||"")+'"/></div>';
-  h+='<div class="fi"><label>Status</label><select id="epS"><option '+(p.status==="ACTIVE"?"selected":"")+'>ACTIVE</option><option '+(p.status!=="ACTIVE"?"selected":"")+'>INACTIVE</option></select></div>';
-  h+='<div style="display:flex;gap:8px;margin-top:12px"><button class="btn bg" onclick="doEditProduct(\''+pid+'\')">Save</button><button class="btn bm" onclick="closeModal()">Cancel</button></div>';
-  $("modalContent").innerHTML=h;openModal();
-}
-function doEditProduct(pid){R("updateProduct",[pid,{name:$("epN").value,unit:$("epU").value,price:+$("epP").value,category:$("epC").value,status:$("epS").value}],function(){toast("Updated","ok");closeModal();loadProducts()},function(e){toast(e.message,"er")})}
+    /* === SUPPLIERS === */
+    function loadSuppliers() {
+      R("listSuppliers", [], function (sups) {
+        _suppliers = sups || [];
+        if (!sups.length) { $("supplierList").innerHTML = '<div class="empty">No suppliers yet</div>'; return }
+        var h = '<table><tr><th>Name</th><th>Mobile</th><th>Products</th><th>Payment Terms</th><th>Status</th></tr>';
+        sups.forEach(function (s) {
+          h += '<tr><td><b>' + esc(s.name) + '</b></td><td class="mono">' + s.mobile + '</td><td>' + (s.products || []).join(", ") + '</td><td>' + (s.paymentTerms || "-") + '</td><td><span class="st st-a">Active</span></td></tr>'
+        });
+        $("supplierList").innerHTML = h + '</table>';
+        refreshDenseSelectors();
+      });
+    }
 
-/* === SUPPLIERS === */
-function loadSuppliers(){
-  R("listSuppliers",[],function(sups){
-    _suppliers=sups||[];
-    if(!sups.length){$("supplierList").innerHTML='<div class="empty">No suppliers yet</div>';return}
-    var h='<table><tr><th>Name</th><th>Mobile</th><th>Products</th><th>Payment Terms</th><th>Status</th></tr>';
-    sups.forEach(function(s){
-      h+='<tr><td><b>'+esc(s.name)+'</b></td><td class="mono">'+s.mobile+'</td><td>'+(s.products||[]).join(", ")+'</td><td>'+(s.paymentTerms||"-")+'</td><td><span class="st st-a">Active</span></td></tr>'});
-    $("supplierList").innerHTML=h+'</table>';
-  });
-}
+    function showAddSupplier() {
+      var h = '<h2>&#xff0b; Add Supplier</h2>';
+      h += '<div class="fi"><label>Name</label><input id="asN"/></div>';
+      h += '<div class="fi"><label>Mobile</label><input id="asM"/></div>';
+      h += '<div class="fi"><label>Address</label><input id="asA"/></div>';
+      h += '<div class="fi"><label>Products (comma separated)</label><input id="asP" placeholder="Milk, Ghee"/></div>';
+      h += '<div class="fi"><label>Payment Terms</label><select id="asPT"><option>DAILY</option><option>WEEKLY</option><option>MONTHLY</option></select></div>';
+      h += '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn bg" onclick="doAddSupplier()">Add</button><button class="btn bm" onclick="closeModal()">Cancel</button></div><div id="asMsg" style="margin-top:8px"></div>';
+      $("modalContent").innerHTML = h; openModal();
+    }
+    function doAddSupplier() {
+      var n = $("asN").value, m = $("asM").value; if (!n) return alert("Name required");
+      R("addSupplier", [n, m, $("asA").value, $("asP").value.split(",").map(function (s) { return s.trim() }), $("asPT").value], function (id) { $("asMsg").innerHTML = '<div style="color:var(--ok)">\u2713 Added</div>'; setTimeout(function () { closeModal(); loadSuppliers() }, 800) }, function (e) { $("asMsg").innerHTML = '<div style="color:var(--err)">' + e.message + '</div>' })
+    }
 
-function showAddSupplier(){
-  var h='<h2>&#xff0b; Add Supplier</h2>';
-  h+='<div class="fi"><label>Name</label><input id="asN"/></div>';
-  h+='<div class="fi"><label>Mobile</label><input id="asM"/></div>';
-  h+='<div class="fi"><label>Address</label><input id="asA"/></div>';
-  h+='<div class="fi"><label>Products (comma separated)</label><input id="asP" placeholder="Milk, Ghee"/></div>';
-  h+='<div class="fi"><label>Payment Terms</label><select id="asPT"><option>DAILY</option><option>WEEKLY</option><option>MONTHLY</option></select></div>';
-  h+='<div style="display:flex;gap:8px;margin-top:12px"><button class="btn bg" onclick="doAddSupplier()">Add</button><button class="btn bm" onclick="closeModal()">Cancel</button></div><div id="asMsg" style="margin-top:8px"></div>';
-  $("modalContent").innerHTML=h;openModal();
-}
-function doAddSupplier(){var n=$("asN").value,m=$("asM").value;if(!n)return alert("Name required");
-  R("addSupplier",[n,m,$("asA").value,$("asP").value.split(",").map(function(s){return s.trim()}),$("asPT").value],function(id){$("asMsg").innerHTML='<div style="color:var(--ok)">\u2713 Added</div>';setTimeout(function(){closeModal();loadSuppliers()},800)},function(e){$("asMsg").innerHTML='<div style="color:var(--err)">'+e.message+'</div>'})}
+    function doRecordSupply() {
+      var sup = $("rsSupplier").value, prod = $("rsProduct").value, qty = +$("rsQty").value, rate = +$("rsRate").value;
+      if (!sup || !prod || !qty) return alert("Supplier, product, qty required");
+      R("recordSupply", [new Date().toISOString().slice(0, 10), sup, prod, qty, rate, $("rsBatch").value, $("rsQuality").value, $("rsNotes").value], function () {
+        $("rsMsg").innerHTML = '<span style="color:var(--ok)">\u2713 Supply recorded!</span>'; $("rsQty").value = ""; $("rsBatch").value = ""; $("rsNotes").value = ""; toast("Supply logged", "ok"); loadDashboard()
+      }, function (e) { $("rsMsg").innerHTML = '<span style="color:var(--err)">' + e.message + '</span>' });
+    }
 
-function doRecordSupply(){
-  var sup=$("rsSupplier").value,prod=$("rsProduct").value,qty=+$("rsQty").value,rate=+$("rsRate").value;
-  if(!sup||!prod||!qty)return alert("Supplier, product, qty required");
-  R("recordSupply",[new Date().toISOString().slice(0,10),sup,prod,qty,rate,$("rsBatch").value,$("rsQuality").value,$("rsNotes").value],function(){
-    $("rsMsg").innerHTML='<span style="color:var(--ok)">\u2713 Supply recorded!</span>';$("rsQty").value="";$("rsBatch").value="";$("rsNotes").value="";toast("Supply logged","ok");loadDashboard()},function(e){$("rsMsg").innerHTML='<span style="color:var(--err)">'+e.message+'</span>'});
-}
+    function supplierOptions(selected) {
+      var h = '<option value="">Select...</option>';
+      (_suppliers || []).forEach(function (s) {
+        var val = String(s.supplierId || '');
+        h += '<option value="' + esc(val) + '"' + (String(selected || '') === val ? ' selected' : '') + '>' + esc(s.name || val) + '</option>';
+      });
+      return h;
+    }
 
-/* === STOCK === */
-function loadStock(){
-  R("getStockSummary",[],function(stock){
-    var h='';(stock.products||[]).forEach(function(p){
-      var pct=p.totalIn>0?Math.round(p.balance/p.totalIn*100):0;
-      var bcl=pct>50?"bar-ok":pct>20?"bar-warn":"bar-err";
-      h+='<div class="crd"><h3>'+esc(p.name)+'</h3>';
-      h+='<div class="g2"><div><div style="font-size:11px;color:var(--muted)">Balance</div><div style="font-size:24px;font-weight:700">'+p.balance+' <span style="font-size:12px">'+p.unit+'</span></div></div>';
-      h+='<div><div style="font-size:11px;color:var(--muted)">Value</div><div style="font-size:24px;font-weight:700">\u20b9'+fmt(p.value)+'</div></div></div>';
-      h+='<div class="progress"><div class="bar '+bcl+'" style="width:'+pct+'%"></div></div>';
-      h+='<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)"><span>In: '+p.totalIn+'</span><span>Out: '+p.totalOut+'</span><span>'+pct+'% remaining</span></div></div>'});
-    $("stockCards").innerHTML=h||'<div class="empty">No stock data</div>';
-  });
-  loadSupplyLog();
-}
+    function productOptions(selected) {
+      var h = '<option value="">Select...</option>';
+      (_products || []).forEach(function (p) {
+        var val = String(p.productId || '');
+        var label = p.name ? (p.name + (p.unit ? (' (' + p.unit + ')') : '')) : val;
+        h += '<option value="' + esc(val) + '"' + (String(selected || '') === val ? ' selected' : '') + '>' + esc(label) + '</option>';
+      });
+      return h;
+    }
 
-function loadSupplyLog(){
-  var from=$("slFrom").value||new Date(Date.now()-7*86400000).toISOString().slice(0,10);
-  var to=$("slTo").value||new Date().toISOString().slice(0,10);
-  $("slFrom").value=from;$("slTo").value=to;
-  R("getSupplyLog",[{dateFrom:from,dateTo:to}],function(log){
-    if(!log||!log.length){$("supplyLogTbl").innerHTML='<div class="empty">No records</div>';return}
-    var h='<table><tr><th>Date</th><th>Supplier</th><th>Product</th><th>Qty</th><th>Rate</th><th>Amount</th><th>Batch</th><th>Quality</th></tr>';
-    log.forEach(function(r){h+='<tr><td>'+r.date+'</td><td>'+esc(r.supplierName)+'</td><td>'+esc(r.productName)+'</td><td class="mono text-r">'+r.qty+'</td><td class="mono text-r">\u20b9'+r.rate+'</td><td class="mono text-r fw">\u20b9'+fmt(r.qty*r.rate)+'</td><td>'+(r.batchNo||"-")+'</td><td><span class="st '+(r.quality==="GOOD"?"st-a":"st-p")+'">'+r.quality+'</span></td></tr>'});
-    $("supplyLogTbl").innerHTML=h+'</table>';
-  });
-}
+    function initDenseMode() {
+      if ($("diDate")) $("diDate").value = new Date().toISOString().slice(0, 10);
+      if ($("denseRows") && !$("denseRows").children.length) addDenseRow();
+    }
 
-/* === TEMPLATES === */
-function loadTemplates(){
-  R("listSubTemplates",[],function(tmps){
-    _templates=tmps||[];
-    if(!tmps.length){$("templateList").innerHTML='<div class="empty">No templates yet. Create one to speed up onboarding.</div>';return}
-    var h='';tmps.forEach(function(t){
-      h+='<div class="crd"><h3>'+esc(t.name)+'</h3><p style="font-size:12px;color:var(--muted);margin-bottom:8px">'+(t.description||"")+'</p>';
-      h+='<div style="display:flex;flex-wrap:wrap;gap:4px">';
-      var prods=[];try{prods=JSON.parse(t.productsJson||"[]")}catch(e){}
-      prods.forEach(function(p){h+='<span style="padding:2px 8px;background:var(--pri-lt);border-radius:12px;font-size:11px">'+esc(p.productName||p.productId)+' \u00d7'+p.defaultQty+' ('+p.shift+')</span>'});
-      h+='</div><div style="margin-top:8px"><button class="ib ib-p" onclick="editTemplate(\''+t.templateId+'\')">Edit</button> <button class="ib ib-r" onclick="if(confirm(\'Delete?\'))R(\'deleteSubTemplate\',[\''+t.templateId+'\'],function(){loadTemplates()})">Delete</button></div></div>'});
-    $("templateList").innerHTML=h;
-  });
-}
+    function refreshDenseSelectors() {
+      var rows = Array.from(document.querySelectorAll('#denseRows tr[data-row-id]'));
+      rows.forEach(function (tr) {
+        var supSel = tr.querySelector('.di-supplier');
+        var prodSel = tr.querySelector('.di-product');
+        if (supSel) {
+          var supVal = supSel.value;
+          supSel.innerHTML = supplierOptions(supVal);
+          supSel.value = supVal;
+        }
+        if (prodSel) {
+          var prodVal = prodSel.value;
+          prodSel.innerHTML = productOptions(prodVal);
+          prodSel.value = prodVal;
+        }
+      });
+    }
 
-function showAddTemplate(){
-  var h='<h2>Create Template</h2>';
-  h+='<div class="fi"><label>Name</label><input id="tpN" placeholder="e.g. Family Pack"/></div>';
-  h+='<div class="fi"><label>Description</label><input id="tpD" placeholder="Brief description"/></div>';
-  h+='<div id="tpProds"></div>';
-  h+='<button class="btn bm" onclick="addTpRow()" style="margin:8px 0">&#xff0b; Add Product</button>';
-  h+='<div style="display:flex;gap:8px;margin-top:12px"><button class="btn bg" onclick="doAddTemplate()">Create</button><button class="btn bm" onclick="closeModal()">Cancel</button></div>';
-  $("modalContent").innerHTML=h;openModal();addTpRow();
-}
+    function denseCellList() {
+      return Array.from(document.querySelectorAll('#denseRows .di-cell'));
+    }
 
-var _tpRowIdx=0;
-function addTpRow(){
-  var idx=_tpRowIdx++;var d=document.createElement("div");d.className="g3";d.style.marginBottom="6px";d.id="tpr_"+idx;
-  var opts=_products.map(function(p){return '<option value="'+p.productId+'">'+p.name+'</option>'}).join("");
-  d.innerHTML='<div class="fi"><label>Product</label><select id="tpP_'+idx+'">'+opts+'</select></div><div class="fi"><label>Qty</label><input id="tpQ_'+idx+'" type="number" step="0.5" value="1"/></div><div class="fi"><label>Shift</label><select id="tpS_'+idx+'"><option>MORNING</option><option>EVENING</option></select></div>';
-  $("tpProds").appendChild(d);
-}
+    function moveDenseFocus(current, direction) {
+      var cells = denseCellList();
+      var idx = cells.indexOf(current);
+      if (idx < 0) return;
+      var nextIdx = idx + direction;
+      if (nextIdx >= 0 && nextIdx < cells.length) {
+        cells[nextIdx].focus();
+        if (cells[nextIdx].select) cells[nextIdx].select();
+        return;
+      }
+      if (direction > 0) {
+        var tr = addDenseRow();
+        var first = tr ? tr.querySelector('.di-cell') : null;
+        if (first) first.focus();
+      }
+    }
 
-function doAddTemplate(){var n=$("tpN").value;if(!n)return alert("Name required");
-  var prods=[];for(var i=0;i<_tpRowIdx;i++){var el=$("tpP_"+i);if(!el)continue;prods.push({productId:el.value,productName:el.options[el.selectedIndex].text,defaultQty:+($("tpQ_"+i).value)||1,shift:$("tpS_"+i).value})}
-  R("createSubTemplate",[n,$("tpD").value,JSON.stringify(prods)],function(){toast("Created","ok");closeModal();loadTemplates()},function(e){toast(e.message,"er")})}
+    function bindDenseKeys(root) {
+      var cells = root.querySelectorAll('.di-cell');
+      cells.forEach(function (cell) {
+        cell.addEventListener('keydown', function (ev) {
+          if (ev.key !== 'Enter') return;
+          ev.preventDefault();
+          if (ev.ctrlKey) {
+            submitDenseRows();
+            return;
+          }
+          moveDenseFocus(cell, ev.shiftKey ? -1 : 1);
+        });
+      });
+    }
 
-function editTemplate(tid){
-  var t=_templates.find(function(x){return x.templateId===tid});if(!t)return;
-  var h='<h2>Edit: '+esc(t.name)+'</h2>';
-  h+='<div class="fi"><label>Name</label><input id="etN" value="'+esc(t.name)+'"/></div>';
-  h+='<div class="fi"><label>Description</label><input id="etD" value="'+esc(t.description||"")+'"/></div>';
-  h+='<div style="display:flex;gap:8px;margin-top:12px"><button class="btn bg" onclick="doEditTemplate(\''+tid+'\')">Save</button><button class="btn bm" onclick="closeModal()">Cancel</button></div>';
-  $("modalContent").innerHTML=h;openModal();
-}
-function doEditTemplate(tid){R("updateSubTemplate",[tid,{name:$("etN").value,description:$("etD").value}],function(){toast("Updated","ok");closeModal();loadTemplates()},function(e){toast(e.message,"er")})}
+    function addDenseRow(seed) {
+      var rowData = seed || {};
+      var rid = ++_denseRowId;
+      var tr = document.createElement('tr');
+      tr.setAttribute('data-row-id', String(rid));
+      tr.innerHTML =
+        '<td class="mono">' + rid + '</td>'
+        + '<td><select class="di-cell di-supplier">' + supplierOptions(rowData.supplierId || '') + '</select></td>'
+        + '<td><select class="di-cell di-product">' + productOptions(rowData.productId || '') + '</select></td>'
+        + '<td><input class="di-cell di-qty" type="number" min="0" step="0.5" value="' + esc(rowData.qty || '') + '"/></td>'
+        + '<td><input class="di-cell di-rate" type="number" min="0" step="0.01" value="' + esc(rowData.rate || '') + '"/></td>'
+        + '<td><select class="di-cell di-quality">'
+        + '<option' + ((rowData.quality || 'GOOD') === 'GOOD' ? ' selected' : '') + '>GOOD</option>'
+        + '<option' + ((rowData.quality || '') === 'AVERAGE' ? ' selected' : '') + '>AVERAGE</option>'
+        + '<option' + ((rowData.quality || '') === 'POOR' ? ' selected' : '') + '>POOR</option>'
+        + '</select></td>'
+        + '<td><input class="di-cell di-batch" value="' + esc(rowData.batchNo || '') + '" placeholder="-"/></td>'
+        + '<td><input class="di-cell di-notes" value="' + esc(rowData.notes || '') + '" placeholder="-"/></td>'
+        + '<td><button class="ib ib-r" onclick="removeDenseRow(this)">Remove</button></td>';
+      $("denseRows").appendChild(tr);
+      bindDenseKeys(tr);
+      return tr;
+    }
 
-/* === ALERTS === */
-function loadAlerts(){
-  R("getMyAlerts",[50,false],function(alerts){
-    if(!alerts||!alerts.length){$("alertList").innerHTML='<div class="empty" style="color:var(--ok)">No alerts!</div>';return}
-    var h='';alerts.forEach(function(a){
-      var col=a.severity==="CRITICAL"?"var(--err)":a.severity==="WARNING"?"var(--warn)":"var(--pri)";
-      var bg=a.read?"":"background:#fefce8;";
-      h+='<div class="crd" style="border-left:3px solid '+col+';'+bg+'"><div style="display:flex;justify-content:space-between"><b>'+esc(a.title)+'</b><span style="font-size:10px;color:var(--muted)">'+(a.timestamp||"")+'</span></div>';
-      h+='<div style="font-size:12px;color:var(--muted);margin-top:4px">'+esc(a.message)+'</div>';
-      if(!a.read)h+='<div style="margin-top:4px"><button class="ib ib-p" onclick="R(\'markAlertRead\',[\''+a.alertId+'\'],function(){loadAlerts()})">Mark Read</button></div>';
-      h+='</div>'});
-    $("alertList").innerHTML=h;
-  });
-}
+    function removeDenseRow(btn) {
+      var tr = btn && btn.closest ? btn.closest('tr') : null;
+      if (tr) tr.remove();
+      if ($("denseRows") && !$("denseRows").children.length) addDenseRow();
+    }
 
-init();
-</script>
+    function clearDenseRows() {
+      if ($("denseRows")) $("denseRows").innerHTML = '';
+      _denseRowId = 0;
+      addDenseRow();
+      if ($("diMsg")) $("diMsg").textContent = '';
+    }
+
+    async function submitDenseRows() {
+      var date = $("diDate").value || new Date().toISOString().slice(0, 10);
+      $("diDate").value = date;
+      var rows = Array.from(document.querySelectorAll('#denseRows tr[data-row-id]'));
+      if (!rows.length) {
+        addDenseRow();
+        return;
+      }
+
+      var lines = [];
+      var invalid = 0;
+      rows.forEach(function (tr) {
+        tr.classList.remove('dense-row-ok');
+        tr.classList.remove('dense-row-er');
+        tr.removeAttribute('title');
+
+        var supplierId = (tr.querySelector('.di-supplier') || {}).value || '';
+        var productId = (tr.querySelector('.di-product') || {}).value || '';
+        var qtyRaw = (tr.querySelector('.di-qty') || {}).value;
+        var rateRaw = (tr.querySelector('.di-rate') || {}).value;
+        var quality = ((tr.querySelector('.di-quality') || {}).value || 'GOOD').toUpperCase();
+        var batchNo = ((tr.querySelector('.di-batch') || {}).value || '').trim();
+        var notes = ((tr.querySelector('.di-notes') || {}).value || '').trim();
+
+        var qty = Number(qtyRaw);
+        var rate = Number(rateRaw);
+        var isEmpty = !supplierId && !productId && (qtyRaw === '' || qtyRaw === undefined) && (rateRaw === '' || rateRaw === undefined) && !batchNo && !notes;
+        if (isEmpty) return;
+
+        if (!supplierId || !productId || !Number.isFinite(qty) || qty <= 0) {
+          invalid += 1;
+          tr.classList.add('dense-row-er');
+          return;
+        }
+
+        lines.push({
+          tr: tr,
+          payload: {
+            date: date,
+            supplierId: supplierId,
+            productId: productId,
+            qty: qty,
+            rate: Number.isFinite(rate) ? rate : 0,
+            batchNo: batchNo,
+            quality: quality || 'GOOD',
+            notes: notes
+          }
+        });
+      });
+
+      if (!lines.length) {
+        if ($("diMsg")) $("diMsg").textContent = invalid ? 'Fix highlighted rows (supplier, product, qty)' : 'No line items to submit';
+        toast(invalid ? 'Fix highlighted rows first' : 'No line items to submit', invalid ? 'wa' : 'in');
+        return;
+      }
+
+      if ($("diMsg")) $("diMsg").textContent = 'Submitting ' + lines.length + ' line(s)...';
+      var ok = 0;
+      var fail = 0;
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i];
+        try {
+          await API.recordSupply(line.payload);
+          ok += 1;
+          line.tr.classList.add('dense-row-ok');
+        } catch (e) {
+          fail += 1;
+          line.tr.classList.add('dense-row-er');
+          line.tr.title = String((e && e.message) || 'Failed');
+        }
+      }
+
+      var msg = 'Saved ' + ok + ', failed ' + fail + (invalid ? (', invalid ' + invalid) : '');
+      if ($("diMsg")) $("diMsg").textContent = msg;
+      toast(msg, fail > 0 || invalid > 0 ? 'wa' : 'ok');
+      if (ok > 0) {
+        loadDashboard();
+        loadStock();
+      }
+      if (ok > 0 && fail === 0 && invalid === 0) clearDenseRows();
+    }
+
+    /* === STOCK === */
+    function loadStock() {
+      R("getStockSummary", [], function (stock) {
+        var h = ''; (stock.products || []).forEach(function (p) {
+          var pct = p.totalIn > 0 ? Math.round(p.balance / p.totalIn * 100) : 0;
+          var bcl = pct > 50 ? "bar-ok" : pct > 20 ? "bar-warn" : "bar-err";
+          h += '<div class="crd"><h3>' + esc(p.name) + '</h3>';
+          h += '<div class="g2"><div><div style="font-size:11px;color:var(--muted)">Balance</div><div style="font-size:24px;font-weight:700">' + p.balance + ' <span style="font-size:12px">' + p.unit + '</span></div></div>';
+          h += '<div><div style="font-size:11px;color:var(--muted)">Value</div><div style="font-size:24px;font-weight:700">\u20b9' + fmt(p.value) + '</div></div></div>';
+          h += '<div class="progress"><div class="bar ' + bcl + '" style="width:' + pct + '%"></div></div>';
+          h += '<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)"><span>In: ' + p.totalIn + '</span><span>Out: ' + p.totalOut + '</span><span>' + pct + '% remaining</span></div></div>'
+        });
+        $("stockCards").innerHTML = h || '<div class="empty">No stock data</div>';
+      });
+      loadSupplyLog();
+    }
+
+    function loadSupplyLog() {
+      var from = $("slFrom").value || new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
+      var to = $("slTo").value || new Date().toISOString().slice(0, 10);
+      $("slFrom").value = from; $("slTo").value = to;
+      R("getSupplyLog", [{ dateFrom: from, dateTo: to }], function (log) {
+        if (!log || !log.length) { $("supplyLogTbl").innerHTML = '<div class="empty">No records</div>'; return }
+        var h = '<table><tr><th>Date</th><th>Supplier</th><th>Product</th><th>Qty</th><th>Rate</th><th>Amount</th><th>Batch</th><th>Quality</th></tr>';
+        log.forEach(function (r) { h += '<tr><td>' + r.date + '</td><td>' + esc(r.supplierName) + '</td><td>' + esc(r.productName) + '</td><td class="mono text-r">' + r.qty + '</td><td class="mono text-r">\u20b9' + r.rate + '</td><td class="mono text-r fw">\u20b9' + fmt(r.qty * r.rate) + '</td><td>' + (r.batchNo || "-") + '</td><td><span class="st ' + (r.quality === "GOOD" ? "st-a" : "st-p") + '">' + r.quality + '</span></td></tr>' });
+        $("supplyLogTbl").innerHTML = h + '</table>';
+      });
+    }
+
+    /* === TEMPLATES === */
+    function loadTemplates() {
+      R("listSubTemplates", [], function (tmps) {
+        _templates = tmps || [];
+        if (!tmps.length) { $("templateList").innerHTML = '<div class="empty">No templates yet. Create one to speed up onboarding.</div>'; return }
+        var h = ''; tmps.forEach(function (t) {
+          h += '<div class="crd"><h3>' + esc(t.name) + '</h3><p style="font-size:12px;color:var(--muted);margin-bottom:8px">' + (t.description || "") + '</p>';
+          h += '<div style="display:flex;flex-wrap:wrap;gap:4px">';
+          var prods = []; try { prods = JSON.parse(t.productsJson || "[]") } catch (e) { }
+          prods.forEach(function (p) { h += '<span style="padding:2px 8px;background:var(--pri-lt);border-radius:12px;font-size:11px">' + esc(p.productName || p.productId) + ' \u00d7' + p.defaultQty + ' (' + p.shift + ')</span>' });
+          h += '</div><div style="margin-top:8px"><button class="ib ib-p" onclick="editTemplate(\'' + t.templateId + '\')">Edit</button> <button class="ib ib-r" onclick="if(confirm(\'Delete?\'))R(\'deleteSubTemplate\',[\'' + t.templateId + '\'],function(){loadTemplates()})">Delete</button></div></div>'
+        });
+        $("templateList").innerHTML = h;
+      });
+    }
+
+    function showAddTemplate() {
+      var h = '<h2>Create Template</h2>';
+      h += '<div class="fi"><label>Name</label><input id="tpN" placeholder="e.g. Family Pack"/></div>';
+      h += '<div class="fi"><label>Description</label><input id="tpD" placeholder="Brief description"/></div>';
+      h += '<div id="tpProds"></div>';
+      h += '<button class="btn bm" onclick="addTpRow()" style="margin:8px 0">&#xff0b; Add Product</button>';
+      h += '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn bg" onclick="doAddTemplate()">Create</button><button class="btn bm" onclick="closeModal()">Cancel</button></div>';
+      $("modalContent").innerHTML = h; openModal(); addTpRow();
+    }
+
+    var _tpRowIdx = 0;
+    function addTpRow() {
+      var idx = _tpRowIdx++; var d = document.createElement("div"); d.className = "g3"; d.style.marginBottom = "6px"; d.id = "tpr_" + idx;
+      var opts = _products.map(function (p) { return '<option value="' + p.productId + '">' + p.name + '</option>' }).join("");
+      d.innerHTML = '<div class="fi"><label>Product</label><select id="tpP_' + idx + '">' + opts + '</select></div><div class="fi"><label>Qty</label><input id="tpQ_' + idx + '" type="number" step="0.5" value="1"/></div><div class="fi"><label>Shift</label><select id="tpS_' + idx + '"><option>MORNING</option><option>EVENING</option></select></div>';
+      $("tpProds").appendChild(d);
+    }
+
+    function doAddTemplate() {
+      var n = $("tpN").value; if (!n) return alert("Name required");
+      var prods = []; for (var i = 0; i < _tpRowIdx; i++) { var el = $("tpP_" + i); if (!el) continue; prods.push({ productId: el.value, productName: el.options[el.selectedIndex].text, defaultQty: +($("tpQ_" + i).value) || 1, shift: $("tpS_" + i).value }) }
+      R("createSubTemplate", [n, $("tpD").value, JSON.stringify(prods)], function () { toast("Created", "ok"); closeModal(); loadTemplates() }, function (e) { toast(e.message, "er") })
+    }
+
+    function editTemplate(tid) {
+      var t = _templates.find(function (x) { return x.templateId === tid }); if (!t) return;
+      var h = '<h2>Edit: ' + esc(t.name) + '</h2>';
+      h += '<div class="fi"><label>Name</label><input id="etN" value="' + esc(t.name) + '"/></div>';
+      h += '<div class="fi"><label>Description</label><input id="etD" value="' + esc(t.description || "") + '"/></div>';
+      h += '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn bg" onclick="doEditTemplate(\'' + tid + '\')">Save</button><button class="btn bm" onclick="closeModal()">Cancel</button></div>';
+      $("modalContent").innerHTML = h; openModal();
+    }
+    function doEditTemplate(tid) { R("updateSubTemplate", [tid, { name: $("etN").value, description: $("etD").value }], function () { toast("Updated", "ok"); closeModal(); loadTemplates() }, function (e) { toast(e.message, "er") }) }
+
+    /* === ALERTS === */
+    function loadAlerts() {
+      R("getMyAlerts", [50, false], function (alerts) {
+        if (!alerts || !alerts.length) { $("alertList").innerHTML = '<div class="empty" style="color:var(--ok)">No alerts!</div>'; return }
+        var h = ''; alerts.forEach(function (a) {
+          var col = a.severity === "CRITICAL" ? "var(--err)" : a.severity === "WARNING" ? "var(--warn)" : "var(--pri)";
+          var bg = a.read ? "" : "background:#fefce8;";
+          h += '<div class="crd" style="border-left:3px solid ' + col + ';' + bg + '"><div style="display:flex;justify-content:space-between"><b>' + esc(a.title) + '</b><span style="font-size:10px;color:var(--muted)">' + (a.timestamp || "") + '</span></div>';
+          h += '<div style="font-size:12px;color:var(--muted);margin-top:4px">' + esc(a.message) + '</div>';
+          if (!a.read) h += '<div style="margin-top:4px"><button class="ib ib-p" onclick="R(\'markAlertRead\',[\'' + a.alertId + '\'],function(){loadAlerts()})">Mark Read</button></div>';
+          h += '</div>'
+        });
+        $("alertList").innerHTML = h;
+      });
+    }
+
+    init();
+  </script>
 </body>
+
 </html>
+
+
+
+
+

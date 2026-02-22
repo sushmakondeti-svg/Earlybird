@@ -1,15 +1,15 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EarlyBird — Marketing</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/styles.css">
+    <title>EarlyBird â€” Marketing</title>
+<link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/admin-unified-theme.css?v=admin-20260217-02">
 </head>
 
-<body>
+<body class="eb-admin-theme">
 
     <div class="hdr">
         <div>
@@ -211,13 +211,23 @@
 
     <div class="ta" id="toasts"></div>
 
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-    <script src="/js/api.js"></script>
+    <script src="/vendor/firebase-app-compat.js"></script>
+    <script src="/vendor/firebase-auth-compat.js"></script>
+    <script src="/js/api.js?v=3"></script>
     <script src="/js/auth.js"></script>
     <script src="/js/utils.js"></script>
+<script src="/js/route-manifest.js"></script>
+<script src="/js/route-guard.js"></script>
+<script src="/js/ui/page-actions.js"></script>
+<script src="/js/ui/header-shell.js"></script>
+<script src="/js/page-bootstrap.js"></script>
 
     <script>
+        // Marketing module has been consolidated into mastersheet.
+        if (window.location.pathname.toLowerCase().endsWith('/marketing.html')) {
+            window.location.replace('/mastersheet.html');
+        }
+
         let _dash = null;
         let _onData = {};
         let _onAreaMap = {};
@@ -229,8 +239,9 @@
         }
 
         async function init() {
-            const user = await Auth.init();
-            if (!user) { window.location.href = '/'; return; }
+            const boot = await EarlyBirdPageBootstrap.bootstrapPage({ pageId: 'marketing' });
+            if (!boot.ok) { return; }
+            const user = boot.user;
             $('userInfo').textContent = user.email;
             $('mkPayMo').value = new Date().toISOString().slice(0, 7);
 
@@ -279,7 +290,7 @@
                 $('mkT').textContent = _dash.totalCustomers;
                 $('mkA').textContent = _dash.activeCustomers;
                 $('mkP').textContent = _dash.pausedCustomers;
-                $('mkOD').textContent = '₹' + fmt(_dash.totalBalance);
+                $('mkOD').textContent = 'â‚¹' + fmt(_dash.totalBalance);
 
                 renderCustList(_dash.customers); // Reuse render for dash list
             } catch (e) { console.error(e); }
@@ -392,7 +403,7 @@
 
         async function submitOnboardEdit() {
             try {
-                await API.updateCustomer(_onData.customerId, {
+                const result = await API.updateCustomer(_onData.customerId, {
                     name: _onData.name,
                     mobile: _onData.mobile,
                     address: _onData.address,
@@ -401,7 +412,11 @@
                     paymentMode: _onData.paymentMode,
                     email: _onData.email
                 });
-                $('onMsg1').innerHTML = '<div class="okmsg">Customer updated successfully.</div>';
+                if (result && result.pendingApproval) {
+                    $('onMsg1').innerHTML = '<div class="okmsg">Update submitted for admin approval. Request: ' + esc(result.requestId || '-') + '</div>';
+                } else {
+                    $('onMsg1').innerHTML = '<div class="okmsg">Customer updated successfully.</div>';
+                }
                 await loadDashboard();
             } catch (e) {
                 $('onMsg1').innerHTML = '<div class="errmsg">' + e.message + '</div>';
@@ -428,19 +443,25 @@
 
         async function submitOnboard() {
             try {
-                // First create cust
+                const products = _subs.map((s) => ({
+                    productId: s.productId,
+                    qty: s.defaultQty,
+                    shift: s.shift,
+                    scheduleType: 'DAILY'
+                }));
+
                 const res = await API.onboardCustomer({
                     ..._onData,
                     subArea: _onData.subArea,
-                    productId: _subs.length ? _subs[0].productId : '', // Legacy API expected single product init, but backend might handle basic create
-                    qty: _subs.length ? _subs[0].defaultQty : 0,
-                    shift: _subs.length ? _subs[0].shift : ''
+                    products
                 });
-                // If more subs, add them (backend onboardCustomer might typically add just one. 
-                // Detailed implementation would loop API.createSubscription for others. For parity now, we assume simple 1 sub flow or logic exists).
-                // But simplified:
 
-                $('s4Info').innerHTML = 'ID: ' + res.customerId;
+                if (res && res.pendingApproval) {
+                    $('s4Info').innerHTML = 'Pending admin approval | Request: ' + esc(res.requestId || '-') + ' | Ref: ' + esc(res.customerId || '-');
+                } else {
+                    const subCount = Array.isArray(res.subIds) ? res.subIds.length : 0;
+                    $('s4Info').innerHTML = 'ID: ' + res.customerId + (subCount ? (' | Subscriptions: ' + subCount) : '');
+                }
                 showStep(4);
             } catch (e) {
                 $('onMsg3').innerHTML = '<div class="errmsg">' + e.message + '</div>';
@@ -499,3 +520,9 @@
 </body>
 
 </html>
+
+
+
+
+
+

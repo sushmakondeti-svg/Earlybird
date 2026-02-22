@@ -7,6 +7,8 @@ functions/node_modules/
 .env.*
 platform/.env
 platform/.env.*
+functions/.env
+functions/.env.*
 !.env.example
 !platform/.env.example
 
@@ -14,6 +16,16 @@ platform/.env.*
 serviceAccountKey.json
 service-account.json
 *.pem
+
+# User data exports - contain password hashes and PII
+users.json
+check_users.json
+
+# Scripts with hardcoded secrets
+scripts/verify-supabase.js
+
+# Data directory (local DB, backups, logs)
+data/
 
 # Firebase cache
 .firebase/
@@ -24,6 +36,7 @@ ui-debug.log
 # OS files
 .DS_Store
 Thumbs.db
+nul
 
 # IDE
 .idea/

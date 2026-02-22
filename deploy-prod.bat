@@ -1,11 +1,16 @@
+@echo off
+echo === EarlyBird Production Deploy ===
 
-echo "Deploying to Cloud Run..."
+echo [1/2] Deploying to Cloud Run...
 gcloud run deploy earlybird-api ^
   --source . ^
   --project earlybird-df5af ^
   --region us-central1 ^
   --allow-unauthenticated ^
-  --set-env-vars USE_POSTGRES=true,DATABASE_URL="postgresql://postgres:9063261909%%40Rr@db.vzcqcyqcalzuejkqnpcb.supabase.co:5432/postgres"
+  --update-env-vars USE_POSTGRES=true ^
+  --update-secrets DATABASE_URL=DATABASE_URL:latest
 
-echo "Deploying Firebase Hosting..."
-firebase deploy --only hosting
+echo [2/2] Deploying Firebase Hosting...
+firebase deploy --only hosting --project earlybird-df5af
+
+echo === Deploy complete ===

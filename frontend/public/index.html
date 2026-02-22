@@ -206,6 +206,18 @@
             <div class="fi"><label>Password</label><input id="password" type="password" placeholder="••••••••"></div>
             <button class="login-btn" onclick="emailSignIn()">Sign In</button>
             <div class="err" id="errMsg"></div>
+
+            <!-- DEV BYPASS — only shown on localhost -->
+            <div id="devLoginBox" style="display:none;margin-top:20px;padding:12px;background:#fef9c3;border:1px dashed #d97706;border-radius:8px">
+                <div style="font-size:11px;font-weight:700;color:#92400e;margin-bottom:8px">⚡ LOCAL DEV — Quick Login</div>
+                <select id="devEmail" style="width:100%;padding:8px;border:1px solid #d97706;border-radius:6px;font-size:13px;margin-bottom:8px;background:#fff">
+                    <option value="kiranreddycoca@gmail.com">kiranreddycoca@gmail.com (ADMIN)</option>
+                    <option value="admin@earlybird.com">admin@earlybird.com (ADMIN)</option>
+                    <option value="marketing@earlybird.com">marketing@earlybird.com (MARKETING)</option>
+                    <option value="delivery@earlybird.com">delivery@earlybird.com (DELIVERY)</option>
+                </select>
+                <button onclick="devLogin()" style="width:100%;padding:8px;background:#d97706;color:#fff;border:none;border-radius:6px;font-weight:700;font-size:13px;cursor:pointer">⚡ Dev Login (no password)</button>
+            </div>
         </div>
 
         <div class="loading" id="loadingScreen">
@@ -238,9 +250,32 @@
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
-    <script src="/js/api.js?v=2"></script>
-    <script src="/js/auth.js"></script>
-    <script src="/js/utils.js"></script>
+    <script>
+        (function clearLocalServiceWorkerCache() {
+            try {
+                var host = String(window.location.hostname || '').toLowerCase();
+                if (host !== 'localhost' && host !== '127.0.0.1') return;
+                if (sessionStorage.getItem('eb:swcache:cleared') === '1') return;
+                sessionStorage.setItem('eb:swcache:cleared', '1');
+                var unregister = ('serviceWorker' in navigator)
+                    ? navigator.serviceWorker.getRegistrations().then(function (regs) {
+                        return Promise.all(regs.map(function (reg) { return reg.unregister(); }));
+                    }).catch(function () { })
+                    : Promise.resolve();
+                var clearCaches = (window.caches && typeof window.caches.keys === 'function')
+                    ? window.caches.keys().then(function (keys) {
+                        return Promise.all(keys.map(function (key) { return window.caches.delete(key); }));
+                    }).catch(function () { })
+                    : Promise.resolve();
+                Promise.all([unregister, clearCaches]).finally(function () {
+                    window.location.reload();
+                });
+            } catch (_e) { }
+        })();
+    </script>
+    <script src="/js/api.js?v=20260221-03"></script>
+    <script src="/js/auth.js?v=20260221-03"></script>
+    <script src="/js/utils.js?v=20260221-03"></script>
 
     <script>
         const ROLE_HOME = {
@@ -310,6 +345,40 @@
                 $('userRole').textContent = 'Error: ' + e.message;
                 // Fallback view only if role fetch fails.
                 $('navPanel').style.display = 'block';
+            }
+        }
+
+        // Show dev login box only on localhost
+        if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+            document.getElementById('devLoginBox').style.display = 'block';
+        }
+
+        function makeFakeJwt(email, name) {
+            const b64 = s => btoa(unescape(encodeURIComponent(JSON.stringify(s))))
+                .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+            const header = b64({ alg: 'none', typ: 'JWT' });
+            const payload = b64({ email, name: name || email.split('@')[0], sub: 'dev-' + email, iat: Math.floor(Date.now() / 1000) });
+            return header + '.' + payload + '.dev';
+        }
+
+        async function devLogin() {
+            const email = document.getElementById('devEmail').value;
+            const token = makeFakeJwt(email);
+            API.setToken(token);
+            // Persist dev token so protected pages can restore it after Firebase returns null
+            sessionStorage.setItem('eb:devToken', token);
+            document.getElementById('errMsg').textContent = '';
+            document.getElementById('loadingScreen').innerHTML = '<div style="font-size:32px;margin-bottom:8px">⚡</div><div>Dev login as ' + email + '...</div>';
+            document.getElementById('loadingScreen').classList.add('show');
+            document.getElementById('loginForm').classList.add('hide');
+            try {
+                const role = String(await API.getMyRole() || '').toUpperCase();
+                const target = ROLE_HOME[role] || '/mastersheet.html';
+                setTimeout(() => { window.location.href = target; }, 300);
+            } catch (e) {
+                document.getElementById('errMsg').textContent = 'Dev login failed: ' + e.message;
+                document.getElementById('loadingScreen').classList.remove('show');
+                document.getElementById('loginForm').classList.remove('hide');
             }
         }
 

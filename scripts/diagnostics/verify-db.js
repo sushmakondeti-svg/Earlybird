@@ -1,4 +1,4 @@
-const { db } = require('./database');
+const { db } = require('../../backend/database');
 
 async function verify() {
     try {

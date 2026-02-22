@@ -1,12 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EarlyBird — Import/Export</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/styles.css">
+    <title>EarlyBird â€” Import/Export</title>
+<link rel="stylesheet" href="/css/styles.css">
     <style>
         .box {
             background: var(--card);
@@ -33,12 +32,13 @@
             font-size: 12px;
         }
     </style>
+    <link rel="stylesheet" href="/css/admin-unified-theme.css?v=admin-20260217-02">
 </head>
 
-<body>
+<body class="eb-admin-theme">
     <div class="app-shell">
         <div class="app-header">
-            <div class="logo">🔃 EarlyBird <span>Data Tools</span></div>
+            <div class="logo">ðŸ”ƒ EarlyBird <span>Data Tools</span></div>
             <div class="header-actions">
                 <button onclick="window.location.href='/'">Home</button>
             </div>
@@ -47,27 +47,27 @@
         <div class="panel show" style="padding:24px; max-width:800px; margin:0 auto;">
 
             <!-- EXPORT -->
-            <h2>📤 Export Data</h2>
+            <h2>ðŸ“¤ Export Data</h2>
             <p class="muted">Download your data as CSV files for backup or analysis.</p>
             <div class="fg" style="grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); margin-top:20px">
                 <div class="box">
-                    <h3>👥 Customers</h3>
+                    <h3>ðŸ‘¥ Customers</h3>
                     <button class="btn bp" onclick="doExport('CUSTOMERS')">Download CSV</button>
                 </div>
                 <div class="box">
-                    <h3>📦 Products</h3>
+                    <h3>ðŸ“¦ Products</h3>
                     <button class="btn bp" onclick="doExport('PRODUCTS')">Download CSV</button>
                 </div>
                 <div class="box">
-                    <h3>📍 Areas</h3>
+                    <h3>ðŸ“ Areas</h3>
                     <button class="btn bp" onclick="doExport('AREAS')">Download CSV</button>
                 </div>
                 <div class="box">
-                    <h3>🔄 Subscriptions</h3>
+                    <h3>ðŸ”„ Subscriptions</h3>
                     <button class="btn bp" onclick="doExport('SUBSCRIPTIONS')">Download CSV</button>
                 </div>
                 <div class="box">
-                    <h3>🚚 Deliveries</h3>
+                    <h3>ðŸšš Deliveries</h3>
                     <button class="btn bp" onclick="doExport('DELIVERIES')">Download (30d)</button>
                 </div>
             </div>
@@ -75,7 +75,7 @@
             <hr style="margin:40px 0; border:0; border-top:1px solid var(--border)">
 
             <!-- IMPORT -->
-            <h2>📥 Import Data</h2>
+            <h2>ðŸ“¥ Import Data</h2>
             <p class="muted">Paste CSV data to bulk import. <strong>Warning:</strong> This will overwrite existing
                 records with the same IDs.</p>
 
@@ -84,6 +84,7 @@
                     <label>Data Type</label>
                     <select id="impType">
                         <option value="CUSTOMERS">Customers</option>
+                        <option value="SUBSCRIPTIONS">Subscriptions (Day-wise)</option>
                         <option value="PRODUCTS">Products</option>
                         <option value="AREAS">Areas</option>
                     </select>
@@ -102,13 +103,40 @@
         </div>
     </div>
 
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-    <script src="/js/api.js"></script>
-    <script src="/js/auth.js"></script>
+    <script src="/vendor/firebase-app-compat.js"></script>
+    <script src="/vendor/firebase-auth-compat.js"></script>
+    <script src="/js/api.js?v=3"></script>
+    <script src="/js/auth.js?v=3"></script>
     <script src="/js/utils.js"></script>
+<script src="/js/route-manifest.js"></script>
+<script src="/js/route-guard.js"></script>
+<script src="/js/ui/page-actions.js"></script>
+<script src="/js/ui/header-shell.js"></script>
+<script src="/js/page-bootstrap.js"></script>
 
     <script>
+        async function initAccess() {
+            const boot = await EarlyBirdPageBootstrap.bootstrapPage({ pageId: 'import-export' });
+            if (!boot.ok) {
+                return false;
+            }
+            const user = boot.user;
+            let role = String(boot.role || '').toUpperCase();
+            if (!role || role === 'GUEST') {
+                try {
+                    role = String(await API.getMyRole() || '').toUpperCase();
+                } catch (_e2) {
+                    window.location.href = '/';
+                    return false;
+                }
+            }
+            if (role !== 'ADMIN') {
+                window.location.href = '/mastersheet.html';
+                return false;
+            }
+            return Boolean(user);
+        }
+
         async function doExport(type) {
             try {
                 // Determine URL directly since API.exportData returns a Promise<JSON> usually, 
@@ -117,6 +145,7 @@
                 // We need a way to just open the URL.
 
                 const token = await Auth.getToken();
+                if (!token) throw new Error('Authentication token unavailable');
                 const url = (API.baseUrl || '/api') + '/import-export/export?type=' + type;
 
                 // Fetch with auth header to get blob
@@ -141,13 +170,21 @@
 
             try {
                 const res = await API.importData(type, data);
-                $('impMsg').innerHTML = `<span style="color:var(--ok)">✓ Imported ${res.count} rows successfully.</span>`;
+                $('impMsg').innerHTML = `<span style="color:var(--ok)">âœ“ Imported ${res.count} rows successfully.</span>`;
                 toast('Import complete', 'ok');
             } catch (e) {
-                $('impMsg').innerHTML = `<span style="color:var(--err)">${e.message}</span>`;
+                $('impMsg').innerHTML = `<span style="color:var(--err)">${esc(e.message)}</span>`;
             }
         }
+
+        initAccess();
     </script>
 </body>
 
 </html>
+
+
+
+
+
+

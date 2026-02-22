@@ -1,12 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EarlyBird — Analytics</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/styles.css">
+    <title>EarlyBird â€” Analytics</title>
+<link rel="stylesheet" href="/css/styles.css">
     <style>
         .bar {
             height: 20px;
@@ -73,12 +72,13 @@
             font-size: 13px
         }
     </style>
+    <link rel="stylesheet" href="/css/admin-unified-theme.css?v=admin-20260217-02">
 </head>
 
-<body>
+<body class="eb-admin-theme">
     <div class="app-shell">
         <div class="app-header">
-            <div class="logo">📊 EarlyBird <span>Analytics</span></div>
+            <div class="logo">ðŸ“Š EarlyBird <span>Analytics</span></div>
             <div class="header-actions">
                 <span id="userInfo" style="font-size:11px;color:#94a3b8"></span>
                 <button onclick="window.location.href='/'">Home</button>
@@ -93,16 +93,16 @@
         </div>
 
         <div class="tab-bar">
-            <div class="tab act" data-tab="pRevenue">💰 Revenue</div>
-            <div class="tab" data-tab="pProducts">📦 Products</div>
-            <div class="tab" data-tab="pGrowth">📈 Growth</div>
-            <div class="tab" data-tab="pDelivery">🚚 Delivery</div>
-            <div class="tab" data-tab="pAreas">📍 Areas</div>
+            <div class="tab act" data-tab="pRevenue">ðŸ’° Revenue</div>
+            <div class="tab" data-tab="pProducts">ðŸ“¦ Products</div>
+            <div class="tab" data-tab="pGrowth">ðŸ“ˆ Growth</div>
+            <div class="tab" data-tab="pDelivery">ðŸšš Delivery</div>
+            <div class="tab" data-tab="pAreas">ðŸ“ Areas</div>
         </div>
 
         <!-- REVENUE -->
         <div class="panel show" id="pRevenue" style="padding:24px">
-            <h2>💰 Revenue & Collection</h2>
+            <h2>ðŸ’° Revenue & Collection</h2>
             <div class="kpis" id="revenueKPIs">
                 <div class="ld">
                     <div class="sp"></div> Loading...
@@ -113,7 +113,7 @@
 
         <!-- PRODUCTS -->
         <div class="panel" id="pProducts" style="padding:24px">
-            <h2>📦 Product & Category Sales</h2>
+            <h2>ðŸ“¦ Product & Category Sales</h2>
 
             <!-- CATEGORY CHART -->
             <div class="C" style="padding:16px;margin-bottom:12px" id="categoryChart">
@@ -133,7 +133,7 @@
 
         <!-- GROWTH -->
         <div class="panel" id="pGrowth" style="padding:24px">
-            <h2>📈 Customer Growth</h2>
+            <h2>ðŸ“ˆ Customer Growth</h2>
             <div class="kpis" id="growthKPIs">
                 <div class="ld">
                     <div class="sp"></div> Loading...
@@ -144,7 +144,7 @@
 
         <!-- DELIVERY -->
         <div class="panel" id="pDelivery" style="padding:24px">
-            <h2>🚚 Delivery Performance</h2>
+            <h2>ðŸšš Delivery Performance</h2>
             <div class="kpis" id="deliveryKPIs">
                 <div class="ld">
                     <div class="sp"></div> Loading...
@@ -154,7 +154,7 @@
 
         <!-- AREAS -->
         <div class="panel" id="pAreas" style="padding:24px">
-            <h2>📍 Area Breakdown</h2>
+            <h2>ðŸ“ Area Breakdown</h2>
             <div class="C" id="areaTable">
                 <div class="ld">
                     <div class="sp"></div> Loading...
@@ -164,15 +164,21 @@
     </div>
 
     <div class="ta" id="toasts"></div>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-    <script src="/js/api.js"></script>
+    <script src="/vendor/firebase-app-compat.js"></script>
+    <script src="/vendor/firebase-auth-compat.js"></script>
+    <script src="/js/api.js?v=3"></script>
     <script src="/js/auth.js"></script>
     <script src="/js/utils.js"></script>
+<script src="/js/route-manifest.js"></script>
+<script src="/js/route-guard.js"></script>
+<script src="/js/ui/page-actions.js"></script>
+<script src="/js/ui/header-shell.js"></script>
+<script src="/js/page-bootstrap.js"></script>
     <script>
         async function init() {
-            const user = await Auth.init();
-            if (!user) { window.location.href = '/'; return; }
+            const boot = await EarlyBirdPageBootstrap.bootstrapPage({ pageId: 'analytics' });
+            if (!boot.ok) { return; }
+            const user = boot.user;
             $('userInfo').textContent = user.email;
             $('selMonth').value = new Date().toISOString().slice(0, 7);
             document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
@@ -189,13 +195,13 @@
             try {
                 const d = await API.getCollectionEfficiency(getMonth());
                 $('revenueKPIs').innerHTML = `
-                    <div class="kpi"><div class="l">Billed</div><div class="v">₹${fmt(d.billed)}</div></div>
-                    <div class="kpi"><div class="l">Collected</div><div class="v" style="color:var(--ok)">₹${fmt(d.collected)}</div></div>
-                    <div class="kpi"><div class="l">Outstanding</div><div class="v" style="color:var(--err)">₹${fmt(d.outstanding)}</div></div>
+                    <div class="kpi"><div class="l">Billed</div><div class="v">â‚¹${fmt(d.billed)}</div></div>
+                    <div class="kpi"><div class="l">Collected</div><div class="v" style="color:var(--ok)">â‚¹${fmt(d.collected)}</div></div>
+                    <div class="kpi"><div class="l">Outstanding</div><div class="v" style="color:var(--err)">â‚¹${fmt(d.outstanding)}</div></div>
                     <div class="kpi"><div class="l">Efficiency</div><div class="v" style="color:var(--pri)">${d.efficiency}%</div></div>`;
                 $('efficiencyBar').innerHTML = `<div style="font-size:13px;font-weight:600;margin-bottom:8px">Collection Rate</div>
                     <div style="background:#e2e8f0;border-radius:8px;height:28px;overflow:hidden"><div style="width:${d.efficiency}%;height:100%;background:linear-gradient(90deg,var(--pri),var(--ok));border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700">${d.efficiency}%</div></div>`;
-            } catch (e) { $('revenueKPIs').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+            } catch (e) { $('revenueKPIs').innerHTML = `<div style="color:var(--err)">${esc(e.message)}</div>`; }
         }
         async function loadProducts() {
             try {
@@ -209,25 +215,25 @@
                     <div class="bar-row">
                         <span class="bar-label">${esc(c.name)}</span>
                         <div style="flex:1"><div class="bar" style="width:${Math.round(c.revenue / maxCatRev * 100)}%;background:var(--pri)"></div></div>
-                        <span class="bar-val">₹${fmt(c.revenue)}</span>
+                        <span class="bar-val">â‚¹${fmt(c.revenue)}</span>
                     </div>`).join('');
 
                 // 2. PRODUCT CHART
                 const maxRev = Math.max(...d.products.map(p => p.revenue), 1);
                 $('productChart').innerHTML = '<div style="font-size:13px;font-weight:600;margin-bottom:10px">Sales by Product</div>' +
                     d.products.map(p => `
-                    <div class="bar-row"><span class="bar-label">${esc(p.name)}</span><div style="flex:1"><div class="bar" style="width:${Math.round(p.revenue / maxRev * 100)}%"></div></div><span class="bar-val">₹${fmt(p.revenue)}</span></div>`).join('');
+                    <div class="bar-row"><span class="bar-label">${esc(p.name)}</span><div style="flex:1"><div class="bar" style="width:${Math.round(p.revenue / maxRev * 100)}%"></div></div><span class="bar-val">â‚¹${fmt(p.revenue)}</span></div>`).join('');
 
                 let h = '<table><thead><tr><th>Product</th><th>Category</th><th>Qty</th><th>Revenue</th></tr></thead><tbody>';
                 d.products.forEach(p => {
                     const cat = (d.categoryStats && Object.entries(d.categoryStats).find(([k, v]) => v.name === p.key)) ? '?' : '-'; // Logic to find category if needed, or just list it
                     // Actually server returns products array. 
                     // Let's just list products simple.
-                    h += `<tr><td><b>${esc(p.name)}</b></td><td>-</td><td>${p.qty}</td><td style="font-weight:700">₹${fmt(p.revenue)}</td></tr>`;
+                    h += `<tr><td><b>${esc(p.name)}</b></td><td>-</td><td>${p.qty}</td><td style="font-weight:700">â‚¹${fmt(p.revenue)}</td></tr>`;
                 });
                 h += '</tbody></table>';
                 $('productTable').innerHTML = h;
-            } catch (e) { $('productChart').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+            } catch (e) { $('productChart').innerHTML = `<div style="color:var(--err)">${esc(e.message)}</div>`; }
         }
         async function loadGrowth() {
             try {
@@ -240,7 +246,7 @@
                 const maxCount = Math.max(...months.map(m => m[1]), 1);
                 $('growthChart').innerHTML = '<div style="font-size:13px;font-weight:600;margin-bottom:10px">New Customers by Month</div>' +
                     months.map(([m, c]) => `<div class="bar-row"><span class="bar-label">${m}</span><div style="flex:1"><div class="bar" style="width:${Math.round(c / maxCount * 100)}%;background:var(--ok)"></div></div><span class="bar-val">${c}</span></div>`).join('');
-            } catch (e) { $('growthKPIs').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+            } catch (e) { $('growthKPIs').innerHTML = `<div style="color:var(--err)">${esc(e.message)}</div>`; }
         }
         async function loadDelivery() {
             try {
@@ -251,7 +257,7 @@
                     <div class="kpi"><div class="l">Pending</div><div class="v" style="color:var(--warn)">${d.pending}</div></div>
                     <div class="kpi"><div class="l">Success Rate</div><div class="v" style="color:var(--pri)">${d.rate}%</div></div>
                     <div class="kpi"><div class="l">Avg Qty</div><div class="v">${d.avgQty}</div></div>`;
-            } catch (e) { $('deliveryKPIs').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+            } catch (e) { $('deliveryKPIs').innerHTML = `<div style="color:var(--err)">${esc(e.message)}</div>`; }
         }
         async function loadAreas() {
             try {
@@ -260,10 +266,15 @@
                 (d.areas || []).forEach(a => { h += `<tr><td><b>${esc(a.areaId)}</b></td><td>${a.customers}</td><td>${a.qty}</td><td>${a.deliveries}</td></tr>`; });
                 h += '</tbody></table>';
                 $('areaTable').innerHTML = h || '<div class="muted">No area data for this month.</div>';
-            } catch (e) { $('areaTable').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+            } catch (e) { $('areaTable').innerHTML = `<div style="color:var(--err)">${esc(e.message)}</div>`; }
         }
         init();
     </script>
 </body>
 
 </html>
+
+
+
+
+

@@ -1,12 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EarlyBird — WhatsApp</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/styles.css">
+    <title>EarlyBird - WhatsApp</title>
+<link rel="stylesheet" href="/css/styles.css">
     <style>
         .msg-preview {
             background: #dcf8c6;
@@ -78,12 +77,13 @@
             border: none
         }
     </style>
+    <link rel="stylesheet" href="/css/admin-unified-theme.css?v=admin-20260217-02">
 </head>
 
-<body>
+<body class="eb-admin-theme">
     <div class="app-shell">
         <div class="app-header">
-            <div class="logo">💬 EarlyBird <span>WhatsApp</span></div>
+            <div class="logo">&#x1F4F2; EarlyBird <span>WhatsApp</span></div>
             <div class="header-actions">
                 <span id="userInfo" style="font-size:11px;color:#94a3b8"></span>
                 <button onclick="window.location.href='/'">Home</button>
@@ -91,16 +91,16 @@
             </div>
         </div>
         <div class="tab-bar">
-            <div class="tab act" data-tab="pSend">📤 Send</div>
-            <div class="tab" data-tab="pBulk">📦 Bulk Bills</div>
-            <div class="tab" data-tab="pTemplates">📋 Templates</div>
-            <div class="tab" data-tab="pNotifs">🔔 Notifications</div>
-            <div class="tab" data-tab="pMedia">🖼️ Media</div>
+            <div class="tab act" data-tab="pSend">&#x1F4E4; Send</div>
+            <div class="tab" data-tab="pBulk">&#x1F4B8; Bulk Bills</div>
+            <div class="tab" data-tab="pTemplates">&#x1F4DD; Templates</div>
+            <div class="tab" data-tab="pNotifs">&#x1F514; Notifications</div>
+            <div class="tab" data-tab="pMedia">&#x1F5BC; Media</div>
         </div>
 
         <!-- SEND MESSAGE -->
         <div class="panel show" id="pSend" style="padding:24px">
-            <h2>📤 Send WhatsApp Message</h2>
+            <h2>&#x1F4E4; Send WhatsApp Message</h2>
             <div class="fg" style="max-width:500px">
                 <div class="fi"><label>To (Mobile)</label><input id="waTo" placeholder="919999999999"></div>
                 <div class="fi"><label>Template</label><select id="waTmpl"></select></div>
@@ -108,7 +108,7 @@
                         placeholder="Or type a custom message..."
                         style="width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;font-size:13px;font-family:inherit;resize:vertical"></textarea>
                 </div>
-                <div class="fi"><button class="btn bp" onclick="sendMsg()">📤 Send Message</button></div>
+                <div class="fi"><button class="btn bp" onclick="sendMsg()">&#x1F4E4; Send Message</button></div>
             </div>
             <div id="sendResult" style="margin-top:12px"></div>
             <div class="msg-preview" id="msgPreview" style="display:none"></div>
@@ -116,17 +116,16 @@
 
         <!-- BULK BILLS -->
         <div class="panel" id="pBulk" style="padding:24px">
-            <h2>📦 Bulk Bill Notifications</h2>
+            <h2>&#x1F4B3; Bulk Bill Notifications</h2>
             <p style="color:var(--muted);font-size:13px">Send bill reminders to all customers with outstanding balances.
             </p>
             <div class="fg" style="max-width:400px;margin-top:16px">
                 <div class="fi"><label>Month</label><input type="month" id="bulkMonth"></div>
-                <div class="fi"><label>Min Outstanding ₹</label><input type="number" id="bulkMin" value="100"
+                <div class="fi"><label>Min Outstanding (Rs)</label><input type="number" id="bulkMin" value="100"
                         placeholder="Minimum amount"></div>
                 <div class="fi">
-                    <button class="btn bg" onclick="sendBulkBills()">📤 Send Bulk Bills</button>
-                    <button class="btn" style="margin-left:8px;background:#e2e8f0" onclick="previewBulk()">👁
-                        Preview</button>
+                    <button class="btn bg" onclick="sendBulkBills()">&#x1F4E4; Send Bulk Bills</button>
+                    <button class="btn" style="margin-left:8px;background:#e2e8f0" onclick="previewBulk()">&#x1F441; Preview</button>
                 </div>
             </div>
             <div id="bulkResult" style="margin-top:16px"></div>
@@ -135,8 +134,8 @@
         <!-- TEMPLATES -->
         <div class="panel" id="pTemplates" style="padding:24px">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-                <h2>📋 Message Templates</h2>
-                <button class="btn bp" onclick="openNewTemplate()">➕ New Template</button>
+                <h2>&#x1F4DD; Message Templates</h2>
+                <button class="btn bp" onclick="openNewTemplate()">+ New Template</button>
             </div>
             <div id="tmplList">
                 <div class="ld">
@@ -147,7 +146,7 @@
 
         <!-- NOTIFICATIONS -->
         <div class="panel" id="pNotifs" style="padding:24px">
-            <h2>🔔 Sent Notifications</h2>
+            <h2>&#x1F4EC; Sent Notifications</h2>
             <div id="notifList">
                 <div class="ld">
                     <div class="sp"></div> Loading...
@@ -157,13 +156,13 @@
 
         <!-- MEDIA -->
         <div class="panel" id="pMedia" style="padding:24px">
-            <h2>🖼️ Send Media</h2>
+            <h2>&#x1F5BC; Send Media</h2>
             <div class="fg" style="max-width:500px">
                 <div class="fi"><label>To (Mobile)</label><input id="mediTo" placeholder="919999999999"></div>
                 <div class="fi"><label>Media URL</label><input id="mediUrl" placeholder="https://example.com/image.jpg">
                 </div>
                 <div class="fi"><label>Caption</label><input id="mediCaption" placeholder="Optional caption"></div>
-                <div class="fi"><button class="btn bp" onclick="sendMedia()">📤 Send Media</button></div>
+                <div class="fi"><button class="btn bp" onclick="sendMedia()">&#x1F4E4; Send Media</button></div>
             </div>
             <div id="mediaResult" style="margin-top:12px"></div>
         </div>
@@ -172,8 +171,8 @@
     <!-- NEW TEMPLATE MODAL -->
     <div class="modal-bg" id="tmplModal">
         <div class="modal">
-            <button class="mclose" onclick="closeModal()">×</button>
-            <h3 id="tmplModalTitle">➕ New Template</h3>
+            <button class="mclose" onclick="closeModal()">&#x00D7;</button>
+            <h3 id="tmplModalTitle">+ New Template</h3>
             <div class="fg">
                 <div class="fi"><label>Template Name</label><input id="tName" placeholder="e.g. bill_reminder"></div>
                 <div class="fi"><label>Category</label><select id="tCategory">
@@ -182,7 +181,7 @@
                         <option value="AUTHENTICATION">Authentication</option>
                     </select></div>
                 <div class="fi"><label>Body</label><textarea id="tBody" rows="4"
-                        placeholder="Hello {{1}}, your bill for {{2}} is ₹{{3}}."
+                        placeholder="Hello {{1}}, your bill for {{2}} is Rs {{3}}."
                         style="width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;font-size:13px;font-family:inherit;resize:vertical"></textarea>
                 </div>
                 <div class="fi"><label>Language</label><input id="tLang" value="en" placeholder="en"></div>
@@ -190,23 +189,29 @@
             <div class="brow">
                 <button class="btn bp" onclick="saveTemplate()">Save Template</button>
                 <button class="btn" style="background:#fee2e2;color:#991b1b;margin-left:8px" id="tDeleteBtn"
-                    onclick="deleteTemplate()" style="display:none">🗑 Delete</button>
+                    onclick="deleteTemplate()" style="display:none">&#x1F5D1; Delete</button>
             </div>
         </div>
     </div>
 
     <div class="ta" id="toasts"></div>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-    <script src="/js/api.js"></script>
+    <script src="/vendor/firebase-app-compat.js"></script>
+    <script src="/vendor/firebase-auth-compat.js"></script>
+    <script src="/js/api.js?v=3"></script>
     <script src="/js/auth.js"></script>
     <script src="/js/utils.js"></script>
+<script src="/js/route-manifest.js"></script>
+<script src="/js/route-guard.js"></script>
+<script src="/js/ui/page-actions.js"></script>
+<script src="/js/ui/header-shell.js"></script>
+<script src="/js/page-bootstrap.js"></script>
     <script>
         let _templates = [], _editId = null;
 
         async function init() {
-            const user = await Auth.init();
-            if (!user) { window.location.href = '/'; return; }
+            const boot = await EarlyBirdPageBootstrap.bootstrapPage({ pageId: 'whatsapp' });
+            if (!boot.ok) { return; }
+            const user = boot.user;
             $('userInfo').textContent = user.email;
             $('bulkMonth').value = new Date().toISOString().slice(0, 7);
             document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
@@ -223,7 +228,7 @@
             try {
                 const res = await API.getWaTemplates();
                 _templates = res.data || res || [];
-                $('waTmpl').innerHTML = _templates.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+                $('waTmpl').innerHTML = _templates.map(t => `<option value="${esc(t.name)}">${esc(t.name)}</option>`).join('');
             } catch (e) { console.error(e); }
         }
 
@@ -235,10 +240,10 @@
                 const res = msg
                     ? await API.sendWaMessage({ to, message: msg })
                     : await API.sendWaMessage({ to, templateName: tmpl });
-                $('sendResult').innerHTML = `<span style="color:var(--ok);font-weight:600">✅ Sent!</span> <span style="font-size:12px;color:var(--muted)">ID: ${res.mock ? 'MOCK_ID' : res.messages?.[0]?.id || 'OK'}</span>`;
+                $('sendResult').innerHTML = `<span style="color:var(--ok);font-weight:600">&#x2705; Sent!</span> <span style="font-size:12px;color:var(--muted)">ID: ${esc(res.mock ? 'MOCK_ID' : res.messages?.[0]?.id || 'OK')}</span>`;
                 $('msgPreview').style.display = 'block';
                 $('msgPreview').textContent = msg || `Template: ${tmpl}`;
-            } catch (e) { $('sendResult').innerHTML = `<span style="color:var(--err)">${e.message}</span>`; }
+            } catch (e) { $('sendResult').innerHTML = `<span style="color:var(--err)">${esc(e.message)}</span>`; }
         }
 
         async function sendBulkBills() {
@@ -253,7 +258,7 @@
                         <div class="kpi"><div class="l">Skipped</div><div class="v" style="color:var(--muted)">${res.skipped || 0}</div></div>
                     </div></div>`;
                 toast(`${res.sent} bills sent!`, 'ok');
-            } catch (e) { $('bulkResult').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+            } catch (e) { $('bulkResult').innerHTML = `<div style="color:var(--err)">${esc(e.message)}</div>`; }
         }
 
         async function previewBulk() {
@@ -268,21 +273,21 @@
                 $('tmplList').innerHTML = _templates.map(t => `
                     <div class="tmpl-card">
                         <div><div class="name">${esc(t.name)}</div>
-                        <div class="body">${esc(t.body || t.components?.[0]?.text || '—')}</div></div>
+                        <div class="body">${esc(t.body || t.components?.[0]?.text || '-')}</div></div>
                         <div>
-                            <span class="tg tg-g">${t.status || 'ACTIVE'}</span>
-                            <button class="btn" style="margin-left:8px;font-size:11px;padding:4px 10px;background:#e2e8f0" onclick="editTemplate('${t.name}')">✏️</button>
+                            <span class="tg tg-g">${esc(t.status || 'ACTIVE')}</span>
+                            <button class="btn" style="margin-left:8px;font-size:11px;padding:4px 10px;background:#e2e8f0" onclick="editTemplate('${esc(t.name)}')">&#x270E;</button>
                         </div>
                     </div>`).join('');
-            } catch (e) { $('tmplList').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+            } catch (e) { $('tmplList').innerHTML = `<div style="color:var(--err)">${esc(e.message)}</div>`; }
         }
 
-        function openNewTemplate() { _editId = null; $('tmplModalTitle').textContent = '➕ New Template'; $('tName').value = ''; $('tCategory').value = 'UTILITY'; $('tBody').value = ''; $('tLang').value = 'en'; $('tDeleteBtn').style.display = 'none'; $('tmplModal').classList.add('open'); }
+        function openNewTemplate() { _editId = null; $('tmplModalTitle').textContent = '+ New Template'; $('tName').value = ''; $('tCategory').value = 'UTILITY'; $('tBody').value = ''; $('tLang').value = 'en'; $('tDeleteBtn').style.display = 'none'; $('tmplModal').classList.add('open'); }
         function editTemplate(name) {
             const t = _templates.find(x => x.name === name);
             if (!t) return;
             _editId = name;
-            $('tmplModalTitle').textContent = '✏️ Edit Template';
+            $('tmplModalTitle').textContent = '&#x270E; Edit Template';
             $('tName').value = t.name; $('tCategory').value = t.category || 'UTILITY'; $('tBody').value = t.body || ''; $('tLang').value = t.language || 'en'; $('tDeleteBtn').style.display = 'inline-block';
             $('tmplModal').classList.add('open');
         }
@@ -304,14 +309,14 @@
                 const list = await API.getWhatsAppNotifications(50);
                 if (!list.length) { $('notifList').innerHTML = '<div class="muted">No notifications sent yet.</div>'; return; }
                 $('notifList').innerHTML = '<div class="C">' + list.map(n => `
-                    <div class="notif-item"><b>${n.to || n.phone}</b> — ${esc(n.templateName || n.message || '—')} <span style="float:right;font-size:11px;color:var(--muted)">${new Date(n.timestamp || n.sentAt).toLocaleString()}</span></div>`).join('') + '</div>';
-            } catch (e) { $('notifList').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+                    <div class="notif-item"><b>${esc(n.to || n.phone)}</b> - ${esc(n.templateName || n.message || '-')} <span style="float:right;font-size:11px;color:var(--muted)">${esc(new Date(n.timestamp || n.sentAt).toLocaleString())}</span></div>`).join('') + '</div>';
+            } catch (e) { $('notifList').innerHTML = `<div style="color:var(--err)">${esc(e.message)}</div>`; }
         }
 
         async function sendMedia() {
             const to = $('mediTo').value, url = $('mediUrl').value, caption = $('mediCaption').value;
             if (!to || !url) return alert('Phone and URL are required');
-            try { await API.sendWhatsAppMedia(to, url, caption); $('mediaResult').innerHTML = '<span style="color:var(--ok)">✅ Media sent!</span>'; toast('Media sent', 'ok'); } catch (e) { $('mediaResult').innerHTML = `<span style="color:var(--err)">${e.message}</span>`; }
+            try { await API.sendWhatsAppMedia(to, url, caption); $('mediaResult').innerHTML = '<span style="color:var(--ok)">&#x2705; Media sent!</span>'; toast('Media sent', 'ok'); } catch (e) { $('mediaResult').innerHTML = `<span style="color:var(--err)">${esc(e.message)}</span>`; }
         }
 
         init();
@@ -319,3 +324,9 @@
 </body>
 
 </html>
+
+
+
+
+
+

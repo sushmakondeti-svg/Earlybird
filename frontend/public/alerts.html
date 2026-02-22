@@ -1,12 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EarlyBird — Alerts</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/styles.css">
+    <title>EarlyBird - Alerts</title>
+<link rel="stylesheet" href="/css/styles.css">
     <style>
         .alert-item {
             background: #fff;
@@ -223,12 +222,13 @@
             color: #92400e
         }
     </style>
+    <link rel="stylesheet" href="/css/admin-unified-theme.css?v=admin-20260217-02">
 </head>
 
-<body>
+<body class="eb-admin-theme">
     <div class="app-shell">
         <div class="app-header">
-            <div class="logo">🔔 EarlyBird <span>Alerts</span></div>
+            <div class="logo">&#x1F6A8; EarlyBird <span>Alerts</span></div>
             <div class="header-actions">
                 <span id="unreadBadge"
                     style="background:var(--err);color:#fff;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:700"></span>
@@ -239,10 +239,10 @@
         </div>
 
         <div class="tab-bar">
-            <div class="tab act" data-tab="pInbox">📥 Inbox</div>
-            <div class="tab" data-tab="pTriggers">⚡ Triggers</div>
-            <div class="tab" data-tab="pSummary">📊 Summary</div>
-            <div class="tab" data-tab="pStats">📈 Stats</div>
+            <div class="tab act" data-tab="pInbox">&#x1F4E5; Inbox</div>
+            <div class="tab" data-tab="pTriggers">&#x2699; Triggers</div>
+            <div class="tab" data-tab="pSummary">&#x1F4CB; Summary</div>
+            <div class="tab" data-tab="pStats">&#x1F4CA; Stats</div>
         </div>
 
         <!-- INBOX -->
@@ -372,29 +372,29 @@
         </div>
         <!-- SUMMARY -->
         <div class="panel" id="pSummary" style="padding:24px">
-            <h2>📊 Daily Summary</h2>
+            <h2>&#x1F4CB; Daily Summary</h2>
             <div class="kpis" id="summaryKPIs">
                 <div class="ld">
                     <div class="sp"></div> Loading...
                 </div>
             </div>
             <div style="margin-top:20px">
-                <h3>🌅 Morning Summary</h3>
-                <div id="morningSummary" class="C" style="padding:16px">—</div>
+                <h3>&#x2600; Morning Summary</h3>
+                <div id="morningSummary" class="C" style="padding:16px">-</div>
             </div>
             <div style="margin-top:16px">
-                <h3>🌇 Evening Summary</h3>
-                <div id="eveningSummary" class="C" style="padding:16px">—</div>
+                <h3>&#x1F319; Evening Summary</h3>
+                <div id="eveningSummary" class="C" style="padding:16px">-</div>
             </div>
             <div style="margin-top:16px">
-                <h3>💰 Monthly Revenue</h3>
-                <div id="revenueSummary" class="C" style="padding:16px">—</div>
+                <h3>&#x1F4B0; Monthly Revenue</h3>
+                <div id="revenueSummary" class="C" style="padding:16px">-</div>
             </div>
         </div>
 
         <!-- STATS -->
         <div class="panel" id="pStats" style="padding:24px">
-            <h2>📈 Alert Statistics</h2>
+            <h2>&#x1F4CA; Alert Statistics</h2>
             <div class="kpis" id="alertStatsKPIs">
                 <div class="ld">
                     <div class="sp"></div> Loading...
@@ -408,19 +408,25 @@
     </div>
 
     <div class="ta" id="toasts"></div>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-    <script src="/js/api.js"></script>
+    <script src="/vendor/firebase-app-compat.js"></script>
+    <script src="/vendor/firebase-auth-compat.js"></script>
+    <script src="/js/api.js?v=3"></script>
     <script src="/js/auth.js"></script>
     <script src="/js/utils.js"></script>
+<script src="/js/route-manifest.js"></script>
+<script src="/js/route-guard.js"></script>
+<script src="/js/ui/page-actions.js"></script>
+<script src="/js/ui/header-shell.js"></script>
+<script src="/js/page-bootstrap.js"></script>
     <script>
         function isTriggerTabVisible() {
             return $('pTriggers') && $('pTriggers').classList.contains('show');
         }
 
         async function init() {
-            const user = await Auth.init();
-            if (!user) { window.location.href = '/'; return; }
+            const boot = await EarlyBirdPageBootstrap.bootstrapPage({ pageId: 'alerts' });
+            if (!boot.ok) { return; }
+            const user = boot.user;
             $('userInfo').textContent = user.email;
             setupTabs();
             setTriggerControlHandlers();
@@ -481,7 +487,7 @@
                         </div>
                     </div>`).join('');
             } catch (e) {
-                $('alertList').innerHTML = `<div style="color:var(--err)">${e.message}</div>`;
+                $('alertList').innerHTML = `<div style="color:var(--err)">${esc(e.message)}</div>`;
             }
         }
 
@@ -604,7 +610,7 @@
                 const startedAt = status.startedAt ? new Date(status.startedAt).toLocaleString() : '-';
                 $('triggerMeta').textContent = `State: ${status.enabled ? 'Running' : 'Stopped'} | Jobs: ${status.jobCount || 0} | Started: ${startedAt}`;
             } catch (e) {
-                $('triggerMeta').textContent = `Scheduler config unavailable: ${e.message}`;
+                $('triggerMeta').textContent = `Scheduler config unavailable: ${esc(e.message)}`;
             }
         }
 
@@ -672,7 +678,7 @@
                 $('eveningSummary').innerHTML = `<b>Date:</b> ${e.date} | <b>Completed:</b> ${e.completed} | <b>Pending:</b> ${e.pending} | <b>Qty Delivered:</b> ${e.totalQtyDelivered}`;
                 $('revenueSummary').innerHTML = `<b>Month:</b> ${r.month} | <b>Billed:</b> Rs ${fmt(r.totalBilled)} | <b>Collected:</b> Rs ${fmt(r.totalCollected)} | <b>Outstanding:</b> Rs ${fmt(r.outstanding)}`;
             } catch (e) {
-                $('summaryKPIs').innerHTML = `<div style="color:var(--err)">${e.message}</div>`;
+                $('summaryKPIs').innerHTML = `<div style="color:var(--err)">${esc(e.message)}</div>`;
             }
         }
 
@@ -691,7 +697,7 @@
                 h += '</tbody></table>';
                 $('alertsByType').innerHTML = h;
             } catch (e) {
-                $('alertStatsKPIs').innerHTML = `<div style="color:var(--err)">${e.message}</div>`;
+                $('alertStatsKPIs').innerHTML = `<div style="color:var(--err)">${esc(e.message)}</div>`;
             }
         }
 
@@ -700,5 +706,12 @@
 </body>
 
 </html>
+
+
+
+
+
+
+
 
 

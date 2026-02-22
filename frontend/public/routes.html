@@ -1,12 +1,12 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EarlyBird — Route Planner</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>EarlyBird â€” Route Planner</title>
     <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/admin-unified-theme.css?v=admin-20260218-01">
     <style>
         .drag-item {
             padding: 10px;
@@ -81,13 +81,14 @@
             min-width: 40px
         }
     </style>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+    <script src="/vendor/sortable.min.js"></script>
+
 </head>
 
-<body>
+<body class="eb-admin-theme">
     <div class="app-shell">
         <div class="app-header">
-            <div class="logo">🗺️ EarlyBird <span>Route Planner</span></div>
+            <div class="logo">ðŸ—ºï¸ EarlyBird <span>Route Planner</span></div>
             <div class="header-actions">
                 <span id="userInfo" style="font-size:11px;color:#94a3b8"></span>
                 <button onclick="window.location.href='/'">Home</button>
@@ -95,9 +96,9 @@
             </div>
         </div>
         <div class="tab-bar">
-            <div class="tab act" data-tab="pPlan">🗺️ Plan Route</div>
-            <div class="tab" data-tab="pAnalytics">📊 Analytics</div>
-            <div class="tab" data-tab="pAreas">📍 Area Assign</div>
+            <div class="tab act" data-tab="pPlan">ðŸ—ºï¸ Plan Route</div>
+            <div class="tab" data-tab="pAnalytics">ðŸ“Š Analytics</div>
+            <div class="tab" data-tab="pAreas">ðŸ“ Area Assign</div>
         </div>
 
         <!-- PLAN ROUTE -->
@@ -113,10 +114,10 @@
             </div>
             <hr style="margin:20px 0;border:0;border-top:1px solid var(--border)">
             <div style="display:flex;justify-content:space-between;margin-bottom:10px">
-                <h3>📍 Sequence (<span id="count">0</span>)</h3>
+                <h3>ðŸ“ Sequence (<span id="count">0</span>)</h3>
                 <div>
-                    <button class="btn" style="background:#e2e8f0" onclick="reverseList()">🔄 Reverse</button>
-                    <button class="btn bg" onclick="saveRoute()">💾 Save Route</button>
+                    <button class="btn" style="background:#e2e8f0" onclick="reverseList()">ðŸ”„ Reverse</button>
+                    <button class="btn bg" onclick="saveRoute()">ðŸ’¾ Save Route</button>
                 </div>
             </div>
             <div id="routeList">
@@ -126,7 +127,7 @@
 
         <!-- ANALYTICS -->
         <div class="panel" id="pAnalytics" style="padding:24px">
-            <h2>📊 Route Analytics</h2>
+            <h2>ðŸ“Š Route Analytics</h2>
             <div class="fi" style="max-width:200px;margin-bottom:16px"><label>Month</label><input type="month"
                     id="anaMonth" onchange="loadAnalytics()"></div>
             <div class="kpis" id="routeKPIs">
@@ -141,7 +142,7 @@
 
         <!-- AREA ASSIGNMENT -->
         <div class="panel" id="pAreas" style="padding:24px">
-            <h2>📍 Area Assignment</h2>
+            <h2>ðŸ“ Area Assignment</h2>
             <p style="color:var(--muted);font-size:13px;margin-bottom:16px">Assign delivery boys to areas. Each area can
                 have one primary delivery person.</p>
             <div id="areaAssignList">
@@ -152,18 +153,24 @@
         </div>
     </div>
     <div class="ta" id="toasts"></div>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
-    <script src="/js/api.js"></script>
+    <script src="/vendor/firebase-app-compat.js"></script>
+    <script src="/vendor/firebase-auth-compat.js"></script>
+    <script src="/vendor/firebase-messaging-compat.js"></script>
+    <script src="/js/api.js?v=3"></script>
     <script src="/js/auth.js"></script>
     <script src="/js/utils.js"></script>
+    <script src="/js/route-manifest.js"></script>
+    <script src="/js/route-guard.js"></script>
+    <script src="/js/ui/page-actions.js"></script>
+    <script src="/js/ui/header-shell.js"></script>
+    <script src="/js/page-bootstrap.js"></script>
     <script>
-        let _areas = [], _users = [], _currentCusts = [];
+        let _areas = [], _users = [], _currentCusts = [], _routeModel = null;
 
         async function init() {
-            const user = await Auth.init();
-            if (!user) { window.location.href = '/'; return; }
+            const boot = await EarlyBirdPageBootstrap.bootstrapPage({ pageId: 'routes' });
+            if (!boot.ok) { return; }
+            const user = boot.user;
             $('userInfo').textContent = user.email;
             $('rDate').value = new Date().toISOString().slice(0, 10);
             $('anaMonth').value = new Date().toISOString().slice(0, 7);
@@ -188,20 +195,34 @@
             if (!areaId) return alert('Select Area');
             $('routeList').innerHTML = '<div class="ld"><div class="sp"></div> Generating...</div>';
             try {
-                const res = await API.optimizeRoute({ areaId, date: $('rDate').value });
+                const res = await API.optimizeRouteEta({ areaId, date: $('rDate').value, driverId: $('rUser').value || '' });
                 _currentCusts = res.customers;
+                _routeModel = res.model || null;
                 $('count').innerText = res.count;
                 renderList();
-            } catch (e) { $('routeList').innerHTML = `<div class="err">${e.message}</div>`; }
+            } catch (e) { $('routeList').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
         }
 
         function renderList() {
             const el = $('routeList'); el.innerHTML = '';
+            if (_routeModel) {
+                const meta = document.createElement('div');
+                meta.className = 'muted';
+                meta.style.marginBottom = '8px';
+                meta.textContent = `Model: avg stop ${_routeModel.historicalAvgStopMinutes || '-'} min | driver location: ${_routeModel.hasDriverLocation ? 'yes' : 'no'}`;
+                el.appendChild(meta);
+            }
             _currentCusts.forEach(c => {
                 const div = document.createElement('div'); div.className = 'drag-item'; div.dataset.id = c.customerId;
                 const delTag = c.hasDelivery ? '<span class="tg tg-g">Today</span>' : '';
                 const subTag = c.subAreaId ? `<span class="tg tg-y">${esc(c.subAreaId)}</span>` : '';
-                div.innerHTML = `<div><strong>${esc(c.name)}</strong> ${delTag} ${subTag}<div style="font-size:11px;color:var(--muted)">${esc(c.address)}</div></div><div style="color:var(--muted)">☰</div>`;
+                const etaTag = Number.isFinite(Number(c.predictedEtaMinutes))
+                    ? `<span class="tg tg-r">ETA ${Number(c.predictedEtaMinutes)}m</span>`
+                    : '';
+                const distPart = Number.isFinite(Number(c.distanceFromPrevKm))
+                    ? ` | ${Number(c.distanceFromPrevKm).toFixed(2)} km`
+                    : '';
+                div.innerHTML = `<div><strong>${esc(c.name)}</strong> ${delTag} ${subTag} ${etaTag}<div style="font-size:11px;color:var(--muted)">${esc(c.address)}${distPart}</div></div><div style="color:var(--muted)">~</div>`;
                 el.appendChild(div);
             });
             new Sortable(el, { animation: 150 });
@@ -233,7 +254,7 @@
                     $('areaChart').innerHTML = '<h4>Customers by Area</h4>' + areas.map(a =>
                         `<div class="bar-row"><span class="bar-label">${esc(a.areaId)}</span><div style="flex:1"><div class="bar" style="width:${Math.round((a.customers || 0) / maxC * 100)}%"></div></div><span class="bar-val">${a.customers}</span></div>`).join('');
                 } else { $('areaChart').innerHTML = '<div class="muted">No area data for this month.</div>'; }
-            } catch (e) { $('routeKPIs').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+            } catch (e) { $('routeKPIs').innerHTML = `<div style="color:var(--err)">${esc(e.message)}</div>`; }
         }
 
         async function loadAreaAssignments() {
@@ -241,16 +262,16 @@
                 const boys = _users.filter(u => u.role === 'DELIVERY');
                 let h = '<table><thead><tr><th>Area</th><th>Customers</th><th>Assigned To</th><th>Action</th></tr></thead><tbody>';
                 _areas.forEach(a => {
-                    h += `<tr><td><b>${esc(a.name)}</b></td><td>${a.customerCount || '—'}</td>
+                    h += `<tr><td><b>${esc(a.name)}</b></td><td>${a.customerCount || 'â€”'}</td>
                         <td><select id="assign_${a.areaId}" style="padding:4px 8px;border:1px solid var(--bd);border-radius:6px;font-size:12px">
                             <option value="">Unassigned</option>
                             ${boys.map(u => `<option value="${u.email}" ${u.email === a.assignedTo ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}
                         </select></td>
-                        <td><button class="btn bp" style="font-size:11px;padding:4px 10px" onclick="assignArea('${a.areaId}')">Save</button></td></tr>`;
+                        <td><button class="btn bp" style="font-size:11px;padding:4px 10px" onclick="assignArea('${esc(a.areaId)}')">Save</button></td></tr>`;
                 });
                 h += '</tbody></table>';
                 $('areaAssignList').innerHTML = h;
-            } catch (e) { $('areaAssignList').innerHTML = `<div style="color:var(--err)">${e.message}</div>`; }
+            } catch (e) { $('areaAssignList').innerHTML = `<div style="color:var(--err)">${esc(e.message)}</div>`; }
         }
 
         async function assignArea(areaId) {

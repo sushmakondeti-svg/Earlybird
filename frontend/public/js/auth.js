@@ -48,6 +48,19 @@ const Auth = {
                     this.initMessaging();
                     resolve(user);
                 } else {
+                    // No Firebase session — check for a persisted dev JWT (localhost dev mode only)
+                    const devToken = (() => { try { return sessionStorage.getItem('eb:devToken'); } catch (_) { return null; } })();
+                    if (devToken) {
+                        API.setToken(devToken);
+                        // Build a minimal user-like object from the token payload
+                        try {
+                            const parts = devToken.split('.');
+                            const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+                            const fakeUser = { email: payload.email, displayName: payload.name || payload.email, uid: payload.sub || 'dev' };
+                            resolve(fakeUser);
+                            return;
+                        } catch (_) {}
+                    }
                     this.currentUser = null;
                     this.currentUserEmail = null;
                     if (this.tokenRefreshTimer) {
@@ -91,7 +104,8 @@ const Auth = {
     },
 
     async signOut() {
-        await auth.signOut();
+        try { await auth.signOut(); } catch (_) {}
+        try { sessionStorage.removeItem('eb:devToken'); } catch (_) {}
         this.currentUser = null;
         this.currentUserEmail = null;
         if (this.tokenRefreshTimer) {
