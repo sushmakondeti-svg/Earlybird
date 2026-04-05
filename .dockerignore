@@ -4,7 +4,6 @@ serviceAccountKey.json
 *.pem
 .git
 .gitignore
-public
 scripts
 serve-local.js
 README.md

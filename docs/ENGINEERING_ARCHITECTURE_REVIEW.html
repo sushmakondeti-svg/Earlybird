@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EarlyBird Engineering Architecture Review</title>
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --panel: rgba(255, 250, 242, 0.93);
+      --ink: #1f2328;
+      --muted: #625b53;
+      --line: #d9cdbb;
+      --teal: #0f766e;
+      --amber: #b45309;
+      --red: #b42318;
+      --shadow: 0 18px 48px rgba(56, 42, 19, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top right, rgba(180, 83, 9, 0.09), transparent 28%),
+        radial-gradient(circle at top left, rgba(15, 118, 110, 0.08), transparent 25%),
+        linear-gradient(180deg, #f8f3eb 0%, var(--bg) 100%);
+      line-height: 1.58;
+    }
+
+    .wrap {
+      width: min(1180px, calc(100% - 30px));
+      margin: 28px auto 48px;
+    }
+
+    .hero, .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .hero {
+      padding: 28px 30px;
+      margin-bottom: 22px;
+    }
+
+    .card {
+      padding: 22px 24px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 12px;
+      color: var(--teal);
+      font-weight: 700;
+    }
+
+    h1, h2, h3 {
+      margin: 0 0 12px;
+      line-height: 1.15;
+    }
+
+    h1 { font-size: clamp(2rem, 4vw, 3.2rem); }
+    h2 { font-size: 1.45rem; }
+    h3 { font-size: 1rem; color: #3f382f; }
+    p { margin: 0 0 12px; }
+    ul { margin: 0 0 12px 20px; }
+    li { margin: 0 0 8px; }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      background: #f2e8d9;
+      border: 1px solid #e3d4be;
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 0.92em;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .chip {
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fdf8f0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .toc a {
+      display: block;
+      padding: 8px 10px;
+      color: var(--ink);
+      text-decoration: none;
+      border-radius: 10px;
+    }
+
+    .toc a:hover {
+      background: #f3e8d8;
+    }
+
+    .callout {
+      border-left: 4px solid var(--teal);
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f6fbfa;
+    }
+
+    .warning {
+      border-left-color: var(--red);
+      background: #fff5f4;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th {
+      font-size: 0.86rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #4b433a;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .p0 { background: #fee4e2; color: #912018; }
+    .p1 { background: #fff0c2; color: #8a5a00; }
+    .p2 { background: #d9f1ee; color: #0b5e58; }
+
+    @media (max-width: 920px) {
+      .grid { grid-template-columns: 1fr; }
+      .wrap { width: min(100% - 16px, 1180px); margin-top: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Architecture Review</p>
+      <h1>EarlyBird Engineering Architecture Review</h1>
+      <p>
+        Code-based review of the active runtime, route modules, service layer, schema bootstrap,
+        frontend route contract, and existing audit documents.
+      </p>
+      <div class="meta">
+        <span class="chip">Date: 2026-04-05</span>
+        <span class="chip">Repo: <code>earlybirdrealapp</code></span>
+        <span class="chip">Canonical runtime: <code>backend/serve-local-v7.js</code></span>
+      </div>
+    </section>
+
+    <div class="grid">
+      <aside class="stack">
+        <section class="card toc">
+          <h2>Contents</h2>
+          <a href="#summary">Executive Summary</a>
+          <a href="#runtime">Runtime Topology</a>
+          <a href="#workflows">Core Workflows</a>
+          <a href="#strengths">Strengths</a>
+          <a href="#gaps">Structural Gaps</a>
+          <a href="#fixes">Prioritized Fixes</a>
+          <a href="#target">Target Architecture</a>
+        </section>
+        <section class="card">
+          <div class="callout warning">
+            The main risk is not missing features. It is transition-state architecture:
+            oversized runtime ownership, mixed deployment stories, and incomplete data-boundary enforcement.
+          </div>
+        </section>
+      </aside>
+
+      <main class="stack">
+        <section class="card" id="summary">
+          <h2>Executive Summary</h2>
+          <p>
+            EarlyBird is a multi-role milk delivery operations platform. It combines a static frontend,
+            a Node/Express API, and a relational backend that can run on SQLite or PostgreSQL.
+          </p>
+          <p>
+            The production architecture is the Cloud Run style runtime: <code>server.js</code> starts
+            <code>backend/serve-local-v7.js</code>, which serves both API traffic and frontend assets.
+          </p>
+          <p>
+            The <code>functions/</code> tree still exists, but it is now a partial legacy path and should not be treated
+            as the full system definition.
+          </p>
+        </section>
+
+        <section class="card" id="runtime">
+          <h2>Runtime Topology</h2>
+          <ul>
+            <li><code>server.js</code> is a thin launcher.</li>
+            <li><code>backend/serve-local-v7.js</code> is the canonical composition root and still the main monolith.</li>
+            <li><code>backend/routes/*</code> contains split modules for self-service, ops chat, tracking, analytics, alerts, reconciliation, and more.</li>
+            <li><code>backend/services/*</code> contains reusable domain and platform services.</li>
+            <li><code>frontend/public/*</code> contains static pages and shared browser-side JS.</li>
+          </ul>
+        </section>
+
+        <section class="card" id="workflows">
+          <h2>Core Workflows</h2>
+          <h3>Admin boot</h3>
+          <p><code>backend/serve-local-v7.js:1627-1696</code> loads scoped areas, sub-areas, products, and optionally users.</p>
+
+          <h3>Onboarding</h3>
+          <p><code>backend/serve-local-v7.js:2002+</code> validates customer payloads, resolves area and delivery assignment, and creates the records that feed the rest of the platform.</p>
+
+          <h3>Deliveries</h3>
+          <p><code>backend/services/delivery-service.js</code> can serve both concrete and projected deliveries, while route and dashboard views are extended by <code>backend/routes/tracking-delivery-routes.js</code>.</p>
+
+          <h3>Billing</h3>
+          <p><code>backend/serve-local-v7.js:2317-2394</code> and <code>backend/services/billing-service.js</code> own bill generation, payment recording, allocation, and payment rollback handling.</p>
+
+          <h3>Portal and self-service</h3>
+          <p><code>backend/serve-local-v7.js:3757-3790</code> starts portal login. Self-service APIs live in <code>backend/routes/customer-self-service-routes.js</code>.</p>
+
+          <h3>Ops chat</h3>
+          <p><code>backend/routes/ops-chat-routes.js:2990-3064</code> turns operational messages into preview, execute, or queued request flows.</p>
+        </section>
+
+        <section class="card" id="strengths">
+          <h2>Strengths</h2>
+          <ul>
+            <li>Clear business alignment with real operations.</li>
+            <li>Meaningful hardening work already exists: CSRF, response cache, rate limiting, correlation IDs.</li>
+            <li>Good platform primitives are already present: ledger, month locks, outbox, saga.</li>
+            <li>Customer-facing self-service and ETA features are already integrated into the main product.</li>
+          </ul>
+        </section>
+
+        <section class="card" id="gaps">
+          <h2>Structural Gaps</h2>
+          <ul>
+            <li><code>backend/serve-local-v7.js</code> still owns too much domain logic.</li>
+            <li>The repo still has dual runtime narratives: Cloud Run canonical and Firebase Functions legacy.</li>
+            <li>Tenant context exists, but tenant-safe persistence is not systemic.</li>
+            <li>PostgreSQL support is translation-based rather than repository-native.</li>
+          </ul>
+        </section>
+
+        <section class="card" id="fixes">
+          <h2>Prioritized Fixes</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Priority</th>
+                <th>Issue</th>
+                <th>Locations</th>
+                <th>Correction</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="tag p0">P0</span></td>
+                <td>Unverified JWT fallback and trusted token role claims</td>
+                <td>
+                  <code>backend/services/auth-runtime-utils.js:6-15</code><br />
+                  <code>backend/services/auth-runtime-utils.js:57-61</code><br />
+                  <code>backend/serve-local-v7.js:240-279</code>
+                </td>
+                <td>Remove insecure JWT parsing from any auth path and never trust decoded-only claims.</td>
+              </tr>
+              <tr>
+                <td><span class="tag p0">P0</span></td>
+                <td>Scope SQL built by interpolation</td>
+                <td>
+                  <code>backend/services/scoped-query-utils.js:8-17</code><br />
+                  <code>backend/services/scoped-query-utils.js:43-50</code><br />
+                  <code>backend/serve-local-v7.js:1639</code><br />
+                  <code>backend/serve-local-v7.js:1650-1655</code><br />
+                  <code>backend/serve-local-v7.js:2612</code>
+                </td>
+                <td>Replace all raw <code>IN (...)</code> string building with placeholder-driven parameterized fragments.</td>
+              </tr>
+              <tr>
+                <td><span class="tag p0">P0</span></td>
+                <td>PostgreSQL TLS verification disabled</td>
+                <td>
+                  <code>backend/database.js:27-35</code><br />
+                  <code>backend/database.js:154-160</code>
+                </td>
+                <td>Require verified TLS and fail startup if secure DB config is absent.</td>
+              </tr>
+              <tr>
+                <td><span class="tag p1">P1</span></td>
+                <td>Tenant isolation is partial</td>
+                <td>
+                  <code>backend/services/tenant-context-service.js:20-38</code><br />
+                  <code>backend/services/billing-service.js</code><br />
+                  <code>backend/services/delivery-service.js</code>
+                </td>
+                <td>Push tenant predicates into service and repository contracts instead of relying on partial routing context.</td>
+              </tr>
+              <tr>
+                <td><span class="tag p1">P1</span></td>
+                <td>Weak portal authentication and tokenized share links</td>
+                <td>
+                  <code>backend/serve-local-v7.js:3757-3790</code><br />
+                  <code>backend/serve-local-v7.js:3836-3844</code>
+                </td>
+                <td>Replace mobile-match login and query-token URLs with OTP or one-time exchange flows.</td>
+              </tr>
+              <tr>
+                <td><span class="tag p2">P2</span></td>
+                <td>Runtime monolith still dominates change risk</td>
+                <td><code>backend/serve-local-v7.js</code></td>
+                <td>Continue extracting inline domains until the file becomes composition-only.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="card" id="target">
+          <h2>Target Architecture</h2>
+          <p>
+            Keep the deployment model, but make the runtime file composition-only.
+            Move remaining business logic into bounded modules with explicit repository/query ownership.
+          </p>
+          <ul>
+            <li>One canonical runtime story</li>
+            <li>One auth truth</li>
+            <li>One data isolation strategy</li>
+            <li>Domain-owned routes, services, and repositories</li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

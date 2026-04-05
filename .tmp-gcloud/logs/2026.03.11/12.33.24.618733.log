@@ -1,0 +1,113 @@
+2026-03-11 12:33:24,619 DEBUG    root            Loaded Command Group: ['gcloud', 'run']
+2026-03-11 12:33:25,023 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'deploy']
+2026-03-11 12:33:25,036 DEBUG    root            Running [gcloud.run.deploy] with arguments: [--allow-unauthenticated: "True", --project: "earlybird-df5af", --region: "us-central1", --set-env-vars: "OrderedDict({'USE_POSTGRES': 'true'})", --source: ".", --update-secrets: "OrderedDict({'DATABASE_URL': 'DATABASE_URL:latest'})", SERVICE: "earlybird-api"]
+2026-03-11 12:33:25,037 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:33:25,039 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:33:25,087 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): serviceusage.googleapis.com:443
+2026-03-11 12:33:26,797 DEBUG    urllib3.connectionpool https://serviceusage.googleapis.com:443 "GET /v1/projects/earlybird-df5af/services/artifactregistry.googleapis.com?alt=json HTTP/1.1" 403 None
+2026-03-11 12:33:26,803 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:33:26,840 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:33:26,876 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): us-central1-run.googleapis.com:443
+2026-03-11 12:33:28,560 DEBUG    urllib3.connectionpool https://us-central1-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/services/earlybird-api?alt=json HTTP/1.1" 200 None
+2026-03-11 12:33:28,568 DEBUG    root            source_location: gs://run-sources-earlybird-df5af-us-central1/services/earlybird-api/1773210962.201185-216009798a8c417a8656b4a7fad51e7d.zip#1773210963779857
+2026-03-11 12:33:28,568 DEBUG    root            Existing source_bucket: run-sources-earlybird-df5af-us-central1
+2026-03-11 12:33:28,570 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:33:28,616 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): artifactregistry.googleapis.com:443
+2026-03-11 12:33:30,050 DEBUG    urllib3.connectionpool https://artifactregistry.googleapis.com:443 "GET /v1/projects/earlybird-df5af/locations/us-central1/repositories/cloud-run-source-deploy?alt=json HTTP/1.1" 403 None
+2026-03-11 12:33:30,051 ERROR    root            Permission denied while accessing Artifact Registry. Artifact Registry access is required to deploy from source.
+2026-03-11 12:33:30,054 DEBUG    root            Chosen display Format:default
+2026-03-11 12:33:30,085 DEBUG    root            Chosen display Format:default
+2026-03-11 12:33:30,086 DEBUG    root            Chosen display Format:default
+2026-03-11 12:33:30,087 DEBUG    root            (gcloud.run.deploy) PERMISSION_DENIED: Permission 'artifactregistry.repositories.get' denied on resource '//artifactregistry.googleapis.com/projects/earlybird-df5af/locations/us-central1/repositories/cloud-run-source-deploy' (or it may not exist). This command is authenticated as firebase-adminsdk-fbsvc@earlybird-df5af.iam.gserviceaccount.com which is the active account specified by the [core/account] property.
+- '@type': type.googleapis.com/google.rpc.ErrorInfo
+  domain: artifactregistry.googleapis.com
+  metadata:
+    permission: artifactregistry.repositories.get
+    resource: projects/earlybird-df5af/locations/us-central1/repositories/cloud-run-source-deploy
+  reason: IAM_PERMISSION_DENIED
+Traceback (most recent call last):
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\cli.py", line 944, in Execute
+    resources = calliope_command.Run(cli=self, args=args)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\backend.py", line 960, in Run
+    resources = command_instance.Run(args)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\surface\run\deploy.py", line 928, in Run
+    ) = self._BuildFromSource(
+        ~~~~~~~~~~~~~~~~~~~~~^
+        args,
+        ^^^^^
+    ...<5 lines>...
+        service,
+        ^^^^^^^^
+    )
+    ^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\surface\run\deploy.py", line 525, in _BuildFromSource
+    docker_string, repo_to_create = self._GetArtifactRegistryRepository(
+                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        args,
+        ^^^^^
+    ...<5 lines>...
+        service_ref,
+        ^^^^^^^^^^^^
+    )
+    ^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\surface\run\deploy.py", line 649, in _GetArtifactRegistryRepository
+    docker_string = _ValidateArRepository(
+        annotated_build_image_uri, already_activated_services
+    )
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\surface\run\deploy.py", line 1085, in _ValidateArRepository
+    if artifact_registry.ShouldCreateRepository(
+       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        ar_repo,
+        ^^^^^^^^
+        skip_activation_prompt=already_activated_services,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        skip_console_prompt=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+    ):
+    ^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\command_lib\run\artifact_registry.py", line 89, in ShouldCreateRepository
+    requests.GetRepository(repo.GetRepositoryName(), skip_activation_prompt)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\command_lib\artifacts\requests.py", line 248, in GetRepository
+    get_repo_res = client.projects_locations_repositories.Get(get_repo_req)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\generated_clients\apis\artifactregistry\v1\artifactregistry_v1_client.py", line 1717, in Get
+    return self._RunMethod(
+           ~~~~~~~~~~~~~~~^
+        config, request, global_params=global_params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\apitools\base\py\base_api.py", line 746, in _RunMethod
+    return self.ProcessHttpResponse(method_config, http_response, request)
+           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\apitools\base\py\base_api.py", line 752, in ProcessHttpResponse
+    self.__ProcessHttpResponse(method_config, http_response, request))
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\apitools\base\py\base_api.py", line 612, in __ProcessHttpResponse
+    raise exceptions.HttpError.FromResponse(
+        http_response, method_config=method_config, request=request)
+apitools.base.py.exceptions.HttpForbiddenError: HttpError accessing <https://artifactregistry.googleapis.com/v1/projects/earlybird-df5af/locations/us-central1/repositories/cloud-run-source-deploy?alt=json>: response: <{'vary': 'Origin, X-Origin, Referer', 'content-type': 'application/json; charset=UTF-8', 'content-encoding': 'gzip', 'date': 'Wed, 11 Mar 2026 07:03:29 GMT', 'server': 'ESF', 'x-xss-protection': '0', 'x-frame-options': 'SAMEORIGIN', 'x-content-type-options': 'nosniff', 'alt-svc': 'h3=":443"; ma=2592000,h3-29=":443"; ma=2592000', 'transfer-encoding': 'chunked', 'status': 403}>, content <{
+  "error": {
+    "code": 403,
+    "message": "Permission 'artifactregistry.repositories.get' denied on resource '//artifactregistry.googleapis.com/projects/earlybird-df5af/locations/us-central1/repositories/cloud-run-source-deploy' (or it may not exist).",
+    "status": "PERMISSION_DENIED",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+        "reason": "IAM_PERMISSION_DENIED",
+        "domain": "artifactregistry.googleapis.com",
+        "metadata": {
+          "resource": "projects/earlybird-df5af/locations/us-central1/repositories/cloud-run-source-deploy",
+          "permission": "artifactregistry.repositories.get"
+        }
+      }
+    ]
+  }
+}
+>
+2026-03-11 12:33:30,090 ERROR    root            (gcloud.run.deploy) PERMISSION_DENIED: Permission 'artifactregistry.repositories.get' denied on resource '//artifactregistry.googleapis.com/projects/earlybird-df5af/locations/us-central1/repositories/cloud-run-source-deploy' (or it may not exist). This command is authenticated as firebase-adminsdk-fbsvc@earlybird-df5af.iam.gserviceaccount.com which is the active account specified by the [core/account] property.
+- '@type': type.googleapis.com/google.rpc.ErrorInfo
+  domain: artifactregistry.googleapis.com
+  metadata:
+    permission: artifactregistry.repositories.get
+    resource: projects/earlybird-df5af/locations/us-central1/repositories/cloud-run-source-deploy
+  reason: IAM_PERMISSION_DENIED
+2026-03-11 12:33:30,108 DEBUG    root            Metrics reporting process started...

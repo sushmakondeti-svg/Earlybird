@@ -276,7 +276,12 @@ function registerCustomerSelfServiceRoutes({
 
     app.post('/api/customer/self-service/payment-intents', requireRoles(['CUSTOMER', 'ADMIN', 'MARKETING']), (req, res) => {
         try {
-            const customer = resolveCustomer(req);
+            const role = roleOf(req);
+            let customer = resolveCustomer(req);
+            const requestedCustomerId = String(req.body?.customerId || '').trim();
+            if (!customer && role !== 'CUSTOMER' && requestedCustomerId) {
+                customer = db.prepare('SELECT id, customer_id as customerId FROM customers WHERE customer_id = ? LIMIT 1').get(requestedCustomerId);
+            }
             if (!customer) return res.status(404).json({ error: 'Customer not found' });
             const amount = Number(req.body?.amount || 0);
             if (!Number.isFinite(amount) || amount <= 0) return res.status(400).json({ error: 'amount must be a positive number' });
@@ -302,18 +307,54 @@ function registerCustomerSelfServiceRoutes({
 
     app.get('/api/customer/self-service/payment-intents', requireRoles(['CUSTOMER', 'ADMIN', 'MARKETING']), (req, res) => {
         try {
-            const customer = resolveCustomer(req);
-            if (roleOf(req) === 'CUSTOMER' && !customer) return res.status(404).json({ error: 'Customer not found' });
+            const role = roleOf(req);
+            let customer = resolveCustomer(req);
+            const requestedCustomerId = String(req.query?.customerId || '').trim();
+            if (!customer && role !== 'CUSTOMER' && requestedCustomerId) {
+                customer = db.prepare('SELECT id, customer_id as customerId FROM customers WHERE customer_id = ? LIMIT 1').get(requestedCustomerId);
+            }
+            if (role === 'CUSTOMER' && !customer) return res.status(404).json({ error: 'Customer not found' });
             const where = customer ? 'WHERE pi.customer_id = ?' : '';
             const rows = db.prepare(`
-                SELECT pi.intent_id as intentId, c.customer_id as customerId, pi.month, pi.amount, pi.currency, pi.provider, pi.status, pi.created_at as createdAt
+                SELECT pi.intent_id as intentId, c.customer_id as customerId, pi.month, pi.amount, pi.currency, pi.provider, pi.status, pi.metadata_json as metadataJson, pi.created_at as createdAt
                 FROM customer_payment_intents pi
                 LEFT JOIN customers c ON pi.customer_id = c.id
                 ${where}
                 ORDER BY datetime(pi.created_at) DESC, pi.id DESC
                 LIMIT 200
-            `).all(...(customer ? [customer.id] : [])).map((r) => ({ ...r, amount: Number(r.amount || 0) }));
+            `).all(...(customer ? [customer.id] : [])).map((r) => ({ ...r, amount: Number(r.amount || 0), metadata: parseJson(r.metadataJson, {}) }));
             res.json(rows);
+        } catch (e) { res.status(500).json({ error: e.message }); }
+    });
+
+    app.put('/api/customer/self-service/payment-intents/:intentId/status', requireRoles(['ADMIN', 'MARKETING', 'DELIVERY', 'DELIVERY_BOY']), (req, res) => {
+        try {
+            const intentId = String(req.params?.intentId || '').trim();
+            if (!intentId) return res.status(400).json({ error: 'intentId is required' });
+            const row = db.prepare(`
+                SELECT pi.id, pi.intent_id as intentId, pi.metadata_json as metadataJson, c.customer_id as customerId
+                FROM customer_payment_intents pi
+                LEFT JOIN customers c ON pi.customer_id = c.id
+                WHERE pi.intent_id = ?
+                LIMIT 1
+            `).get(intentId);
+            if (!row) return res.status(404).json({ error: 'Payment intent not found' });
+            const metadata = parseJson(row.metadataJson, {});
+            const nextStatus = String(req.body?.status || 'RECORDED').toUpperCase();
+            metadata.recording = {
+                paymentId: req.body?.paymentId || null,
+                amount: Number(req.body?.amount || 0) || null,
+                method: req.body?.method || null,
+                notes: req.body?.notes || null,
+                recordedBy: req.user?.email || null,
+                recordedAt: new Date().toISOString()
+            };
+            db.prepare(`
+                UPDATE customer_payment_intents
+                SET status = ?, metadata_json = ?, updated_at = CURRENT_TIMESTAMP
+                WHERE intent_id = ?
+            `).run(nextStatus, JSON.stringify(metadata), intentId);
+            res.json({ success: true, intentId, customerId: row.customerId || null, status: nextStatus, metadata });
         } catch (e) { res.status(500).json({ error: e.message }); }
     });
 
@@ -536,7 +577,7 @@ function registerCustomerSelfServiceRoutes({
         } catch (e) { res.status(500).json({ error: e.message }); }
     });
 
-    app.post('/api/delivery/route-progress', requireRoles(['ADMIN', 'DELIVERY']), (req, res) => {
+    app.post('/api/delivery/route-progress', requireRoles(['ADMIN', 'DELIVERY', 'DELIVERY_BOY']), (req, res) => {
         try {
             const customerId = String(req.body?.customerId || '');
             if (!customerId) return res.status(400).json({ error: 'customerId is required' });
@@ -766,3 +807,4 @@ function registerCustomerSelfServiceRoutes({
 }
 
 module.exports = { registerCustomerSelfServiceRoutes };
+

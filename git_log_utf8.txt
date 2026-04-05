@@ -1,0 +1,10 @@
+﻿dbb881a | 3 weeks ago | Restore backend from git, fix grid inline edit latency, add new route modules
+648a74f | 3 weeks ago | Add post-deploy staging smoke and full-gate report
+cd39d92 | 3 weeks ago | Implement data-loading audit fixes and closeout reporting
+401b854 | 3 weeks ago | Apply EarlyBird audit fixes (EA-1 through EA-10)
+528efad | 3 weeks ago | Enforce role-based login redirect and provision role test users
+923d5e4 | 3 weeks ago | Complete Track A observability APIs and admin monitor UI
+eaa7ad0 | 4 weeks ago | Fix Cloud Run deployment: add pg-sync-query, fix CORS & API path, update database connections
+9bd0ad2 | 4 weeks ago | Update .gitignore
+b843e2a | 4 weeks ago | Track_A_progress_and_project_restructuring_updates
+a77ddfc | 4 weeks ago | Update API client for Cloud Run backend

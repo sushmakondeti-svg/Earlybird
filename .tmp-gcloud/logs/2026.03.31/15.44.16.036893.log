@@ -1,0 +1,14 @@
+2026-03-31 15:44:16,057 DEBUG    root            Loaded Command Group: ['gcloud', 'run']
+2026-03-31 15:44:16,463 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'services']
+2026-03-31 15:44:16,608 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'services', 'describe']
+2026-03-31 15:44:16,613 DEBUG    root            Running [gcloud.run.services.describe] with arguments: [--format: "value(status.traffic[0].revisionName,status.url)", --project: "earlybird-df5af", --region: "us-central1", SERVICE: "earlybird-api"]
+2026-03-31 15:44:16,614 DEBUG    root            On GCE from memory cache: False
+2026-03-31 15:44:16,617 DEBUG    root            On GCE from memory cache: False
+2026-03-31 15:44:16,694 DEBUG    root            On GCE from memory cache: False
+2026-03-31 15:44:16,787 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): us-central1-run.googleapis.com:443
+2026-03-31 15:44:18,776 DEBUG    urllib3.connectionpool https://us-central1-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/services/earlybird-api?alt=json HTTP/1.1" 200 None
+2026-03-31 15:44:18,785 DEBUG    root            Chosen display Format:service value(status.traffic[0].revisionName,status.url)
+2026-03-31 15:44:18,787 INFO     root            Display format: "service value(status.traffic[0].revisionName,status.url)"
+2026-03-31 15:44:18,861 INFO     ___FILE_ONLY___ earlybird-api-00148-62k	https://earlybird-api-rtllw6xbda-uc.a.run.app
+
+2026-03-31 15:44:18,883 DEBUG    root            Metrics reporting process started...

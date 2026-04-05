@@ -1,0 +1,52 @@
+2026-03-11 11:55:48,971 DEBUG    root            Loaded Command Group: ['gcloud', 'run']
+2026-03-11 11:55:49,173 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'revisions']
+2026-03-11 11:55:49,243 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'revisions', 'list']
+2026-03-11 11:55:49,246 DEBUG    root            Running [gcloud.run.revisions.list] with arguments: [--format: "value(name)", --limit: "20", --platform: "managed", --project: "earlybird-df5af", --region: "us-central1", --service: "earlybird-api", --sort-by: "['~creationTimestamp']"]
+2026-03-11 11:55:49,246 DEBUG    root            Chosen display Format:table(ready_symbol.color(red="[xX]",green="[✓✔]",yellow="[-!…]"):label="",name:label=REVISION,active.yesno(yes="yes", no=""),service_name:label=SERVICE:sort=1,creation_timestamp.date("%Y-%m-%d %H:%M:%S %Z"):label=DEPLOYED:sort=2:reverse,author:label="DEPLOYED BY"):(metadata.labels.'run.googleapis.com/satisfiesPzs':alias='satisfiesPzs') value(name):(creationTimestamp:sort=1:reverse)
+2026-03-11 11:55:49,249 DEBUG    root            On GCE from memory cache: False
+2026-03-11 11:55:49,252 DEBUG    root            On GCE from memory cache: False
+2026-03-11 11:55:49,292 DEBUG    root            On GCE from memory cache: False
+2026-03-11 11:55:49,331 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): us-central1-run.googleapis.com:443
+2026-03-11 11:55:51,090 DEBUG    urllib3.connectionpool https://us-central1-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/revisions?alt=json&labelSelector=serving.knative.dev%2Fservice+%3D+earlybird-api HTTP/1.1" 200 None
+2026-03-11 11:55:51,266 INFO     root            Display format: "table(ready_symbol.color(red="[xX]",green="[✓✔]",yellow="[-!…]"):label="",name:label=REVISION,active.yesno(yes="yes", no=""),service_name:label=SERVICE:sort=1,creation_timestamp.date("%Y-%m-%d %H:%M:%S %Z"):label=DEPLOYED:sort=2:reverse,author:label="DEPLOYED BY"):(metadata.labels.'run.googleapis.com/satisfiesPzs':alias='satisfiesPzs') value(name):(creationTimestamp:sort=1:reverse)"
+2026-03-11 11:55:51,300 INFO     ___FILE_ONLY___ earlybird-api-00065-g78
+
+2026-03-11 11:55:51,305 INFO     ___FILE_ONLY___ earlybird-api-00064-sz7
+
+2026-03-11 11:55:51,310 INFO     ___FILE_ONLY___ earlybird-api-00063-7qf
+
+2026-03-11 11:55:51,314 INFO     ___FILE_ONLY___ earlybird-api-00062-x59
+
+2026-03-11 11:55:51,319 INFO     ___FILE_ONLY___ earlybird-api-00061-9dp
+
+2026-03-11 11:55:51,323 INFO     ___FILE_ONLY___ earlybird-api-00060-s7p
+
+2026-03-11 11:55:51,328 INFO     ___FILE_ONLY___ earlybird-api-00059-jsh
+
+2026-03-11 11:55:51,332 INFO     ___FILE_ONLY___ earlybird-api-00058-2pw
+
+2026-03-11 11:55:51,336 INFO     ___FILE_ONLY___ earlybird-api-00057-l8j
+
+2026-03-11 11:55:51,340 INFO     ___FILE_ONLY___ earlybird-api-00056-9ph
+
+2026-03-11 11:55:51,344 INFO     ___FILE_ONLY___ earlybird-api-00055-s2q
+
+2026-03-11 11:55:51,349 INFO     ___FILE_ONLY___ earlybird-api-00054-m8l
+
+2026-03-11 11:55:51,353 INFO     ___FILE_ONLY___ earlybird-api-00053-wpg
+
+2026-03-11 11:55:51,357 INFO     ___FILE_ONLY___ earlybird-api-00052-82c
+
+2026-03-11 11:55:51,361 INFO     ___FILE_ONLY___ earlybird-api-00051-kzf
+
+2026-03-11 11:55:51,366 INFO     ___FILE_ONLY___ earlybird-api-00050-dqf
+
+2026-03-11 11:55:51,371 INFO     ___FILE_ONLY___ earlybird-api-00049-gms
+
+2026-03-11 11:55:51,375 INFO     ___FILE_ONLY___ earlybird-api-00048-dc7
+
+2026-03-11 11:55:51,380 INFO     ___FILE_ONLY___ earlybird-api-00047-6ng
+
+2026-03-11 11:55:51,384 INFO     ___FILE_ONLY___ earlybird-api-00046-jlx
+
+2026-03-11 11:55:51,395 DEBUG    root            Metrics reporting process started...

@@ -1,0 +1,24 @@
+2026-03-11 11:53:39,789 DEBUG    root            Loaded Command Group: ['gcloud', 'auth']
+2026-03-11 11:53:39,792 DEBUG    root            Loaded Command Group: ['gcloud', 'auth', 'activate_service_account']
+2026-03-11 11:53:39,793 DEBUG    root            Running [gcloud.auth.activate-service-account] with arguments: [--key-file: "D:\google script\EarlyBird_GoogleScript_AllFilesV1\earlybirdrealapp\artifacts\legacy-20260220-071501\platform\service-account.json", --project: "earlybird-df5af"]
+2026-03-11 11:53:39,828 DEBUG    root            On GCE from memory cache: False
+2026-03-11 11:53:39,830 DEBUG    root            On GCE from memory cache: False
+2026-03-11 11:53:39,837 DEBUG    root            On GCE from memory cache: False
+2026-03-11 11:53:39,839 DEBUG    google.auth.transport.requests Making request: POST https://oauth2.googleapis.com/token
+2026-03-11 11:53:39,841 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): oauth2.googleapis.com:443
+2026-03-11 11:53:40,347 DEBUG    urllib3.connectionpool https://oauth2.googleapis.com:443 "POST /token HTTP/1.1" 200 None
+2026-03-11 11:53:40,351 DEBUG    google.auth.transport.requests Making request: POST https://oauth2.googleapis.com/token
+2026-03-11 11:53:40,352 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): oauth2.googleapis.com:443
+2026-03-11 11:53:40,604 DEBUG    urllib3.connectionpool https://oauth2.googleapis.com:443 "POST /token HTTP/1.1" 200 None
+2026-03-11 11:53:40,647 INFO     ___FILE_ONLY___ Activated service account credentials for: [firebase-adminsdk-fbsvc@earlybird-df5af.iam.gserviceaccount.com]
+
+2026-03-11 11:53:40,657 DEBUG    root            Chosen display Format:none
+2026-03-11 11:53:40,657 INFO     root            Display format: "none"
+2026-03-11 11:53:40,714 DEBUG    root            Checking for updates...
+2026-03-11 11:53:40,715 DEBUG    root            On GCE from memory cache: False
+2026-03-11 11:53:40,716 DEBUG    root            On GCE from memory cache: False
+2026-03-11 11:53:40,717 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): dl.google.com:443
+2026-03-11 11:53:41,026 DEBUG    urllib3.connectionpool https://dl.google.com:443 "GET /dl/cloudsdk/channels/rapid/components-2.json HTTP/1.1" 200 25027
+2026-03-11 11:53:41,229 DEBUG    root            Updating notification cache...
+2026-03-11 11:53:41,229 DEBUG    root            Activating notification: [default]
+2026-03-11 11:53:41,240 DEBUG    root            Metrics reporting process started...

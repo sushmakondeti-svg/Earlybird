@@ -41,6 +41,7 @@ function navigateTo(page) {
 
 const EarlyBirdNav = (() => {
     const ROLE_KEY = 'EARLYBIRD_LAST_ROLE';
+    let brandingPromise = null;
     const ROLE_HOME = {
         ADMIN: '/mastersheet.html',
         MARKETING: '/mastersheet.html',
@@ -52,7 +53,10 @@ const EarlyBirdNav = (() => {
     };
 
     function normalizeRole(role) {
-        return String(role || '').trim().toUpperCase();
+        return String(role || '')
+            .trim()
+            .toUpperCase()
+            .replace(/[\\s-]+/g, '_');
     }
 
     function getRole() {
@@ -120,6 +124,31 @@ const EarlyBirdNav = (() => {
         });
     }
 
+    async function getBranding() {
+        if (!brandingPromise) {
+            brandingPromise = (async () => {
+                try {
+                    if (!window.API || typeof window.API.getBrandingConfig !== 'function') {
+                        throw new Error('Branding API unavailable');
+                    }
+                    const out = await window.API.getBrandingConfig();
+                    return {
+                        brandName: String(out?.brandName || 'EarlyBird').trim() || 'EarlyBird',
+                        logoUrl: String(out?.logoUrl || '/img/earlybird-logo.svg').trim() || '/img/earlybird-logo.svg',
+                        iconUrl: String(out?.iconUrl || out?.logoUrl || '/img/earlybird-logo.svg').trim() || '/img/earlybird-logo.svg'
+                    };
+                } catch (_error) {
+                    return {
+                        brandName: 'EarlyBird',
+                        logoUrl: '/img/earlybird-logo.svg',
+                        iconUrl: '/img/earlybird-logo.svg'
+                    };
+                }
+            })();
+        }
+        return brandingPromise;
+    }
+
     function decorateLogo(logo) {
         if (!logo || logo.dataset.logoBound === '1') return;
         const sectionLabel = extractSectionLabel(logo);
@@ -155,6 +184,17 @@ const EarlyBirdNav = (() => {
             }
         });
         logo.dataset.logoBound = '1';
+        getBranding().then((branding) => {
+            if (!logo || !logo.isConnected) return;
+            icon.src = branding.logoUrl;
+            icon.alt = branding.brandName;
+            text.textContent = branding.brandName;
+        }).catch(() => {});
+    }
+
+    function refreshBranding() {
+        brandingPromise = null;
+        refreshHomeTargets();
     }
 
     function refreshHomeTargets() {
@@ -183,7 +223,9 @@ const EarlyBirdNav = (() => {
         getRole,
         getHome,
         goHome,
-        refreshHomeTargets
+        refreshHomeTargets,
+        getBranding,
+        refreshBranding
     };
 })();
 
@@ -237,16 +279,7 @@ const EarlyBirdPwa = (() => {
         const hostname = String(window.location.hostname || '').toLowerCase();
         const isLocalHost = hostname === 'localhost' || hostname === '127.0.0.1';
         if (isLocalHost) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.getRegistrations()
-                    .then((registrations) => Promise.all(registrations.map((reg) => reg.unregister().catch(() => false))))
-                    .catch(() => {});
-                if (typeof window.caches !== 'undefined' && typeof window.caches.keys === 'function') {
-                    window.caches.keys()
-                        .then((keys) => Promise.all(keys.map((key) => window.caches.delete(key).catch(() => false))))
-                        .catch(() => {});
-                }
-            });
+            // Local dev should not spend every refresh unregistering service workers and deleting caches.
             return;
         }
         if (!window.isSecureContext) return;
@@ -310,3 +343,4 @@ window.confirmAction = confirmAction;
 window.navigateTo = navigateTo;
 window.EarlyBirdNav = EarlyBirdNav;
 window.EarlyBirdPwa = EarlyBirdPwa;
+

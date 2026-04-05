@@ -1,4 +1,23 @@
 function createSubscriptionService({ db }) {
+    function formatLocalDate(date) {
+        if (!(date instanceof Date) || !Number.isFinite(date.getTime())) return '';
+        return [
+            date.getFullYear(),
+            String(date.getMonth() + 1).padStart(2, '0'),
+            String(date.getDate()).padStart(2, '0')
+        ].join('-');
+    }
+
+    function parseIsoDate(value) {
+        const raw = String(value || '').trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
+        const [year, month, day] = raw.split('-').map(Number);
+        const parsed = new Date(year, month - 1, day);
+        if (!Number.isFinite(parsed.getTime())) return null;
+        if (parsed.getFullYear() !== year || parsed.getMonth() !== month - 1 || parsed.getDate() !== day) return null;
+        return parsed;
+    }
+
     function parseScheduleJson(raw) {
         if (!raw) return null;
         try {
@@ -87,13 +106,18 @@ function createSubscriptionService({ db }) {
             sets.push('product_id = ?');
             values.push(prod.id);
         }
-        if (body.pattern) {
+        const scheduleType = body.scheduleType !== undefined ? body.scheduleType : body.pattern;
+        if (scheduleType) {
             sets.push('schedule_type = ?');
-            values.push(String(body.pattern).toUpperCase());
+            values.push(String(scheduleType).toUpperCase());
         }
-        if (body.schedule) {
+        if (body.shift) {
+            sets.push('shift = ?');
+            values.push(String(body.shift).toUpperCase());
+        }
+        if (Object.prototype.hasOwnProperty.call(body, 'schedule')) {
             sets.push('schedule_json = ?');
-            values.push(JSON.stringify(body.schedule));
+            values.push(body.schedule ? JSON.stringify(body.schedule) : null);
         }
         if (!sets.length) {
             const err = new Error('No update fields provided');
@@ -129,7 +153,6 @@ function createSubscriptionService({ db }) {
             price: Number(updated.price || 0)
         };
     }
-
     function upsertOverride({ subPk, date, action, newQty, reason }) {
         if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(String(date))) {
             const err = new Error('Valid date is required (YYYY-MM-DD)');
@@ -156,17 +179,17 @@ function createSubscriptionService({ db }) {
             err.statusCode = 400;
             throw err;
         }
-        const start = new Date(startDate);
-        const end = new Date(endDate);
-        if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || start > end) {
+        const start = parseIsoDate(startDate);
+        const end = parseIsoDate(endDate);
+        if (!start || !end || start > end) {
             const err = new Error('Invalid pause date range');
             err.statusCode = 400;
             throw err;
         }
 
         const dates = [];
-        for (const d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-            dates.push(d.toISOString().slice(0, 10));
+        for (let d = new Date(start.getFullYear(), start.getMonth(), start.getDate()); d <= end; d.setDate(d.getDate() + 1)) {
+            dates.push(formatLocalDate(d));
         }
 
         const upsertRange = db.transaction((allDates) => {
@@ -190,12 +213,18 @@ function createSubscriptionService({ db }) {
             err.statusCode = 400;
             throw err;
         }
+        const numericQty = Number(qty);
+        if (!Number.isFinite(numericQty) || numericQty < 0) {
+            const err = new Error('qty must be a non-negative number');
+            err.statusCode = 400;
+            throw err;
+        }
 
         db.prepare('DELETE FROM calendar_overrides WHERE sub_id = ? AND date = ?').run(subPk, String(date));
         db.prepare(`
             INSERT INTO calendar_overrides (sub_id, date, action, new_qty, reason)
             VALUES (?, ?, 'QTY_CHANGE', ?, ?)
-        `).run(subPk, String(date), Number(qty || 0), reason || null);
+        `).run(subPk, String(date), numericQty, reason || null);
         return { success: true };
     }
 
@@ -265,6 +294,7 @@ function createSubscriptionService({ db }) {
             err.statusCode = 400;
             throw err;
         }
+        db.prepare('DELETE FROM calendar_overrides WHERE sub_id = ? AND date = ?').run(subPk, String(date));
         db.prepare(`
             INSERT INTO calendar_overrides (sub_id, date, action, new_qty, reason)
             VALUES (?, ?, 'SKIP', 0, ?)
@@ -361,3 +391,4 @@ function createSubscriptionService({ db }) {
 module.exports = {
     createSubscriptionService
 };
+

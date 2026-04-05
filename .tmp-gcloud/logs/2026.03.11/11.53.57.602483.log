@@ -1,0 +1,9 @@
+2026-03-11 11:53:57,603 DEBUG    root            Loaded Command Group: ['gcloud', 'auth']
+2026-03-11 11:53:57,607 DEBUG    root            Loaded Command Group: ['gcloud', 'auth', 'print_access_token']
+2026-03-11 11:53:57,608 DEBUG    root            Running [gcloud.auth.print-access-token] with arguments: []
+2026-03-11 11:53:57,610 DEBUG    root            On GCE from memory cache: False
+2026-03-11 11:53:57,647 DEBUG    root            Chosen display Format:value(token)
+2026-03-11 11:53:57,647 INFO     root            Display format: "value(token)"
+2026-03-11 11:53:57,695 INFO     ___FILE_ONLY___ ya29.c.c0AZ4bNpYqJ9qMDeq7b53Q8gf2J80d4dQfJRNfehTaDzrrBdJ3XS_W4qutERVaj09Q6i3EpgxdwWsFicq-4nRSHTSAV54C-kUOaYuixDNBlwhITXpvXHPioBGEYXEWqk2twwaMWmeoPGnYksrB-JhR4i0GKwT94OG8jFFUS8kdc4TodWLANzIPa6Fa0bbqOz6jMnynorKK4CMIqbDZgMdEZ3tMWbhgoVc7PjNOoC4VajHPH_38tcSrAds-TIh2Z8Z8UVwhVKV4Mp8W1GPyCJYbccLO_EoNCbibSzTFTl6FE9foKEzhPAoZPGckF7FT3XWd4Yj4fPP-3zpeKZ3qg34tBxbwqFVg3ycdLGQgYpto8lH-7T7byoiSep_WViH0qZWDVEIbG397Dwya4-dxos6mdbq6dak90aibqObrphRvFYc4dmqb_yItgWcowaMX_OnJ1W-FyQ532_fh4ybuOXt7IjbOqiJtdF-8lgrdwQkZ7BgZVRVZUavfoYM3Jb2emqydi-5WvgBz6-XakZsjimFYeY9VYUY_mryl9s2swhikuxZIoZRSkUJ2-mjzvpwF39Q8t7RnxUS0mW47YXqeVjRcd-65rXac56MIzwX_4VQWSzyUha-a4966-Xv8Vy1XFkbvkRn18xkouf0U5W4Z7kofSkp5W_-70lczg_MB1XFVh0UXxulJjoni_SUdaM0nV8ijklwZXq3heXJlIYS094tX7Q44B2gkMoXim7Q5QwqhSluIgk4Xzg3OISJbOX0tWJwJdpfxBbcUr6p2SIqg9kSFnykU8hFk_g6rq0J1b9ZsvZQXQaMVmfZy89zMRbn9qi4hSvMV2y_mmhFsjVUaytaXRtu_h6Rw3b6-RFm5ozykU6jZnw0bg8FX0c1FoUisFMzlvllzRrtY4fV5wbeuua6IwiofWtM13w0clxswM894YWasxt-WoqOk5WqhpI09O0r0xQ-JwxU6pYu2qW416d35ehYzkzjg1vm85BZb_xcBeq_FiaBhIbW8U36
+
+2026-03-11 11:53:57,729 DEBUG    root            Metrics reporting process started...

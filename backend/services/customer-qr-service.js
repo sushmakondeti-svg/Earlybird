@@ -142,11 +142,30 @@ function normalizeNoteFromMobile(mobile, fallbackCustomerId) {
     return fallback || 'EARLYBIRD';
 }
 
-function buildUpiLink({ upiVpa, upiPayeeName, upiMerchantCode, currency, note }) {
+function normalizeReferenceMobile(mobile) {
+    const digits = String(mobile || '').replace(/\D/g, '');
+    if (!digits) return '';
+    return digits.length >= 10 ? digits.slice(-10) : digits;
+}
+
+function buildPaymentReference(customerId, month, mobile) {
+    const parts = [];
+    const cid = String(customerId || '').trim();
+    const mon = String(month || '').trim();
+    const mobilePart = normalizeReferenceMobile(mobile);
+    if (cid) parts.push(cid);
+    if (mon) parts.push(mon);
+    if (mobilePart) parts.push(mobilePart);
+    return parts.join('_') || 'EARLYBIRD';
+}
+
+function buildUpiLink({ upiVpa, upiPayeeName, upiMerchantCode, currency, note, reference }) {
     const params = new URLSearchParams();
     params.set('pa', String(upiVpa || '').trim());
     params.set('pn', String(upiPayeeName || '').trim() || 'EarlyBird');
     params.set('tn', String(note || '').trim());
+    const ref = String(reference || '').trim();
+    if (ref) params.set('tr', ref);
     params.set('cu', String(currency || 'INR').trim().toUpperCase() || 'INR');
     const merchantCode = String(upiMerchantCode || '').trim();
     if (merchantCode) params.set('mc', merchantCode);
@@ -305,5 +324,7 @@ module.exports = {
     getQrConfig,
     saveQrConfig,
     ensureCustomerQrProfileByPk,
-    ensureCustomerQrProfileByExternalId
+    ensureCustomerQrProfileByExternalId,
+    buildPaymentReference,
+    buildUpiLink
 };

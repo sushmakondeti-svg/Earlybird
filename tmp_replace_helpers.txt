@@ -1,0 +1,141 @@
+    function listPreviewActions(preview) {
+        const extras = Array.isArray(preview && preview.additionalActions) ? preview.additionalActions.filter(Boolean) : [];
+        return preview ? [preview].concat(extras) : extras;
+    }
+
+    function getActionEffectTargets(action) {
+        const intent = String(action && action.intent || '').toUpperCase();
+        if (intent === 'PAYMENT_UPDATE') return ['Billing', 'Customer Balance', 'Payment History'];
+        if (intent === 'ORDER_CREATE' || intent === 'ORDER_UPDATE') return ['Orders'];
+        if (intent === 'CUSTOMER_UPDATE') return ['Customer Profile', 'Mastersheet Identity'];
+        if (intent === 'ONBOARD_CUSTOMER' || intent === 'TRIAL_ONBOARD') return ['Customers', 'Subscriptions'];
+        if (intent === 'ADD_PRODUCT') return ['Subscriptions', 'Calendar'];
+        if (intent === 'QTY_CHANGE') return action && action.startDate ? ['Calendar Override', 'Day Grid'] : ['Subscription Base Qty', 'Mastersheet Qty'];
+        if (intent === 'PAUSE') return ['Calendar Override', 'Subscription Status'];
+        if (intent === 'SKIP_DAY') return ['Calendar Override', 'Day Grid'];
+        if (intent === 'START' || intent === 'STOP') return ['Subscription Status', 'Calendar'];
+        if (intent === 'DAY_BY_DAY' || intent === 'MODE_CHANGE') return ['Subscription Schedule', 'Calendar'];
+        if (intent === 'SHIFT_CHANGE' || intent === 'PRODUCT_REPLACE') return ['Subscription Details', 'Delivery Planning'];
+        if (intent === 'DELETE_SUBSCRIPTION' || intent === 'RESTORE_SUBSCRIPTION') return ['Subscriptions', 'Calendar'];
+        return [];
+    }
+
+    function canQueueAction(action) {
+        const intent = String(action && action.intent || '').toUpperCase();
+        if (intent === 'PAYMENT_UPDATE') {
+            return Boolean(action && action.selectedCustomerId && Number(action.payment && action.payment.amount || 0) > 0);
+        }
+        if (intent === 'ORDER_CREATE') {
+            return Boolean(action && action.selectedCustomerId && Array.isArray(action.orderItems) && action.orderItems.some((item) => item.productId));
+        }
+        if (intent === 'ORDER_UPDATE') {
+            return Boolean(action && action.selectedCustomerId && (action.selectedOrder || action.orderId) && (String(action.orderStatus || '').trim() || (Array.isArray(action.orderItems) && action.orderItems.some((item) => item.productId))));
+        }
+        if (intent === 'CUSTOMER_UPDATE') {
+            return Boolean(action && action.selectedCustomerId && action.customerUpdate && Array.isArray(action.customerUpdate.fields) && action.customerUpdate.fields.length);
+        }
+        if (intent === 'ONBOARD_CUSTOMER' || intent === 'TRIAL_ONBOARD') {
+            return Boolean(action && action.onboarding && action.onboarding.name && action.onboarding.mobile && action.onboarding.areaId && action.onboarding.productId && Number(action.onboarding.qty || 0) > 0);
+        }
+        if (intent === 'ADD_PRODUCT') {
+            return Boolean(action && action.selectedCustomerId && action.product && action.product.productId);
+        }
+        if (['PAUSE', 'START', 'STOP', 'QTY_CHANGE', 'DAY_BY_DAY', 'SKIP_DAY', 'DELETE_SUBSCRIPTION', 'RESTORE_SUBSCRIPTION'].includes(intent)) {
+            return Boolean(action && action.selectedCustomerId && action.selectedSubscription && action.selectedSubscription.subId);
+        }
+        if (intent === 'SHIFT_CHANGE') {
+            return Boolean(action && action.selectedCustomerId && action.selectedSubscription && action.selectedSubscription.subId && action.shift);
+        }
+        if (intent === 'PRODUCT_REPLACE') {
+            return Boolean(action && action.selectedCustomerId && action.selectedSubscription && action.selectedSubscription.subId && action.replacementProduct && action.replacementProduct.productId);
+        }
+        if (intent === 'MODE_CHANGE') {
+            return Boolean(action && action.selectedCustomerId && action.selectedSubscription && action.selectedSubscription.subId && action.scheduleType);
+        }
+        return false;
+    }
+
+    function canDirectExecuteAction(action) {
+        const intent = String(action && action.intent || '').toUpperCase();
+        if (intent === 'PAYMENT_UPDATE' && !billingService) return false;
+        return canQueueAction(action);
+    }
+
+    function buildActionPlan(preview, req) {
+        const role = String(req && req.user && req.user.role || '').toUpperCase();
+        const allowDirect = ['ADMIN', 'MARKETING'].includes(role);
+        const actions = listPreviewActions(preview);
+        const items = actions.map((action, index) => {
+            const isPrimary = index === 0;
+            const blockedReasons = Array.from(new Set((isPrimary
+                ? (Array.isArray(preview && preview.primaryClarificationReasons) ? preview.primaryClarificationReasons : [])
+                : (Array.isArray(action && action.clarificationReasons) ? action.clarificationReasons : [])
+            ).filter(Boolean)));
+            const effectTargets = getActionEffectTargets(action);
+            const ready = blockedReasons.length === 0;
+            const canQueue = ready && canQueueAction(action);
+            const canDirectExecute = allowDirect && ready && canDirectExecuteAction(action);
+            return {
+                index,
+                isPrimary,
+                intent: String(action && action.intent || '').toUpperCase(),
+                summary: String(action && action.summary || '').trim(),
+                effectTargets,
+                blockedReasons,
+                ready,
+                canQueue,
+                canDirectExecute
+            };
+        });
+        return {
+            totalCount: items.length,
+            readyCount: items.filter((item) => item.ready).length,
+            queueableCount: items.filter((item) => item.canQueue).length,
+            executableCount: items.filter((item) => item.canDirectExecute).length,
+            blockedCount: items.filter((item) => !item.canQueue).length,
+            effectTargets: Array.from(new Set(items.flatMap((item) => Array.isArray(item.effectTargets) ? item.effectTargets : []).filter(Boolean))),
+            items
+        };
+    }
+
+    function buildDirectAction(preview, req) {
+        const role = String(req.user?.role || '').toUpperCase();
+        if (!['ADMIN', 'MARKETING'].includes(role) || !preview) return null;
+        const actionPlan = preview.actionPlan || buildActionPlan(preview, req);
+        if (!actionPlan.executableCount) return null;
+        if (actionPlan.totalCount > 1 || actionPlan.blockedCount > 0) {
+            const partialLabel = actionPlan.blockedCount > 0
+                ? ('Execute Ready Actions (' + String(actionPlan.executableCount) + '/' + String(actionPlan.totalCount) + ')')
+                : ('Execute ' + String(actionPlan.executableCount) + ' Actions Now');
+            return {
+                kind: 'MULTI_ACTION',
+                label: partialLabel,
+                available: true,
+                partial: actionPlan.blockedCount > 0,
+                executableCount: actionPlan.executableCount,
+                blockedCount: actionPlan.blockedCount
+            };
+        }
+        const labelMap = {
+            PAYMENT_UPDATE: 'Record Payment Now',
+            ORDER_CREATE: 'Create Order Now',
+            ORDER_UPDATE: 'Update Order Now',
+            CUSTOMER_UPDATE: 'Update Profile Now',
+            ONBOARD_CUSTOMER: 'Create Customer Now',
+            TRIAL_ONBOARD: 'Create Trial Now',
+            ADD_PRODUCT: 'Add Subscription Now',
+            PAUSE: 'Pause Subscription Now',
+            SKIP_DAY: 'Skip Delivery Now',
+            START: 'Resume Subscription Now',
+            STOP: 'Stop Subscription Now',
+            QTY_CHANGE: 'Apply Qty Change Now',
+            DAY_BY_DAY: 'Apply Schedule Now',
+            DELETE_SUBSCRIPTION: 'Delete Subscription Now',
+            RESTORE_SUBSCRIPTION: 'Restore Subscription Now',
+            SHIFT_CHANGE: 'Change Shift Now',
+            PRODUCT_REPLACE: 'Replace Product Now',
+            MODE_CHANGE: 'Change Mode Now'
+        };
+        const intent = String(preview.intent || '').toUpperCase();
+        return { kind: intent, label: labelMap[intent] || 'Apply Now', available: true, partial: false };
+    }

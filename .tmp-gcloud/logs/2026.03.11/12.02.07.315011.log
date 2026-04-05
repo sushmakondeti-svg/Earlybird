@@ -1,0 +1,14 @@
+2026-03-11 12:02:07,316 DEBUG    root            Loaded Command Group: ['gcloud', 'run']
+2026-03-11 12:02:07,521 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'services']
+2026-03-11 12:02:07,596 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'services', 'describe']
+2026-03-11 12:02:07,599 DEBUG    root            Running [gcloud.run.services.describe] with arguments: [--format: "value(spec.trafficStatus,traffic,template.containerConcurrency)", --project: "earlybird-df5af", --region: "us-central1", SERVICE: "earlybird-api"]
+2026-03-11 12:02:07,600 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:02:07,602 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:02:07,650 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:02:07,688 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): us-central1-run.googleapis.com:443
+2026-03-11 12:02:09,740 DEBUG    urllib3.connectionpool https://us-central1-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/services/earlybird-api?alt=json HTTP/1.1" 200 None
+2026-03-11 12:02:09,748 DEBUG    root            Chosen display Format:service value(spec.trafficStatus,traffic,template.containerConcurrency)
+2026-03-11 12:02:09,749 INFO     root            Display format: "service value(spec.trafficStatus,traffic,template.containerConcurrency)"
+2026-03-11 12:02:09,786 INFO     ___FILE_ONLY___ 		
+
+2026-03-11 12:02:09,801 DEBUG    root            Metrics reporting process started...

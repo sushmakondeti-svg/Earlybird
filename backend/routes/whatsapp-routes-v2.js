@@ -47,7 +47,7 @@ function registerWhatsappRoutesV2({
         }
     });
 
-    app.post('/api/whatsapp/send', requireRoles(['ADMIN', 'DELIVERY', 'MARKETING']), (req, res) => {
+    app.post('/api/whatsapp/send', requireRoles(['ADMIN', 'DELIVERY', 'DELIVERY_BOY', 'MARKETING']), (req, res) => {
         try {
             const rawPhone = String(req.body?.phone || req.body?.to || '').trim();
             const phone = rawPhone.replace(/[^0-9]/g, '');
@@ -214,7 +214,7 @@ function registerWhatsappRoutesV2({
         }
     });
 
-    app.post('/api/whatsapp/send-media', requireRoles(['ADMIN', 'DELIVERY', 'MARKETING']), (req, res) => {
+    app.post('/api/whatsapp/send-media', requireRoles(['ADMIN', 'DELIVERY', 'DELIVERY_BOY', 'MARKETING']), (req, res) => {
         try {
             const rawTo = String(req.body?.to || req.body?.phone || '').trim();
             const to = rawTo.replace(/[^0-9]/g, '');
@@ -235,7 +235,7 @@ function registerWhatsappRoutesV2({
         }
     });
 
-    app.post('/api/whatsapp/send-delivery-notification', requireRoles(['ADMIN', 'DELIVERY']), (req, res) => {
+    app.post('/api/whatsapp/send-delivery-notification', requireRoles(['ADMIN', 'DELIVERY', 'DELIVERY_BOY']), (req, res) => {
         try {
             const customerId = String(req.body?.customerId || '');
             const deliveryDetails = req.body?.deliveryDetails || req.body || {};
@@ -258,7 +258,7 @@ function registerWhatsappRoutesV2({
         }
     });
 
-    app.post('/api/whatsapp/send-payment-confirmation', requireRoles(['ADMIN', 'DELIVERY']), (req, res) => {
+    app.post('/api/whatsapp/send-payment-confirmation', requireRoles(['ADMIN', 'DELIVERY', 'DELIVERY_BOY']), (req, res) => {
         try {
             const customerId = String(req.body?.customerId || '');
             const amount = Number(req.body?.amount || 0);

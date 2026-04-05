@@ -1,0 +1,220 @@
+2026-03-11 12:03:27,295 DEBUG    root            Loaded Command Group: ['gcloud', 'beta', 'run']
+2026-03-11 12:03:27,585 DEBUG    root            Loaded Command Group: ['gcloud', 'beta', 'run', 'revisions']
+2026-03-11 12:03:27,659 DEBUG    root            Loaded Command Group: ['gcloud', 'beta', 'run', 'revisions', 'describe']
+2026-03-11 12:03:27,663 DEBUG    root            Running [gcloud.beta.run.revisions.describe] with arguments: [--format: "json", --project: "earlybird-df5af", --region: "us-central1", REVISION: "earlybird-api-00060-s7p"]
+2026-03-11 12:03:27,664 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:03:27,667 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:03:27,716 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:03:27,758 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): us-central1-run.googleapis.com:443
+2026-03-11 12:03:29,251 DEBUG    urllib3.connectionpool https://us-central1-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/revisions/earlybird-api-00060-s7p?alt=json HTTP/1.1" 200 None
+2026-03-11 12:03:29,256 DEBUG    root            Chosen display Format:revision json
+2026-03-11 12:03:29,256 INFO     root            Display format: "revision json"
+2026-03-11 12:03:29,287 INFO     ___FILE_ONLY___ {
+  "apiVersion": "serving.knative.dev/v1",
+  "kind": "Revision",
+  "metadata": {
+    "annotations": {
+      "autoscaling.knative.dev/maxScale": "20",
+      "autoscaling.knative.dev/minScale": "1",
+      "run.googleapis.com/build-source-location": "{\"earlybird-api-1\":\"gs://run-sources-earlybird-df5af-us-central1/services/earlybird-api/1773064925.270764-8d3c27aab7a040ec9d7028c1fb6153e2.zip#1773064928688807\"}",
+      "run.googleapis.com/client-name": "gcloud",
+      "run.googleapis.com/client-version": "556.0.0",
+      "run.googleapis.com/operation-id": "c7ab5aa6-6c49-4902-98c4-efcba4192bb7",
+      "run.googleapis.com/startup-cpu-boost": "true",
+      "serving.knative.dev/creator": "kiranreddycoca@gmail.com"
+    },
+    "creationTimestamp": "2026-03-09T14:02:42.027130Z",
+    "generation": 1,
+    "labels": {
+      "client.knative.dev/nonce": "qqvlgvmpmx",
+      "cloud.googleapis.com/location": "us-central1",
+      "run.googleapis.com/startupProbeType": "Default",
+      "serving.knative.dev/configuration": "earlybird-api",
+      "serving.knative.dev/configurationGeneration": "60",
+      "serving.knative.dev/service": "earlybird-api",
+      "serving.knative.dev/serviceUid": "10bf8b66-9836-4b5c-bc38-50b7291069f5"
+    },
+    "name": "earlybird-api-00060-s7p",
+    "namespace": "687935982247",
+    "ownerReferences": [
+      {
+        "apiVersion": "serving.knative.dev/v1",
+        "blockOwnerDeletion": true,
+        "controller": true,
+        "kind": "Configuration",
+        "name": "earlybird-api",
+        "uid": "d6039558-6643-44a4-be94-924b61169bd2"
+      }
+    ],
+    "resourceVersion": "AAZMrTYl+aE",
+    "selfLink": "/apis/serving.knative.dev/v1/namespaces/687935982247/revisions/earlybird-api-00060-s7p",
+    "uid": "3654c071-720d-427f-808b-06edf25e946b"
+  },
+  "spec": {
+    "containerConcurrency": 40,
+    "containers": [
+      {
+        "env": [
+          {
+            "name": "USE_POSTGRES",
+            "value": "true"
+          },
+          {
+            "name": "DATABASE_URL",
+            "valueFrom": {
+              "secretKeyRef": {
+                "key": "latest",
+                "name": "DATABASE_URL"
+              }
+            }
+          },
+          {
+            "name": "NODE_ENV",
+            "value": "production"
+          },
+          {
+            "name": "ENABLE_STARTUP_DB_BOOTSTRAP",
+            "value": "1"
+          },
+          {
+            "name": "EARLYBIRD_PG_POOL_MAX",
+            "value": "3"
+          },
+          {
+            "name": "EARLYBIRD_PG_POOL_MIN",
+            "value": "0"
+          },
+          {
+            "name": "EARLYBIRD_PG_WARM_CONNECTIONS",
+            "value": "0"
+          },
+          {
+            "name": "EARLYBIRD_PG_CONNECT_TIMEOUT_MS",
+            "value": "8000"
+          },
+          {
+            "name": "EARLYBIRD_PG_IDLE_TIMEOUT_MS",
+            "value": "90000"
+          },
+          {
+            "name": "ENABLE_ADMIN_DB_MAINTENANCE",
+            "value": "1"
+          },
+          {
+            "name": "ADMIN_DB_RESET_CONFIRMATION",
+            "value": "RESET_ALL_DATA"
+          },
+          {
+            "name": "ADMIN_DB_IMPORT_MAX_ROWS",
+            "value": "400"
+          },
+          {
+            "name": "WHATSAPP_AUTOMATION_URL",
+            "value": "https://asia-south1-ebauto.cloudfunctions.net/api"
+          },
+          {
+            "name": "WHATSAPP_AUTOMATION_API_KEY",
+            "value": "b01855651b4821ab2c3b7e589cd0c3cf5f0999304c8ddcaa52f73c5c2f68f768"
+          },
+          {
+            "name": "EARLYBIRD_DB_TIMEOUT_ROLLOUT",
+            "value": "2026-03-06T19:10:00+05:30"
+          },
+          {
+            "name": "ENABLE_AUTH_ROLE_DB_LOOKUP",
+            "value": "0"
+          },
+          {
+            "name": "ENABLE_FAST_AUTH_BOOTSTRAP",
+            "value": "1"
+          },
+          {
+            "name": "EARLYBIRD_SUPER_ADMIN_EMAILS",
+            "value": "kiranreddycoca@gmail.com"
+          }
+        ],
+        "image": "us-central1-docker.pkg.dev/earlybird-df5af/cloud-run-source-deploy/earlybird-api@sha256:5b4799ad969ea1a56c52ba8cbc75950187befce8fcc23a815b58887d6df4ef2c",
+        "name": "earlybird-api-1",
+        "ports": [
+          {
+            "containerPort": 8080,
+            "name": "http1"
+          }
+        ],
+        "resources": {
+          "limits": {
+            "cpu": "1",
+            "memory": "1Gi"
+          }
+        },
+        "startupProbe": {
+          "failureThreshold": 1,
+          "periodSeconds": 240,
+          "tcpSocket": {
+            "port": 8080
+          },
+          "timeoutSeconds": 240
+        }
+      }
+    ],
+    "serviceAccountName": "687935982247-compute@developer.gserviceaccount.com",
+    "timeoutSeconds": 3600
+  },
+  "status": {
+    "conditions": [
+      {
+        "lastTransitionTime": "2026-03-10T15:31:21.775521Z",
+        "message": "Deploying revision succeeded in 13.55s.",
+        "reason": "Retired",
+        "status": "True",
+        "type": "Ready"
+      },
+      {
+        "lastTransitionTime": "2026-03-10T15:31:21.775521Z",
+        "message": "Revision retired.",
+        "reason": "Retired",
+        "severity": "Info",
+        "status": "False",
+        "type": "Active"
+      },
+      {
+        "lastTransitionTime": "2026-03-09T14:03:27.073261Z",
+        "message": "Containers became healthy.",
+        "status": "True",
+        "type": "ContainerHealthy"
+      },
+      {
+        "lastTransitionTime": "2026-03-09T14:03:15.420609Z",
+        "message": "Container image import completed.",
+        "status": "True",
+        "type": "ContainerReady"
+      },
+      {
+        "lastTransitionTime": "2026-03-10T15:31:21.775521Z",
+        "reason": "NotProvisioned",
+        "severity": "Info",
+        "status": "False",
+        "type": "MinInstancesProvisioned"
+      },
+      {
+        "lastTransitionTime": "2026-03-10T15:31:21.775521Z",
+        "message": "Revision retired.",
+        "reason": "Retired",
+        "status": "Unknown",
+        "type": "ResourcesAvailable"
+      },
+      {
+        "lastTransitionTime": "2026-03-10T15:31:13.870676Z",
+        "severity": "Info",
+        "status": "True",
+        "type": "TrafficShutDown"
+      }
+    ],
+    "imageDigest": "us-central1-docker.pkg.dev/earlybird-df5af/cloud-run-source-deploy/earlybird-api@sha256:5b4799ad969ea1a56c52ba8cbc75950187befce8fcc23a815b58887d6df4ef2c",
+    "logUrl": "https://console.cloud.google.com/logs/viewer?project=earlybird-df5af&resource=cloud_run_revision/service_name/earlybird-api/revision_name/earlybird-api-00060-s7p&advancedFilter=resource.type%3D%22cloud_run_revision%22%0Aresource.labels.service_name%3D%22earlybird-api%22%0Aresource.labels.revision_name%3D%22earlybird-api-00060-s7p%22",
+    "observedGeneration": 1
+  }
+}
+2026-03-11 12:03:29,287 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:03:29,298 DEBUG    root            Metrics reporting process started...

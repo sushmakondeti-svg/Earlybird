@@ -35,6 +35,25 @@
             access.user = user;
         }
 
+        // Ensure the API client has a fresh Firebase token before any guarded
+        // mastersheet requests fire. Without this, the first grid load can race
+        // ahead as GUEST even though Firebase has already restored the user.
+        if (
+            access.user &&
+            window.API &&
+            typeof window.API.setToken === 'function' &&
+            typeof access.user.getIdToken === 'function'
+        ) {
+            try {
+                const token = await access.user.getIdToken();
+                if (token) {
+                    window.API.setToken(token);
+                }
+            } catch (_e) {
+                // Leave downstream guards to handle auth failures normally.
+            }
+        }
+
         let role = String(access.role || '').trim().toUpperCase();
         if (!role && window.EarlyBirdMastersheetApi && typeof window.EarlyBirdMastersheetApi.resolveRole === 'function') {
             role = await window.EarlyBirdMastersheetApi.resolveRole();

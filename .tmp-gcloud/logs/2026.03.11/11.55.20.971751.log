@@ -1,0 +1,37 @@
+2026-03-11 11:55:20,973 DEBUG    root            Loaded Command Group: ['gcloud', 'run']
+2026-03-11 11:55:21,162 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'services']
+2026-03-11 11:55:21,236 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'services', 'describe']
+2026-03-11 11:55:21,239 DEBUG    root            Running [gcloud.run.services.describe] with arguments: [--format: "json(spec.template.spec.containers[0].image,status.url,status.traffic,name)", --platform: "managed", --project: "earlybird-df5af", --region: "us-central1", SERVICE: "earlybird-api"]
+2026-03-11 11:55:21,240 DEBUG    root            On GCE from memory cache: False
+2026-03-11 11:55:21,242 DEBUG    root            On GCE from memory cache: False
+2026-03-11 11:55:21,283 DEBUG    root            On GCE from memory cache: False
+2026-03-11 11:55:21,323 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): us-central1-run.googleapis.com:443
+2026-03-11 11:55:23,114 DEBUG    urllib3.connectionpool https://us-central1-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/services/earlybird-api?alt=json HTTP/1.1" 200 None
+2026-03-11 11:55:23,121 DEBUG    root            Chosen display Format:service json(spec.template.spec.containers[0].image,status.url,status.traffic,name)
+2026-03-11 11:55:23,121 INFO     root            Display format: "service json(spec.template.spec.containers[0].image,status.url,status.traffic,name)"
+2026-03-11 11:55:23,154 INFO     ___FILE_ONLY___ {
+  "spec": {
+    "template": {
+      "spec": {
+        "containers": [
+          {
+            "image": "us-central1-docker.pkg.dev/earlybird-df5af/cloud-run-source-deploy/earlybird-api@sha256:88b8cedfa08a8b784be34295b9d3dcf87b1e2dc8f84b327da64919b5dc1ebdff"
+          }
+        ]
+      }
+    }
+  },
+  "status": {
+    "traffic": [
+      {
+        "latestRevision": true,
+        "percent": 100,
+        "revisionName": "earlybird-api-00065-g78"
+      }
+    ],
+    "url": "https://earlybird-api-rtllw6xbda-uc.a.run.app"
+  }
+}
+2026-03-11 11:55:23,154 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:23,166 DEBUG    root            Metrics reporting process started...

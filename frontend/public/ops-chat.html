@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EarlyBird - Daily Changes Chat</title>
+    <link rel="stylesheet" href="/css/styles.css?v=20260313e">
+    <link rel="stylesheet" href="/css/admin-unified-theme.css?v=admin-20260313e">
+        <style>
+        .ops-shell { max-width: 1480px; margin: 0 auto 12px; padding: 0 16px 16px; display: grid; grid-template-columns: minmax(320px, 380px) minmax(0, 1fr); gap: 12px; align-items: start; }
+        .ops-sidebar, .ops-main { min-width: 0; display: grid; gap: 12px; align-content: start; }
+        .ops-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; box-shadow: 0 12px 30px rgba(15,23,42,.08); min-width: 0; }
+        .ops-card-fill { min-height: calc(100dvh - 116px); display: grid; grid-template-rows: auto auto 1fr; }
+        .ops-section-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+        .ops-section-head h2, .ops-section-head h3 { line-height: 1.2; }
+        .ops-section-copy { display: grid; gap: 4px; min-width: 0; }
+        .ops-user-info { font-size: 11px; color: #94a3b8; }
+        .ops-filter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+        .ops-filter-grid .ops-span-full { grid-column: 1 / -1; }
+        .ops-compose-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr); gap: 12px; align-items: start; }
+        .ops-log-panel { min-width: 0; display: grid; grid-template-rows: auto 1fr; }
+        .ops-chat-log { min-height: 168px; max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+        .ops-bubble { border-radius: 14px; padding: 12px 14px; line-height: 1.45; }
+        .ops-bubble.user { background: #0f172a; color: #fff; margin-left: 24px; }
+        .ops-bubble.bot { background: #f8fafc; border: 1px solid #dbe3ee; margin-right: 24px; }
+        .ops-bubble .meta { font-size: 11px; color: #64748b; margin-bottom: 6px; }
+        .ops-bubble.user .meta { color: rgba(255,255,255,.74); }
+        .ops-compose textarea { width: 100%; min-height: 168px; resize: vertical; border-radius: 12px; border: 1px solid var(--border); padding: 12px; font: inherit; }
+        .ops-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+        .ops-row .btn, .ops-actions-bar .btn { min-width: 136px; justify-content: center; }
+        .ops-kv { display: grid; grid-template-columns: 126px 1fr; gap: 6px; font-size: 13px; margin-bottom: 7px; }
+        .ops-kv b { color: #0f172a; }
+        .ops-pills { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 10px 0; }
+        .ops-pill { padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #e0f2fe; color: #075985; }
+        .ops-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #f8fafc; border: 1px solid #dbe3ee; color: #334155; }
+        .ops-err { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; border-radius: 10px; padding: 10px; }
+        .ops-ok { background: #ecfdf5; color: #166534; border: 1px solid #bbf7d0; border-radius: 10px; padding: 10px; }
+        .ops-select, .ops-input { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 10px; font: inherit; }
+        .ops-help { font-size: 12px; color: var(--muted); line-height: 1.5; }
+        .ops-preview-box { border: 1px dashed #cbd5e1; border-radius: 12px; padding: 12px; background: #fff; }
+        .ops-actions-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+        .ops-inbox-list { display: grid; gap: 8px; max-height: calc(100dvh - 252px); overflow-y: auto; padding-right: 4px; align-content: start; }
+        .ops-inbox-item { width: 100%; text-align: left; border: 1px solid #dbe3ee; border-radius: 12px; padding: 12px; background: #fff; color: #0f172a; cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
+        .ops-inbox-item:hover { border-color: #93c5fd; box-shadow: 0 8px 18px rgba(37,99,235,.08); transform: translateY(-1px); }
+        .ops-inbox-item.active { border-color: #2563eb; box-shadow: 0 10px 24px rgba(37,99,235,.14); background: #eff6ff; }
+        .ops-inbox-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+        .ops-inbox-title { font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+        .ops-inbox-meta { font-size: 12px; color: #64748b; display: flex; gap: 8px; flex-wrap: wrap; }
+        .ops-inbox-body { margin-top: 8px; font-size: 13px; color: #0f172a; }
+        .ops-inline-list { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+        .ops-match-note { margin-top: 6px; font-size: 12px; color: #64748b; }
+        .ops-rule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+        .ops-rule-card { border: 1px solid #dbe3ee; border-radius: 12px; padding: 12px; background: #fff; }
+        .ops-rule-title { font-weight: 700; color: #0f172a; display: flex; justify-content: space-between; gap: 12px; }
+        .ops-rule-summary { margin-top: 6px; font-size: 12px; color: #475569; }
+        .ops-subtle { font-size: 12px; color: #64748b; }
+        .ops-list { margin: 0; padding-left: 18px; }
+        .ops-list li { margin-bottom: 4px; }
+        .ops-effect-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+        .ops-action-plan { display: grid; gap: 10px; margin-top: 12px; }
+        .ops-action-card { border: 1px solid #dbe3ee; border-radius: 12px; padding: 12px; background: #f8fafc; display: grid; gap: 8px; }
+        .ops-action-card.is-ready { border-color: #bbf7d0; background: #f0fdf4; }
+        .ops-action-card.is-blocked { border-color: #fecdd3; background: #fff1f2; }
+        .ops-action-card__head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+        .ops-plain-list { margin: 0; padding-left: 18px; }
+        .ops-plain-list li { margin-bottom: 4px; }
+        .ops-rules-panel { margin-top: 12px; border: 1px solid var(--border); border-radius: 12px; background: #f8fafc; overflow: hidden; }
+        .ops-rules-panel summary { list-style: none; cursor: pointer; padding: 12px 14px; font-weight: 700; color: #0f172a; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+        .ops-rules-panel summary::-webkit-details-marker { display: none; }
+        .ops-rules-panel summary::after { content: '+'; font-size: 18px; line-height: 1; color: #64748b; }
+        .ops-rules-panel[open] summary::after { content: '-'; }
+        .ops-rules-panel[open] summary { border-bottom: 1px solid var(--border); }
+        .ops-rules-body { padding: 12px 14px 14px; display: grid; gap: 10px; }
+        .ops-modal { position: fixed; inset: 0; display: none; align-items: flex-start; justify-content: center; padding: 28px 16px; background: rgba(15,23,42,.56); z-index: 1200; overflow-y: auto; }
+        .ops-modal-panel { width: min(1080px, 100%); background: #fff; border: 1px solid #dbe3ee; border-radius: 18px; box-shadow: 0 22px 54px rgba(15,23,42,.22); }
+        .ops-modal-head { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 18px 20px 12px; background: #fff; border-bottom: 1px solid #e2e8f0; border-radius: 18px 18px 0 0; }
+        .ops-modal-body { padding: 18px 20px 22px; display: grid; gap: 14px; }
+        .ops-handbook-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        .ops-handbook-card { border: 1px solid #dbe3ee; border-radius: 14px; padding: 14px; background: #f8fafc; }
+        .ops-handbook-card h3 { margin: 0 0 8px 0; font-size: 15px; color: #0f172a; }
+        .ops-handbook-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+        .ops-handbook-step { border: 1px solid #dbe3ee; border-radius: 12px; padding: 12px; background: #fff; }
+        .ops-handbook-step b { display: block; margin-bottom: 6px; color: #0f172a; }
+        .ops-handbook-note { font-size: 12px; color: #475569; line-height: 1.55; }
+        .ops-example { display: block; margin-top: 8px; padding: 9px 10px; border-radius: 10px; background: #0f172a; color: #e2e8f0; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: normal; word-break: break-word; }
+        .ops-handbook-tip { border-left: 4px solid #2563eb; padding-left: 10px; margin-top: 10px; color: #334155; font-size: 12px; line-height: 1.55; }
+        @media (max-width: 1160px) {
+            .ops-shell { grid-template-columns: 1fr; }
+            .ops-card-fill { min-height: auto; }
+            .ops-inbox-list { max-height: 360px; }
+        }
+        @media (max-width: 900px) {
+            .ops-compose-grid { grid-template-columns: 1fr; }
+            .ops-bubble.user { margin-left: 20px; }
+            .ops-bubble.bot { margin-right: 20px; }
+            .ops-handbook-grid { grid-template-columns: 1fr; }
+            .ops-handbook-flow { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 640px) {
+            .ops-filter-grid { grid-template-columns: 1fr; }
+            .ops-filter-grid .ops-span-full { grid-column: auto; }
+            .ops-kv { grid-template-columns: 1fr; }
+            .ops-row .btn, .ops-actions-bar .btn { width: 100%; }
+            .ops-shell { padding-left: 10px; padding-right: 10px; }
+            .ops-handbook-flow { grid-template-columns: 1fr; }
+            .ops-modal { padding: 16px 10px; }
+            .ops-modal-head, .ops-modal-body { padding-left: 14px; padding-right: 14px; }
+        }
+    </style>
+</head>
+<body class="eb-admin-theme">
+    <div class="app-header">
+        <div class="logo" id="opsChatLogo" style="cursor:pointer" onclick="goToDashboard()">EarlyBird <span>Daily Changes Chat</span></div>
+        <div class="header-actions">
+            <span id="userInfo" class="ops-user-info"></span>
+            <button class="btn bm" id="opsChatDashboardBtn" onclick="goToDashboard()">Dashboard</button>
+            <button class="btn bp" type="button" onclick="openHandbook()">Usage Handbook</button>
+            <button class="btn bm" onclick="Auth.signOut()">Sign Out</button>
+        </div>
+    </div>
+        <div class="ops-shell">
+        <aside class="ops-sidebar">
+            <div class="ops-card ops-card-fill">
+                <div class="ops-section-head">
+                    <div class="ops-section-copy">
+                        <h2 style="margin:0">Message Inbox</h2>
+                        <div class="ops-help">Filter queued ops-chat messages by sender role, status, or text. Click a row to load that message into the composer.</div>
+                    </div>
+                    <button class="btn bm" onclick="refreshInbox()">Refresh</button>
+                </div>
+                <div class="ops-filter-grid">
+                    <select id="inboxRoleFilter" class="ops-select">
+                        <option value="ALL">All sender roles</option>
+                        <option value="DELIVERY">Delivery</option>
+                        <option value="DELIVERY_BOY">Delivery Boy</option>
+                        <option value="MARKETING">Marketing</option>
+                        <option value="ADMIN">Admin</option>
+                    </select>
+                    <select id="inboxStatusFilter" class="ops-select">
+                        <option value="ALL">All statuses</option>
+                        <option value="PENDING">Pending</option>
+                        <option value="APPROVED">Approved</option>
+                        <option value="REJECTED">Rejected</option>
+                        <option value="MIXED">Mixed</option>
+                    </select>
+                    <input id="inboxSearch" class="ops-input ops-span-full" placeholder="Search by customer, message, request ID...">
+                    <button class="btn bp ops-span-full" onclick="refreshInbox()">Apply Filters</button>
+                </div>
+                <div id="inboxList" class="ops-inbox-list">
+                    <div class="ops-help">Loading ops-chat inbox...</div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="ops-main">
+            <div class="ops-card">
+                <div class="ops-section-head">
+                    <div class="ops-section-copy">
+                        <h2 style="margin:0">Composer</h2>
+                        <div class="ops-help">Use customer name, customer ID, mobile, area, or sub-area. Example: <b>Kishore Dubi Heights paid 100 cash</b>, <b>IMP26C0041 ordered curd 2</b>, <b>Kishore mobile change to 9000000099</b>, or <b>New trial customer Anand 9000000011 in U3 need Cow Milk 1 from tomorrow</b>.</div>
+                    </div>
+                </div>
+                <div class="ops-compose-grid">
+                    <div class="ops-compose">
+                        <textarea id="chatInput" placeholder="Example: Kishore Dubi no milk for 3 days start on 20.&#10;Example: Kishore Dubi paid 100 and need 1 liter extra tomorrow.&#10;Example: IMP26C0041 ordered curd 2 and paneer 1.&#10;Example: Kishore mobile change to 9000000099 and address to Dubi Heights.&#10;Example: New trial customer Anand 9000000011 address Temple Street area U3 need Cow Milk 1 from tomorrow."></textarea>
+                        <div class="ops-row">
+                            <button class="btn bp" onclick="previewChatAction()">Preview Action</button>
+                            <button class="btn bm" onclick="queueChatAction()">Queue For Confirmation</button>
+                            <button class="btn bg" id="executeBtn" onclick="executeChatAction()" style="display:none">Execute Now</button>
+                            <button class="btn bm" onclick="clearChatComposer()">Clear</button>
+                        </div>
+                    </div>
+                    <div class="ops-log-panel">
+                        <div class="ops-section-head">
+                            <div class="ops-section-copy">
+                                <h3 style="margin:0">Activity</h3>
+                                <div class="ops-help">Preview, queue, execute, and error messages show here as you work.</div>
+                            </div>
+                        </div>
+                        <div class="ops-chat-log" id="chatLog"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ops-card">
+                <div class="ops-section-head">
+                    <div class="ops-section-copy">
+                        <h2 style="margin:0">Preview</h2>
+                        <div class="ops-help">The preview shows the detected action rule, customer matches, direct execution availability, and the best module handoff.</div>
+                    </div>
+                </div>
+                <div id="previewActionBar" class="ops-actions-bar"></div>
+                <div id="previewHost" class="ops-help">Pick a message or enter one manually, then click <b>Preview Action</b>.</div>
+                <details class="ops-rules-panel">
+                    <summary>Rule Map</summary>
+                    <div class="ops-rules-body">
+                        <div class="ops-help">Keyword rules stay available here, but they no longer take permanent screen space while you are working.</div>
+                        <div id="ruleHost" class="ops-rule-grid"><div class="ops-help">Loading action rules...</div></div>
+                    </div>
+                </details>
+            </div>
+        </main>
+    </div>
+
+    <div id="handbookModal" class="ops-modal" aria-hidden="true" onclick="handleHandbookBackdrop(event)">
+        <div class="ops-modal-panel" role="dialog" aria-modal="true" aria-labelledby="opsHandbookTitle">
+            <div class="ops-modal-head">
+                <div>
+                    <h2 id="opsHandbookTitle" style="margin:0">Ops Chat Usage Handbook</h2>
+                    <div class="ops-help">How matching, preview, queue, execution, and approval work, with ready-to-send example messages.</div>
+                </div>
+                <button class="btn bm" type="button" onclick="closeHandbook()">Close</button>
+            </div>
+            <div class="ops-modal-body">
+                <div class="ops-handbook-card">
+                    <h3>How Ops Chat Works</h3>
+                    <div class="ops-handbook-flow">
+                        <div class="ops-handbook-step"><b>1. Match</b><div class="ops-handbook-note">Use customer ID, mobile, exact name, or name plus area or sub-area. Exact IDs and mobile numbers match best.</div></div>
+                        <div class="ops-handbook-step"><b>2. Preview</b><div class="ops-handbook-note">Preview shows intent, selected customer, selected subscription or order, extra actions, and whether more clarification is needed.</div></div>
+                        <div class="ops-handbook-step"><b>3. Execute Or Queue</b><div class="ops-handbook-note">Admin and marketing can execute clear actions directly. Delivery roles usually queue requests for pending confirmation.</div></div>
+                        <div class="ops-handbook-step"><b>4. Approve</b><div class="ops-handbook-note">Queued requests go to confirmations. Approval then applies the same shared backend actions used by the other edit screens.</div></div>
+                    </div>
+                    <div class="ops-handbook-tip"><b>Best format:</b> customer reference + action + details + date. Example: <code>IMP26C0041 paid 100 cash for month 2026-03</code>.</div>
+                </div>
+                <div class="ops-handbook-grid">
+                    <div class="ops-handbook-card">
+                        <h3>Customer Reference Priority</h3>
+                        <ul class="ops-list">
+                            <li>Use <b>customer ID</b> first: <code>IMP26C0041</code></li>
+                            <li>Next best is <b>10-digit mobile number</b></li>
+                            <li>Then use <b>exact customer name</b></li>
+                            <li>For common names, add <b>area</b> or <b>sub-area</b></li>
+                        </ul>
+                        <span class="ops-example">IMP26C0041 paid 100 cash</span>
+                        <span class="ops-example">8106248322 pause tomorrow</span>
+                        <span class="ops-example">Kishore Dubi Heights qty 2 from 2026-03-24</span>
+                    </div>
+                    <div class="ops-handbook-card">
+                        <h3>Payments</h3>
+                        <span class="ops-example">IMP26C0041 paid 100 cash for month 2026-03</span>
+                        <span class="ops-example">kishore paid 250 via upi</span>
+                        <span class="ops-example">8106248322 payment received rs 300</span>
+                        <div class="ops-handbook-tip">Include amount and payment mode when possible. Use <b>paid</b>, <b>payment</b>, or <b>collected</b>.</div>
+                    </div>
+                    <div class="ops-handbook-card">
+                        <h3>One-Time Orders</h3>
+                        <span class="ops-example">IMP26C0041 order 2 Cow Milk</span>
+                        <span class="ops-example">8106248322 ordered 1 curd</span>
+                        <span class="ops-example">kishore send 3 P1</span>
+                        <span class="ops-example">cancel order ORD1774098808182</span>
+                        <span class="ops-example">deliver order ORD1774098808182</span>
+                        <div class="ops-handbook-tip">For order updates, always include the <b>order ID</b>.</div>
+                    </div>
+                    <div class="ops-handbook-card">
+                        <h3>New Customer And Trial</h3>
+                        <span class="ops-example">new customer Anand 9052280999 area A1 Cow Milk 1 from tomorrow</span>
+                        <span class="ops-example">trial customer Kishore 9000000002 area A1 curd 1 from tomorrow</span>
+                        <div class="ops-handbook-tip">Include <b>name</b>, <b>mobile</b>, <b>area</b>, <b>product</b>, <b>qty</b>, and <b>start date</b>.</div>
+                    </div>
+                    <div class="ops-handbook-card">
+                        <h3>Customer Detail Changes</h3>
+                        <span class="ops-example">IMP26C0041 mobile change to 9000000099</span>
+                        <span class="ops-example">kishore address change to Dubi Heights</span>
+                        <span class="ops-example">8106248322 sub area change to Block A</span>
+                        <span class="ops-example">Anand area change to A2</span>
+                        <span class="ops-example">IMP26C0041 email change to test@example.com</span>
+                        <div class="ops-handbook-tip">Use explicit phrases like <b>mobile change to</b>, <b>address change to</b>, and <b>area change to</b>.</div>
+                    </div>
+                    <div class="ops-handbook-card">
+                        <h3>Subscription And Quantity Changes</h3>
+                        <span class="ops-example">IMP26C0041 add product curd 1 from tomorrow</span>
+                        <span class="ops-example">kishore qty 2</span>
+                        <span class="ops-example">8106248322 qty 4 from 2026-03-23</span>
+                        <span class="ops-example">Anand need 1 liter extra tomorrow</span>
+                        <div class="ops-handbook-tip">Say <b>add product</b> for a new subscription. Use exact dates for dated qty overrides.</div>
+                    </div>
+                    <div class="ops-handbook-card">
+                        <h3>Pause, Skip, Resume, Stop</h3>
+                        <span class="ops-example">IMP26C0041 skip tomorrow</span>
+                        <span class="ops-example">kishore pause from 2026-03-22 to 2026-03-25</span>
+                        <span class="ops-example">8106248322 resume from 2026-03-26</span>
+                        <span class="ops-example">IMP26C0041 stop permanently from 2026-03-27</span>
+                        <div class="ops-handbook-tip">Use <b>stop permanently</b> or <b>cancel service</b> for final stop. Use <b>skip</b> when only one day should be skipped.</div>
+                    </div>
+                    <div class="ops-handbook-card">
+                        <h3>Shift, Schedule, Replace, Restore</h3>
+                        <span class="ops-example">IMP26C0041 change shift to evening</span>
+                        <span class="ops-example">kishore change to weekdays</span>
+                        <span class="ops-example">8106248322 day by day 1 0 1 0 1 0 0</span>
+                        <span class="ops-example">IMP26C0041 replace Cow Milk with Curd</span>
+                        <span class="ops-example">kishore remove subscription P2</span>
+                        <span class="ops-example">kishore restore subscription P2</span>
+                    </div>
+                    <div class="ops-handbook-card">
+                        <h3>Mixed Multi-Action Messages</h3>
+                        <span class="ops-example">kishore paid 100 cash and need 1 liter extra tomorrow</span>
+                        <span class="ops-example">IMP26C0041 paid 30 and pause on 2026-03-22 and qty 5 from 2026-03-24</span>
+                        <span class="ops-example">8106248322 paid 250 upi and change shift to evening</span>
+                        <div class="ops-handbook-tip">Multi-action messages work best when each action is clear and connected by <b>and</b>.</div>
+                    </div>
+                    <div class="ops-handbook-card">
+                        <h3>Avoid Ambiguous Messages</h3>
+                        <ul class="ops-list">
+                            <li><code>kishore something changed</code></li>
+                            <li><code>add 1</code></li>
+                            <li><code>stop</code> without date or permanent wording</li>
+                            <li><code>change product</code> without old or new product</li>
+                            <li><code>order cancelled</code> without order ID</li>
+                            <li><code>paid</code> without amount</li>
+                        </ul>
+                        <div class="ops-handbook-tip">If preview says multiple matches or missing details, add customer ID, product, amount, or exact date.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/vendor/firebase-app-compat.js"></script>
+    <script src="/vendor/firebase-auth-compat.js"></script>
+    <script src="/vendor/firebase-messaging-compat.js"></script>
+    <script src="/js/api.js?v=20260318a"></script>
+    <script src="/js/auth.js?v=20260318a"></script>
+    <script src="/js/utils.js?v=20260318a"></script>
+    <script src="/js/route-manifest.js?v=20260318a"></script>
+    <script src="/js/route-guard.js?v=20260318a"></script>
+    <script src="/js/ui/page-actions.js?v=20260318a"></script>
+    <script src="/js/ui/header-shell.js?v=20260318a"></script>
+    <script src="/js/page-bootstrap.js?v=20260318a"></script>
+    <script>
+        let currentPreview = null;
+        let lastMessage = '';
+        let rulesCatalog = [];
+        let inboxItems = [];
+        let selectedInboxMessageId = '';
+        let manualSelectedCustomerId = '';
+        let resolvedHomePath = '/';
+        let currentRole = '';
+        const transcript = [];
+        const launchContext = readLaunchContext();
+
+        function $(id) { return document.getElementById(id); }
+        function esc(value) {
+            return String(value || '').replace(/[&<>\"']/g, function (char) {
+                return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char];
+            });
+        }
+
+        function openHandbook() {
+            const modal = $('handbookModal');
+            if (!modal) return;
+            modal.style.display = 'flex';
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeHandbook() {
+            const modal = $('handbookModal');
+            if (!modal) return;
+            modal.style.display = 'none';
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+
+        function handleHandbookBackdrop(event) {
+            if (event && event.target === $('handbookModal')) closeHandbook();
+        }
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && $('handbookModal') && $('handbookModal').style.display === 'flex') closeHandbook();
+        });
+
+        function readStoredRoleLocal() {
+            try { return String(window.localStorage.getItem('EARLYBIRD_LAST_ROLE') || '').trim(); } catch (_error) { return ''; }
+        }
+
+        function resolveHomePathLocal(role) {
+            if (window.EarlyBirdPageActions && typeof window.EarlyBirdPageActions.resolveHome === 'function') return window.EarlyBirdPageActions.resolveHome(role);
+            if (window.EarlyBirdRoutes && typeof window.EarlyBirdRoutes.getHomeForRole === 'function') return window.EarlyBirdRoutes.getHomeForRole(role);
+            return '/';
+        }
+
+        function bindDashboardTargets(role) {
+            resolvedHomePath = resolveHomePathLocal(role || readStoredRoleLocal());
+            const logo = $('opsChatLogo');
+            const button = $('opsChatDashboardBtn');
+            if (logo) logo.onclick = goToDashboard;
+            if (button) button.onclick = goToDashboard;
+        }
+
+        function goToDashboard() { window.location.href = resolvedHomePath || '/'; }
+
+        function readLaunchContext() {
+            const params = new URLSearchParams(window.location.search || '');
+            return {
+                customerId: String(params.get('customerId') || '').trim(),
+                customerName: String(params.get('customerName') || '').trim(),
+                mode: String(params.get('mode') || '').trim().toLowerCase(),
+                month: String(params.get('month') || '').trim(),
+                prefill: String(params.get('prefill') || '').trim(),
+                amount: Number(params.get('amount') || 0) || 0
+            };
+        }
+
+        function buildLaunchPrefill(context) {
+            const supplied = String(context && context.prefill || '').trim();
+            if (supplied) {
+                if (context && context.mode === 'payment' && context.month && !/\b20\d{2}-\d{2}\b/.test(supplied)) return supplied + ' for month ' + context.month;
+                return supplied;
+            }
+            if (!context || context.mode !== 'payment') return '';
+            const parts = ['Payment received'];
+            if (context.customerName) parts.push('from ' + context.customerName);
+            else if (context.customerId) parts.push('from ' + context.customerId);
+            if (context.amount > 0) parts.push('amount Rs ' + context.amount);
+            parts.push('via CASH');
+            if (context.month) parts.push('for month ' + context.month);
+            return parts.join(' ');
+        }
+        function applyLaunchContext() {
+            const prefill = buildLaunchPrefill(launchContext);
+            if ($('chatInput') && prefill && !String($('chatInput').value || '').trim()) $('chatInput').value = prefill;
+            if (launchContext.customerId && !manualSelectedCustomerId) manualSelectedCustomerId = launchContext.customerId;
+            if (launchContext.mode === 'payment' && $('previewHost')) {
+                const amountLabel = launchContext.amount > 0 ? ('Rs ' + esc(launchContext.amount)) : 'amount pending';
+                const nameLabel = esc(launchContext.customerName || launchContext.customerId || 'customer');
+                const monthLabel = launchContext.month ? (' | Month ' + esc(launchContext.month)) : '';
+                $('previewHost').innerHTML = '<div class="ops-ok">Payment chat loaded for <b>' + nameLabel + '</b> | ' + amountLabel + monthLabel + '.</div>';
+            }
+        }
+
+        function normalizeRoleLocal(role) { return String(role || '').trim().toUpperCase().replace(/[\s-]+/g, '_'); }
+
+        function resolveSelectedCustomerId() {
+            const picked = $('previewCustomerPick') ? String($('previewCustomerPick').value || '').trim() : '';
+            if (picked) return picked;
+            if (manualSelectedCustomerId) return String(manualSelectedCustomerId || '').trim();
+            if (currentPreview && currentPreview.selectedCustomerId) return String(currentPreview.selectedCustomerId || '').trim();
+            return String(launchContext.customerId || '').trim();
+        }
+
+        function pushBubble(role, title, body) {
+            transcript.push({ role, title, body });
+            renderTranscript();
+        }
+
+        function renderTranscript() {
+            const host = $('chatLog');
+            if (!host) return;
+            if (!transcript.length) {
+                host.innerHTML = '<div class="ops-bubble bot"><div class="meta">Assistant</div><div>Use normal language. The parser now prioritizes exact customer matches from customer ID, mobile, name, and area before it queues or executes an action.</div></div>';
+                return;
+            }
+            host.innerHTML = transcript.map(function (item) {
+                return '<div class="ops-bubble ' + esc(item.role) + '"><div class="meta">' + esc(item.title) + '</div><div>' + esc(item.body).replace(/\n/g, '<br>') + '</div></div>';
+            }).join('');
+            host.scrollTop = host.scrollHeight;
+        }
+
+        function getHandoffLabel(handoff) {
+            if (!handoff) return 'Customer Module';
+            const action = String(handoff.action || '').trim().toLowerCase();
+            if (action === 'payment') return 'Payment Module';
+            if (action === 'calendar') return 'Customer Calendar';
+            if (action === 'add-subscription') return 'Add Subscription';
+            if (action === 'new-customer') return 'Add Customer';
+            if (action === 'customer-detail-edit') return 'Edit Customer Profile';
+            return 'Customer Detail';
+        }
+
+        function buildHandoffUrl(handoff) {
+            if (!handoff || String(handoff.page || '').toLowerCase() !== 'mastersheet') return '/mastersheet.html';
+            const params = new URLSearchParams();
+            if (handoff.action) params.set('chatAction', String(handoff.action));
+            if (handoff.customerId) params.set('chatCustomerId', String(handoff.customerId));
+            if (handoff.customerName) params.set('chatCustomerName', String(handoff.customerName));
+            if (Number(handoff.amount || 0) > 0) params.set('chatAmount', String(Math.ceil(Number(handoff.amount || 0))));
+            if (handoff.month) params.set('chatMonth', String(handoff.month));
+            const onboarding = handoff.onboarding && typeof handoff.onboarding === 'object' ? handoff.onboarding : null;
+            if (onboarding) {
+                if (onboarding.name) params.set('chatName', String(onboarding.name));
+                if (onboarding.mobile) params.set('chatMobile', String(onboarding.mobile));
+                if (onboarding.areaId) params.set('chatAreaId', String(onboarding.areaId));
+                if (onboarding.address) params.set('chatAddress', String(onboarding.address));
+                if (onboarding.subArea) params.set('chatSubArea', String(onboarding.subArea));
+                if (onboarding.email) params.set('chatEmail', String(onboarding.email));
+                if (onboarding.lat !== null && onboarding.lat !== undefined && onboarding.lat !== '') params.set('chatLat', String(onboarding.lat));
+                if (onboarding.lng !== null && onboarding.lng !== undefined && onboarding.lng !== '') params.set('chatLng', String(onboarding.lng));
+                if (onboarding.productId) params.set('chatProductId', String(onboarding.productId));
+                if (Number(onboarding.qty || 0) > 0) params.set('chatQty', String(onboarding.qty));
+                if (onboarding.startDate) params.set('chatStartDate', String(onboarding.startDate));
+                if (onboarding.customerType) params.set('chatCustomerType', String(onboarding.customerType));
+            }
+            const customerUpdate = handoff.customerUpdate && typeof handoff.customerUpdate === 'object' ? handoff.customerUpdate : null;
+            if (customerUpdate) {
+                if (customerUpdate.name) params.set('chatEditName', String(customerUpdate.name));
+                if (customerUpdate.mobile) params.set('chatEditMobile', String(customerUpdate.mobile));
+                if (customerUpdate.address) params.set('chatEditAddress', String(customerUpdate.address));
+                if (customerUpdate.areaId) params.set('chatEditAreaId', String(customerUpdate.areaId));
+                if (customerUpdate.subArea) params.set('chatEditSubArea', String(customerUpdate.subArea));
+                if (customerUpdate.email) params.set('chatEditEmail', String(customerUpdate.email));
+                if (customerUpdate.lat !== null && customerUpdate.lat !== undefined && customerUpdate.lat !== '') params.set('chatEditLat', String(customerUpdate.lat));
+                if (customerUpdate.lng !== null && customerUpdate.lng !== undefined && customerUpdate.lng !== '') params.set('chatEditLng', String(customerUpdate.lng));
+            }
+            return '/mastersheet.html' + (params.toString() ? ('?' + params.toString()) : '');
+        }
+
+        function openPreviewHandoff() {
+            if (!currentPreview || !currentPreview.handoff) return;
+            window.location.href = buildHandoffUrl(currentPreview.handoff);
+        }
+
+        function renderEffectChips(values) {
+            const items = Array.isArray(values) ? values.filter(Boolean) : [];
+            if (!items.length) return '<span class="ops-subtle">-</span>';
+            return items.map(function (value) { return '<span class="ops-chip">' + esc(value) + '</span>'; }).join('');
+        }
+
+        function buildSkippedActionsHtml(skippedActions) {
+            const items = Array.isArray(skippedActions) ? skippedActions.filter(Boolean) : [];
+            if (!items.length) return '';
+            let h = '<div class="ops-err" style="margin-top:10px"><b>Skipped Actions</b><ul class="ops-plain-list">';
+            items.forEach(function (item) {
+                const reasons = Array.isArray(item.blockedReasons) ? item.blockedReasons.filter(Boolean) : [];
+                h += '<li><b>' + esc(item.summary || item.intent || 'Action') + '</b>';
+                if (reasons.length) h += ': ' + esc(reasons.join(' | '));
+                h += '</li>';
+            });
+            h += '</ul></div>';
+            return h;
+        }
+
+        function buildActionPlanHtml(preview) {
+            const actionPlan = preview && preview.actionPlan ? preview.actionPlan : null;
+            if (!actionPlan || !Array.isArray(actionPlan.items) || !actionPlan.items.length) return '';
+            let h = '<div class="ops-kv"><b>Changes Here</b><div class="ops-effect-row">' + renderEffectChips(actionPlan.effectTargets || preview.effectTargets || []) + '</div></div>';
+            h += '<div class="ops-kv"><b>Action Check</b><div>' + esc(String(actionPlan.queueableCount || 0) + ' ready to queue | ' + String(actionPlan.executableCount || 0) + ' ready to execute | ' + String(actionPlan.blockedCount || 0) + ' blocked') + '</div></div>';
+            h += '<div class="ops-action-plan">';
+            actionPlan.items.forEach(function (item) {
+                const blockedReasons = Array.isArray(item.blockedReasons) ? item.blockedReasons.filter(Boolean) : [];
+                const statusLabel = item.canQueue ? (item.canDirectExecute ? 'Ready For Queue + Execute' : 'Ready For Queue') : 'Blocked';
+                h += '<div class="ops-action-card ' + (item.canQueue ? 'is-ready' : 'is-blocked') + '">';
+                h += '<div class="ops-action-card__head"><div><div><b>' + esc((item.isPrimary ? 'Primary' : 'Additional') + ' | ' + (item.intent || '-')) + '</b></div><div class="ops-subtle">' + esc(item.summary || '-') + '</div></div><span class="ops-chip">' + esc(statusLabel) + '</span></div>';
+                if (Array.isArray(item.effectTargets) && item.effectTargets.length) h += '<div class="ops-effect-row">' + renderEffectChips(item.effectTargets) + '</div>';
+                if (blockedReasons.length) {
+                    h += '<ul class="ops-plain-list">';
+                    blockedReasons.forEach(function (reason) { h += '<li>' + esc(reason) + '</li>'; });
+                    h += '</ul>';
+                }
+                h += '</div>';
+            });
+            h += '</div>';
+            if (Number(actionPlan.blockedCount || 0) > 0) {
+                h += '<div class="ops-err" style="margin-top:10px"><b>Blocked Because</b><div style="margin-top:6px">Ready actions will still be processed. Blocked actions will be skipped.</div></div>';
+            } else {
+                h += '<div class="ops-ok" style="margin-top:10px">All detected actions are ready.</div>';
+            }
+            return h;
+        }
+
+        function buildPreviewHtml(preview) {
+            const reasons = Array.isArray(preview && preview.clarificationReasons) ? preview.clarificationReasons : [];
+            const matches = Array.isArray(preview && preview.customerCandidates) ? preview.customerCandidates : [];
+            const scheduleEntries = Array.isArray(preview && preview.scheduleEntries) ? preview.scheduleEntries : [];
+            const additionalActions = Array.isArray(preview && preview.additionalActions) ? preview.additionalActions : [];
+            const onboarding = preview && preview.onboarding ? preview.onboarding : {};
+            const customerUpdate = preview && preview.customerUpdate ? preview.customerUpdate : {};
+            const orderItems = Array.isArray(preview && preview.orderItems) ? preview.orderItems : [];
+            const actionRule = preview && preview.actionRule ? preview.actionRule : null;
+            let h = '<div class="ops-preview-box">';
+            h += '<div class="ops-pills">';
+            h += '<span class="ops-pill">Intent: ' + esc(preview.intent || '-') + '</span>';
+            h += '<span class="ops-pill">Confidence: ' + esc(Number(preview.confidence || 0).toFixed(2)) + '</span>';
+            if (preview.quantity !== null && preview.quantity !== undefined && preview.quantity !== '') h += '<span class="ops-pill">Qty: ' + esc(preview.quantity) + '</span>';
+            if (preview.startDate) h += '<span class="ops-pill">Start: ' + esc(preview.startDate) + '</span>';
+            if (preview.endDate) h += '<span class="ops-pill">End: ' + esc(preview.endDate) + '</span>';
+            h += '</div>';
+            h += '<div class="ops-kv"><b>Summary</b><div>' + esc(preview.summary || '-') + '</div></div>';
+            h += '<div class="ops-kv"><b>Target Text</b><div>' + esc(preview.targetText || '-') + '</div></div>';
+            h += '<div class="ops-kv"><b>Selected Customer</b><div>' + esc(preview.selectedCustomer ? (preview.selectedCustomer.name + ' | ' + preview.selectedCustomer.customerId) : '-') + '</div></div>';
+            if (preview.selectedCustomer && Array.isArray(preview.selectedCustomer.matchReasons) && preview.selectedCustomer.matchReasons.length) h += '<div class="ops-kv"><b>Match Basis</b><div>' + esc(preview.selectedCustomer.matchReasons.join(' | ')) + '</div></div>';
+            if (actionRule) h += '<div class="ops-kv"><b>Rule</b><div>' + esc(actionRule.label + ' | Keywords: ' + actionRule.keywords.join(', ')) + '</div></div>';
+            if (preview.area) h += '<div class="ops-kv"><b>Area Match</b><div>' + esc((preview.area.areaName || preview.area.areaId || '-') + ' (' + (preview.area.areaId || '-') + ')') + '</div></div>';
+            if (preview.product) h += '<div class="ops-kv"><b>Product Match</b><div>' + esc((preview.product.productName || preview.product.productId || '-') + ' (' + (preview.product.productId || '-') + ')') + '</div></div>';
+            if (preview.replacementProduct) h += '<div class="ops-kv"><b>Replacement Product</b><div>' + esc((preview.replacementProduct.productName || preview.replacementProduct.productId || '-') + ' (' + (preview.replacementProduct.productId || '-') + ')') + '</div></div>';
+            if (preview.selectedSubscription) h += '<div class="ops-kv"><b>Selected Subscription</b><div>' + esc([preview.selectedSubscription.subId || '-', preview.selectedSubscription.productName || preview.selectedSubscription.productId || '-', 'Qty ' + String(preview.selectedSubscription.defaultQty || 0), preview.selectedSubscription.status || '-', preview.selectedSubscription.shift || '-'].join(' | ')) + '</div></div>';
+            else if (Array.isArray(preview.subscriptionCandidates) && preview.subscriptionCandidates.length > 1) h += '<div class="ops-kv"><b>Subscription Match</b><div>' + esc('Multiple subscriptions found. Mention the product name to choose the correct one.') + '</div></div>';
+            if (preview.shift) h += '<div class="ops-kv"><b>Shift</b><div>' + esc(preview.shift) + '</div></div>';
+            if (preview.scheduleType) h += '<div class="ops-kv"><b>Schedule Mode</b><div>' + esc(preview.scheduleType) + '</div></div>';
+            if (preview.selectedOrder) h += '<div class="ops-kv"><b>Selected Order</b><div>' + esc([preview.selectedOrder.orderId || '-', preview.selectedOrder.status || '-', preview.selectedOrder.customerId || '-'].join(' | ')) + '</div></div>';
+            if (preview.orderStatus) h += '<div class="ops-kv"><b>Order Status</b><div>' + esc(preview.orderStatus) + '</div></div>';
+            if (preview.payment) {
+                const paymentBits = [preview.payment.amount !== null && preview.payment.amount !== undefined && preview.payment.amount !== '' ? ('Rs ' + preview.payment.amount) : '-', preview.payment.method || 'CASH', preview.payment.paymentDate || '-', preview.payment.month || '-'];
+                h += '<div class="ops-kv"><b>Payment</b><div>' + esc(paymentBits.join(' | ')) + '</div></div>';
+            }
+            if (preview.customerUpdate && Object.keys(customerUpdate).length) {
+                const updateBits = [];
+                if (customerUpdate.name) updateBits.push('Name: ' + customerUpdate.name);
+                if (customerUpdate.mobile) updateBits.push('Mobile: ' + customerUpdate.mobile);
+                if (customerUpdate.address) updateBits.push('Address: ' + customerUpdate.address);
+                if (customerUpdate.areaId) updateBits.push('Area: ' + customerUpdate.areaId);
+                if (customerUpdate.subArea) updateBits.push('Sub Area: ' + customerUpdate.subArea);
+                if (customerUpdate.email) updateBits.push('Email: ' + customerUpdate.email);
+                if (customerUpdate.lat !== undefined && customerUpdate.lat !== null && customerUpdate.lng !== undefined && customerUpdate.lng !== null) updateBits.push('Location: ' + customerUpdate.lat + ', ' + customerUpdate.lng);
+                h += '<div class="ops-kv"><b>Customer Update</b><div>' + esc(updateBits.length ? updateBits.join(' | ') : '-') + '</div></div>';
+            }
+            if (orderItems.length) {
+                h += '<div class="ops-kv"><b>Order Items</b><div><ul class="ops-list">';
+                orderItems.forEach(function (item) { h += '<li>' + esc([item.productName || item.sourceText || '-', 'x ' + String(item.qty || 0), item.productId || 'unmatched'].join(' | ')) + '</li>'; });
+                h += '</ul></div></div>';
+            }
+            if (additionalActions.length) h += '<div class="ops-kv"><b>Additional Actions</b><div>' + esc(additionalActions.map(function (row) { return (row.intent || '-') + ': ' + (row.summary || 'Pending action'); }).join(' | ')) + '</div></div>';
+            if (scheduleEntries.length) h += '<div class="ops-kv"><b>Day By Day</b><div>' + esc(scheduleEntries.map(function (row) { return row.date + ':' + row.qty; }).join(', ')) + '</div></div>';
+            if (preview.intent === 'ONBOARD_CUSTOMER' || preview.intent === 'TRIAL_ONBOARD') h += '<div class="ops-kv"><b>Onboarding</b><div>' + esc([onboarding.name || '-', onboarding.mobile || '-', onboarding.areaId || '-', onboarding.subArea || onboarding.address || '-', onboarding.productId || '-', onboarding.qty || '-', onboarding.startDate || '-', onboarding.email || '-'].join(' | ')) + '</div></div>';
+            if (matches.length > 1) {
+                h += '<label style="display:block;margin:10px 0 6px"><b>Select Customer Match</b></label>';
+                h += '<input id="previewCustomerSearch" class="ops-input" placeholder="Filter customer matches by name, ID, mobile, area..." oninput="renderPreviewCustomerOptions()">';
+                h += '<select id="previewCustomerPick" class="ops-select" style="margin-top:8px" onchange="applyPreviewCustomerPick()"></select>';
+                h += '<div class="ops-match-note">The list is sorted by customer ID, mobile, name, sub-area, and address match strength.</div>';
+            } else if (matches.length === 1) {
+                h += '<div class="ops-ok">Matched customer: ' + esc(matches[0].name + ' | ' + matches[0].customerId + ' | ' + (matches[0].subArea || matches[0].areaId || '-')) + '</div>';
+            }
+            if (preview.handoff) h += '<div class="ops-kv"><b>Module Handoff</b><div>' + esc(getHandoffLabel(preview.handoff)) + '</div></div>';
+            const actionPlanHtml = buildActionPlanHtml(preview);
+            if (actionPlanHtml) h += actionPlanHtml;
+            else if (reasons.length) h += '<div class="ops-err" style="margin-top:10px">' + reasons.map(function (row) { return esc(row); }).join('<br>') + '</div>';
+            else h += '<div class="ops-ok" style="margin-top:10px">Ready to queue or execute.</div>';
+            h += '</div>';
+            return h;
+        }
+
+        function renderPreviewActions(preview) {
+            const host = $('previewActionBar');
+            if (!host) return;
+            const canDirect = Boolean(preview && preview.directAction && preview.directAction.available);
+            const actionPlan = preview && preview.actionPlan ? preview.actionPlan : null;
+            if ($('executeBtn')) $('executeBtn').style.display = canDirect ? '' : 'none';
+            if ($('executeBtn') && canDirect) $('executeBtn').textContent = String(preview.directAction.label || 'Execute Now');
+            let h = '';
+            if (preview && preview.handoff) h += '<button class="btn bm" onclick="openPreviewHandoff()">Open ' + esc(getHandoffLabel(preview.handoff)) + '</button>';
+            if (preview && preview.directAction && preview.directAction.available) h += '<button class="btn bg" onclick="executeChatAction()">' + esc(preview.directAction.label || 'Execute Now') + '</button>';
+            if (actionPlan && Number(actionPlan.blockedCount || 0) > 0 && Number(actionPlan.queueableCount || 0) > 0) {
+                h += '<div class="ops-help">Queue and execute will process only ready actions. Blocked actions will be skipped until clarified.</div>';
+            } else if (actionPlan && Number(actionPlan.queueableCount || 0) > 0) {
+                h += '<div class="ops-help">All detected actions are ready.</div>';
+            }
+            if (!h) h = '<div class="ops-help">Preview a message to see direct execution or module handoff.</div>';
+            host.innerHTML = h;
+        }
+
+        function setPreviewState(preview) {
+            currentPreview = preview || null;
+            if (!preview) {
+                $('previewHost').innerHTML = '<div class="ops-help">Pick a message or enter one manually, then click <b>Preview Action</b>.</div>';
+                renderPreviewActions(null);
+                return;
+            }
+            const previewIds = Array.isArray(preview.customerCandidates) ? preview.customerCandidates.map(function (row) { return String(row && row.customerId || '').trim(); }).filter(Boolean) : [];
+            if (manualSelectedCustomerId && previewIds.length && !previewIds.includes(String(manualSelectedCustomerId || '').trim()) && String(preview.selectedCustomerId || '').trim() !== String(manualSelectedCustomerId || '').trim()) {
+                manualSelectedCustomerId = '';
+            }
+            $('previewHost').innerHTML = buildPreviewHtml(preview);
+            renderPreviewCustomerOptions();
+            renderPreviewActions(preview);
+        }
+
+        function derivePreviewCustomerSearchSeed() {
+            if (!currentPreview) return '';
+            const base = String((currentPreview.selectedCustomer && currentPreview.selectedCustomer.name) || currentPreview.targetText || '').trim();
+            if (!base) return '';
+            return base
+                .replace(/\b\d+(?:\.\d+)?\s*(?:l|lt|ltr|litre|litres|liter|liters|kg|kgs|packet|packets|pack|packs|pkt|pkts)\b/ig, ' ')
+                .replace(/\b(?:today|tomorrow|day after tomorrow|from|on|starting|start|need|needs|required|require|qty|quantity|add|increase|extra|more|reduce|less|minus|milk|customer)\b/ig, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function renderPreviewCustomerOptions() {
+            const select = $('previewCustomerPick');
+            if (!select || !currentPreview) return;
+            const matches = Array.isArray(currentPreview.customerCandidates) ? currentPreview.customerCandidates : [];
+            const searchInput = $('previewCustomerSearch');
+            if (searchInput && !String(searchInput.value || '').trim()) {
+                const seed = derivePreviewCustomerSearchSeed();
+                if (seed) searchInput.value = seed;
+            }
+            const search = String(searchInput ? searchInput.value : '').trim().toLowerCase();
+            const filtered = search ? matches.filter(function (row) { return [row.name, row.customerId, row.mobile, row.subArea, row.areaName, row.areaId].join(' ').toLowerCase().includes(search); }) : matches;
+            let h = '<option value="">Select customer...</option>';
+            filtered.forEach(function (row) {
+                h += '<option value="' + esc(row.customerId) + '">' + esc([row.name, row.customerId, row.subArea || row.areaId || '-', row.mobile || '-', Array.isArray(row.matchReasons) ? row.matchReasons.join('/') : ''].join(' | ')) + '</option>';
+            });
+            select.innerHTML = h;
+            const preferred = resolveSelectedCustomerId();
+            if (preferred) {
+                select.value = preferred;
+                return;
+            }
+            if (!currentPreview.selectedCustomerId && filtered.length === 1) {
+                const onlyCustomerId = String(filtered[0].customerId || '').trim();
+                if (onlyCustomerId) {
+                    select.value = onlyCustomerId;
+                    manualSelectedCustomerId = onlyCustomerId;
+                    window.setTimeout(function () {
+                        if (!currentPreview || currentPreview.selectedCustomerId) return;
+                        previewChatAction({ silentBubble: true });
+                    }, 0);
+                }
+            }
+        }
+
+        async function applyPreviewCustomerPick() {
+            const picked = $('previewCustomerPick') ? String($('previewCustomerPick').value || '').trim() : '';
+            if (!picked) return;
+            manualSelectedCustomerId = picked;
+            await previewChatAction({ silentBubble: true });
+        }
+        async function previewChatAction(options) {
+            const opts = options && typeof options === 'object' ? options : {};
+            const message = String($('chatInput') ? $('chatInput').value : '').trim();
+            if (!message) return;
+            try {
+                lastMessage = message;
+                if (!opts.silentBubble) pushBubble('user', 'You', message);
+                const preview = await API.post('/ops-chat/preview', { message: message, selectedCustomerId: resolveSelectedCustomerId() });
+                setPreviewState(preview);
+                if (!opts.silentBubble) pushBubble('bot', 'Assistant Preview', preview.summary || preview.intent || 'Preview ready');
+            } catch (e) {
+                setPreviewState(null);
+                $('previewHost').innerHTML = '<div class="ops-err">' + esc(e.message || 'Unable to preview action') + '</div>';
+                renderPreviewActions(null);
+                if (!opts.silentBubble) pushBubble('bot', 'Assistant Error', e.message || 'Unable to preview action');
+            }
+        }
+
+        async function queueChatAction() {
+            const message = String($('chatInput') ? $('chatInput').value : '').trim();
+            const selectedCustomerId = resolveSelectedCustomerId();
+            if (!message) return;
+            try {
+                const out = await API.post('/ops-chat/submit', { message: message, selectedCustomerId: selectedCustomerId || '' });
+                setPreviewState(out && out.preview ? out.preview : currentPreview);
+                const requestIds = Array.isArray(out && out.requestIds) && out.requestIds.length ? out.requestIds : [out && out.requestId ? out.requestId : '-'];
+                const skippedActions = Array.isArray(out && out.skippedActions) ? out.skippedActions : [];
+                const queueMessage = skippedActions.length
+                    ? ('Queued ' + String(requestIds.length) + ' ready actions. Skipped ' + String(skippedActions.length) + ' blocked action' + (skippedActions.length === 1 ? '' : 's') + '. Request IDs: ' + requestIds.join(', '))
+                    : ('Queued for pending confirmation. Request IDs: ' + requestIds.join(', '));
+                $('previewHost').innerHTML = '<div class="ops-ok">' + esc(queueMessage) + '</div>' + buildSkippedActionsHtml(skippedActions);
+                renderPreviewActions(currentPreview);
+                pushBubble('bot', 'Queued', queueMessage);
+                await refreshInbox();
+            } catch (e) {
+                const preview = (e && e.preview) || (e && e.response && e.response.preview) || null;
+                if (preview) setPreviewState(preview);
+                else {
+                    $('previewHost').innerHTML = '<div class="ops-err">' + esc(e.message || 'Unable to queue action') + '</div>';
+                    renderPreviewActions(null);
+                }
+                pushBubble('bot', 'Assistant Error', e.message || 'Unable to queue action');
+            }
+        }
+
+        function buildGridFocusPayload(out, preview) {
+            const mode = String(out && out.mode || '').toUpperCase();
+            const result = out && out.result && typeof out.result === 'object' ? out.result : {};
+            const selectedSubscription = preview && preview.selectedSubscription ? preview.selectedSubscription : null;
+            if (!['QTY_CHANGE', 'PAUSE', 'SKIP_DAY', 'START', 'STOP', 'DAY_BY_DAY', 'MODE_CHANGE', 'SHIFT_CHANGE', 'PRODUCT_REPLACE', 'DELETE_SUBSCRIPTION', 'RESTORE_SUBSCRIPTION', 'ADD_PRODUCT'].includes(mode)) {
+                return null;
+            }
+            const date = String(result.startDate || result.skipDate || result.stopDate || result.resumeDate || '').trim();
+            const month = date ? date.slice(0, 7) : '';
+            const effectiveQty = Number(result.effectiveQty);
+            const previousQty = Number(result.previousQty);
+            return {
+                at: Date.now(),
+                source: 'ops_chat',
+                mode,
+                customerId: String(out && out.customerId || preview && preview.selectedCustomerId || '').trim(),
+                subId: String(out && out.subId || result.subId || selectedSubscription && selectedSubscription.subId || '').trim(),
+                productId: String(result.productId || selectedSubscription && selectedSubscription.productId || preview && preview.product && preview.product.productId || '').trim(),
+                productName: String(result.productName || selectedSubscription && selectedSubscription.productName || '').trim(),
+                month,
+                date,
+                day: date ? Number(date.slice(8, 10)) : null,
+                previousQty: Number.isFinite(previousQty) ? previousQty : null,
+                effectiveQty: Number.isFinite(effectiveQty) ? effectiveQty : null,
+                quantityMode: String(result.quantityMode || '').trim().toUpperCase()
+            };
+        }
+
+        function publishGridFocus(payload) {
+            if (!payload || !payload.customerId) return;
+            try {
+                window.localStorage.setItem('EB_GRID_FOCUS', JSON.stringify(payload));
+            } catch (_error) {
+                // ignore storage failures
+            }
+        }
+
+        function buildExecutionSuccessMessage(out, preview, executedResults) {
+            const results = Array.isArray(executedResults) ? executedResults : [];
+            if (out && out.mode === 'PAYMENT_UPDATE') {
+                const extraSummary = results.length > 1 ? (' Executed ' + String(results.length) + ' actions total.') : '';
+                return 'Payment recorded successfully for ' + String(out.customerId || '-') + (out.paymentId ? (' | ' + String(out.paymentId)) : '') + '.' + extraSummary;
+            }
+            if (out && out.mode === 'ORDER_CREATE') {
+                return 'Order created successfully. Order ID: ' + String(out.orderId || '-') + '.';
+            }
+            if (out && out.mode === 'ORDER_UPDATE') {
+                return 'Order updated successfully. Order ID: ' + String(out.orderId || '-') + (out.status ? (' | ' + String(out.status)) : '') + '.';
+            }
+            if (out && out.mode === 'CUSTOMER_UPDATE') {
+                return 'Customer profile updated for ' + String(out.customerId || '-') + (Array.isArray(out.updatedFields) && out.updatedFields.length ? (' | ' + out.updatedFields.join(', ')) : '') + '.';
+            }
+            if (out && out.mode === 'QTY_CHANGE' && out.result) {
+                const result = out.result || {};
+                const customerId = String(out.customerId || '-');
+                const productLabel = String(result.productName || result.productId || '').trim();
+                const qtyBits = [];
+                if (Number.isFinite(Number(result.previousQty)) && Number.isFinite(Number(result.effectiveQty))) {
+                    qtyBits.push(String(result.previousQty) + ' -> ' + String(result.effectiveQty));
+                } else if (Number.isFinite(Number(result.effectiveQty))) {
+                    qtyBits.push(String(result.effectiveQty));
+                }
+                const when = String(result.startDate || '').trim();
+                if (when) {
+                    return 'Grid update applied for ' + customerId + (productLabel ? (' | ' + productLabel) : '') + ' | ' + when + (qtyBits.length ? (' | Qty ' + qtyBits.join('')) : '') + '.';
+                }
+                return 'Base quantity updated for ' + customerId + (productLabel ? (' | ' + productLabel) : '') + (qtyBits.length ? (' | Qty ' + qtyBits.join('')) : '') + '.';
+            }
+            if (results.length > 1) {
+                return 'Executed ' + String(results.length) + ' actions successfully.';
+            }
+            if (out && out.subId) {
+                return 'Subscription action applied successfully. Subscription: ' + String(out.subId || '-') + '.';
+            }
+            return 'Action executed successfully.';
+        }
+
+        async function executeChatAction() {
+            const message = String($('chatInput') ? $('chatInput').value : '').trim();
+            if (!message) return;
+            try {
+                if (!currentPreview) await previewChatAction({ silentBubble: true });
+                const out = await API.post('/ops-chat/execute', { message: message, selectedCustomerId: resolveSelectedCustomerId(), executionKey: 'ops-chat-' + String(Date.now()) });
+                const preview = out && out.preview ? out.preview : currentPreview;
+                setPreviewState(preview);
+                const executedResults = Array.isArray(out && out.results) ? out.results : [];
+                const skippedActions = Array.isArray(out && out.skippedActions) ? out.skippedActions : [];
+                let successMessage = buildExecutionSuccessMessage(out, preview, executedResults);
+                const gridFocusPayload = buildGridFocusPayload(out, preview);
+                if (gridFocusPayload) publishGridFocus(gridFocusPayload);
+                if (skippedActions.length) successMessage += ' Skipped ' + String(skippedActions.length) + ' blocked action' + (skippedActions.length === 1 ? '' : 's') + '.';
+                $('previewHost').innerHTML = '<div class="ops-ok">' + esc(successMessage) + '</div>' + buildSkippedActionsHtml(skippedActions);
+                pushBubble('bot', 'Executed', successMessage);
+                renderPreviewActions(preview);
+                await refreshInbox();
+            } catch (e) {
+                const preview = (e && e.preview) || (e && e.response && e.response.preview) || null;
+                if (preview) setPreviewState(preview);
+                $('previewHost').innerHTML = '<div class="ops-err">' + esc(e.message || 'Unable to execute action') + '</div>';
+                renderPreviewActions(currentPreview);
+                pushBubble('bot', 'Assistant Error', e.message || 'Unable to execute action');
+            }
+        }
+
+        function clearChatComposer() {
+            if ($('chatInput')) $('chatInput').value = '';
+            selectedInboxMessageId = '';
+            renderInbox();
+        }
+
+        function showAccessError(message) {
+            $('previewHost').innerHTML = '<div class="ops-err">' + esc(message || 'Access denied') + '</div>';
+            pushBubble('bot', 'Access', message || 'Access denied');
+        }
+
+        async function loadRules() {
+            try {
+                const out = await API.get('/ops-chat/rules');
+                rulesCatalog = Array.isArray(out && out.items) ? out.items : [];
+                renderRules();
+            } catch (error) {
+                rulesCatalog = [];
+                $('ruleHost').innerHTML = '<div class="ops-err">' + esc(error && error.message ? error.message : 'Unable to load action rules') + '</div>';
+            }
+        }
+
+        function renderRules() {
+            const host = $('ruleHost');
+            if (!host) return;
+            if (!rulesCatalog.length) {
+                host.innerHTML = '<div class="ops-help">No rules loaded.</div>';
+                return;
+            }
+            host.innerHTML = rulesCatalog.map(function (rule) {
+                return '<div class="ops-rule-card">'
+                    + '<div class="ops-rule-title"><span>' + esc(rule.label || rule.intent || '-') + '</span><span class="ops-chip">' + esc(rule.intent || '-') + '</span></div>'
+                    + '<div class="ops-rule-summary">' + esc(rule.summary || '-') + '</div>'
+                    + '<div class="ops-subtle" style="margin-top:8px"><b>Keywords:</b> ' + esc((rule.keywords || []).join(', ')) + '</div>'
+                    + '<div class="ops-subtle" style="margin-top:6px"><b>Action:</b> ' + esc(rule.directExecution || '-') + '</div>'
+                    + '</div>';
+            }).join('');
+        }
+
+        async function refreshInbox() {
+            const params = new URLSearchParams();
+            const requestedRole = String($('inboxRoleFilter') ? $('inboxRoleFilter').value : 'ALL').trim();
+            const status = String($('inboxStatusFilter') ? $('inboxStatusFilter').value : 'ALL').trim();
+            const search = String($('inboxSearch') ? $('inboxSearch').value : '').trim();
+            if (requestedRole) params.set('requestedRole', requestedRole);
+            if (status) params.set('status', status);
+            if (search) params.set('search', search);
+            params.set('limit', '80');
+            try {
+                const out = await API.get('/ops-chat/inbox?' + params.toString());
+                inboxItems = Array.isArray(out && out.items) ? out.items : [];
+                renderInbox();
+            } catch (error) {
+                inboxItems = [];
+                $('inboxList').innerHTML = '<div class="ops-err">' + esc(error && error.message ? error.message : 'Unable to load ops-chat inbox') + '</div>';
+            }
+        }
+
+        function renderInbox() {
+            const host = $('inboxList');
+            if (!host) return;
+            if (!inboxItems.length) {
+                host.innerHTML = '<div class="ops-help">No ops-chat messages found for the selected filters.</div>';
+                return;
+            }
+            host.innerHTML = inboxItems.map(function (item) {
+                const active = selectedInboxMessageId && selectedInboxMessageId === item.messageId ? ' active' : '';
+                const requestTypes = Array.isArray(item.requestTypes) ? item.requestTypes.join(', ') : '-';
+                const safeId = String(item.messageId || '').replace(/'/g, '\\&#39;');
+                return '<button type="button" class="ops-inbox-item' + active + '" onclick="selectInboxMessage(\'' + safeId + '\')">'
+                    + '<div class="ops-inbox-top"><div><div class="ops-inbox-title">' + esc(item.customerName || item.customerId || item.messageId || 'Ops message') + '</div><div class="ops-inbox-meta"><span>' + esc(item.messageId || '-') + '</span><span>' + esc(item.requestedRole || '-') + '</span><span>' + esc(item.status || '-') + '</span></div></div><div class="ops-chip">' + esc(String(item.requestCount || 0)) + ' req</div></div>'
+                    + '<div class="ops-inbox-body">' + esc(item.rawText || item.summary || '-') + '</div>'
+                    + '<div class="ops-inline-list"><span class="ops-chip">' + esc(requestTypes) + '</span>' + (item.requestedBy ? ('<span class="ops-chip">' + esc(item.requestedBy) + '</span>') : '') + (item.customerId ? ('<span class="ops-chip">' + esc(item.customerId) + '</span>') : '') + '</div>'
+                    + '</button>';
+            }).join('');
+        }
+
+        async function selectInboxMessage(messageId) {
+            const item = (inboxItems || []).find(function (row) { return String(row.messageId || '') === String(messageId || ''); }) || null;
+            if (!item) return;
+            selectedInboxMessageId = String(item.messageId || '');
+            manualSelectedCustomerId = String(item.customerId || '').trim();
+            if ($('chatInput')) $('chatInput').value = String(item.rawText || '').trim();
+            renderInbox();
+            await previewChatAction({ silentBubble: true });
+        }
+
+        function bindInboxFilters() {
+            ['inboxRoleFilter', 'inboxStatusFilter'].forEach(function (id) {
+                const el = $(id);
+                if (el) el.addEventListener('change', function () { refreshInbox(); });
+            });
+            const search = $('inboxSearch');
+            if (search) search.addEventListener('keydown', function (event) { if (event.key === 'Enter') refreshInbox(); });
+        }
+
+        (async function init() {
+            bindDashboardTargets('');
+            renderTranscript();
+            const user = (window.Auth && typeof window.Auth.init === 'function') ? await window.Auth.init() : null;
+            if (!user) { window.location.href = '/'; return; }
+
+            const allowedRoles = new Set(['ADMIN', 'MARKETING', 'DELIVERY', 'DELIVERY_BOY']);
+            let roleLookupError = '';
+            try {
+                const session = (window.API && typeof window.API.getSessionInfo === 'function') ? await window.API.getSessionInfo() : null;
+                currentRole = normalizeRoleLocal(session && session.role);
+            } catch (error) {
+                roleLookupError = error && error.message ? error.message : 'Unable to verify session role';
+            }
+            if (!currentRole) {
+                try { currentRole = normalizeRoleLocal(window.API && typeof window.API.getMyRole === 'function' ? await window.API.getMyRole({ force: true }) : ''); }
+                catch (error) { roleLookupError = error && error.message ? error.message : roleLookupError; }
+            }
+
+            bindDashboardTargets(currentRole);
+            if (currentRole && !allowedRoles.has(currentRole)) { showAccessError('Access denied for role: ' + currentRole); return; }
+            if ($('userInfo')) $('userInfo').textContent = ((user && (user.email || user.name || user.displayName)) || '') + (currentRole ? (' | ' + currentRole) : '');
+
+            bindInboxFilters();
+            applyLaunchContext();
+            await Promise.all([loadRules(), refreshInbox()]);
+
+            const shouldAutoPreview = Boolean(launchContext.mode === 'payment' || launchContext.prefill || launchContext.customerId);
+            if (shouldAutoPreview && $('chatInput') && String($('chatInput').value || '').trim()) await previewChatAction({ silentBubble: true });
+            if (!currentRole && roleLookupError) $('previewHost').innerHTML = '<div class="ops-ok">Chat opened. Role check will continue on API calls.</div>';
+        })();
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+

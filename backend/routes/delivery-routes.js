@@ -1,17 +1,18 @@
 'use strict';
+const { isDeliveryRole } = require('../services/auth-runtime-utils');
 
 /**
  * Delivery Routes
  * Extracted from serve-local-v7.js to improve maintainability.
  *
  * Covers:
- *   GET  /api/deliveries              — list deliveries
- *   GET  /api/deliveries/summary      — daily summary
- *   POST /api/deliveries/generate     — auto-generate deliveries for a date
- *   POST /api/deliveries              — create manual delivery
- *   PUT  /api/deliveries/:id/done     — mark delivery done
- *   PUT  /api/deliveries/:id/skip     — mark delivery skipped
- *   POST /api/deliveries/optimize     — route optimisation (nearest-neighbour)
+ *   GET  /api/deliveries              â€” list deliveries
+ *   GET  /api/deliveries/summary      â€” daily summary
+ *   POST /api/deliveries/generate     â€” auto-generate deliveries for a date
+ *   POST /api/deliveries              â€” create manual delivery
+ *   PUT  /api/deliveries/:id/done     â€” mark delivery done
+ *   PUT  /api/deliveries/:id/skip     â€” mark delivery skipped
+ *   POST /api/deliveries/optimize     â€” route optimisation (nearest-neighbour)
  */
 
 function registerDeliveryRoutes({
@@ -30,9 +31,9 @@ function registerDeliveryRoutes({
         throw new Error('registerDeliveryRoutes requires app and db');
     }
 
-    // ── LIST DELIVERIES ───────────────────────────────────────────
+    // â”€â”€ LIST DELIVERIES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-    app.get('/api/deliveries', async (req, res) => {
+    app.get('/api/deliveries', requireRoles(['ADMIN', 'DELIVERY', 'DELIVERY_BOY', 'MARKETING']), async (req, res) => {
         try {
             const result = await deliveryService.listDeliveries({
                 query: req.query,
@@ -44,9 +45,9 @@ function registerDeliveryRoutes({
         }
     });
 
-    // ── DAILY SUMMARY ─────────────────────────────────────────────
+    // â”€â”€ DAILY SUMMARY â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-    app.get('/api/deliveries/summary', async (req, res) => {
+    app.get('/api/deliveries/summary', requireRoles(['ADMIN', 'DELIVERY', 'DELIVERY_BOY', 'MARKETING']), async (req, res) => {
         try {
             const summary = await deliveryService.summarizeDeliveries({
                 date: req.query?.date,
@@ -58,12 +59,13 @@ function registerDeliveryRoutes({
         }
     });
 
-    // ── AUTO-GENERATE DELIVERIES FOR DATE ─────────────────────────
+    // â”€â”€ AUTO-GENERATE DELIVERIES FOR DATE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-    app.post('/api/deliveries/generate', requireRoles(['ADMIN', 'DELIVERY']), async (req, res) => {
+    app.post('/api/deliveries/generate', requireRoles(['ADMIN', 'DELIVERY', 'DELIVERY_BOY', 'MARKETING']), async (req, res) => {
         try {
             const result = await deliveryService.generateDeliveries({
-                date: req.body?.date
+                date: req.body?.date,
+                shift: req.body?.shift
             });
             res.json(result);
         } catch (e) {
@@ -71,9 +73,9 @@ function registerDeliveryRoutes({
         }
     });
 
-    // ── CREATE MANUAL DELIVERY ────────────────────────────────────
+    // â”€â”€ CREATE MANUAL DELIVERY â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-    app.post('/api/deliveries', requireRoles(['ADMIN', 'DELIVERY', 'MARKETING']), async (req, res) => {
+    app.post('/api/deliveries', requireRoles(['ADMIN', 'DELIVERY', 'DELIVERY_BOY', 'MARKETING']), async (req, res) => {
         try {
             const { customerId, productId, date, qty, notes } = req.body;
             if (!customerId || !productId || !date) {
@@ -110,6 +112,9 @@ function registerDeliveryRoutes({
             }
 
             const parsedQty = Number(qty || 0);
+            if (!Number.isFinite(parsedQty) || parsedQty <= 0) {
+                return res.status(400).json({ error: 'qty must be a positive number' });
+            }
             const insert = await db.runAsync(`
                 INSERT INTO deliveries (sub_id, customer_id, product_id, shift, date, qty, status, notes)
                 VALUES (?, ?, ?, ?, ?, ?, 'PENDING', ?)
@@ -118,7 +123,7 @@ function registerDeliveryRoutes({
             sub.productPk,
             sub.shift || 'MORNING',
             String(date),
-            Number.isFinite(parsedQty) ? parsedQty : 0,
+            parsedQty,
             notes || 'Manual Entry']);
 
             res.json({
@@ -127,7 +132,7 @@ function registerDeliveryRoutes({
                 date: String(date),
                 customerId,
                 productId,
-                qty: Number.isFinite(parsedQty) ? parsedQty : 0,
+                qty: parsedQty,
                 shift: sub.shift || 'MORNING',
                 status: 'PENDING',
                 notes: notes || 'Manual Entry',
@@ -138,9 +143,9 @@ function registerDeliveryRoutes({
         }
     });
 
-    // ── MARK DELIVERY DONE ────────────────────────────────────────
+    // â”€â”€ MARK DELIVERY DONE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-    app.put('/api/deliveries/:id/done', requireRoles(['ADMIN', 'DELIVERY']), async (req, res) => {
+    app.put('/api/deliveries/:id/done', requireRoles(['ADMIN', 'DELIVERY', 'DELIVERY_BOY']), async (req, res) => {
         try {
             const id = Number(req.params.id);
             if (!Number.isInteger(id) || id <= 0) {
@@ -153,6 +158,9 @@ function registerDeliveryRoutes({
             const qty = qtyProvided ? Number(req.body.qty) : null;
             if (qtyProvided && !Number.isFinite(qty)) {
                 return res.status(400).json({ error: 'Invalid qty value' });
+            }
+            if (qtyProvided && qty <= 0) {
+                return res.status(400).json({ error: 'Done delivery qty must be greater than 0' });
             }
 
             const info = qtyProvided
@@ -222,9 +230,9 @@ function registerDeliveryRoutes({
         }
     });
 
-    // ── MARK DELIVERY SKIPPED ─────────────────────────────────────
+    // â”€â”€ MARK DELIVERY SKIPPED â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-    app.put('/api/deliveries/:id/skip', requireRoles(['ADMIN', 'DELIVERY']), async (req, res) => {
+    app.put('/api/deliveries/:id/skip', requireRoles(['ADMIN', 'DELIVERY', 'DELIVERY_BOY']), async (req, res) => {
         try {
             const id = Number(req.params.id);
             if (!Number.isInteger(id) || id <= 0) {
@@ -289,9 +297,9 @@ function registerDeliveryRoutes({
         }
     });
 
-    // ── ROUTE OPTIMISATION (nearest-neighbour + ETA model) ────────
+    // â”€â”€ ROUTE OPTIMISATION (nearest-neighbour + ETA model) â”€â”€â”€â”€â”€â”€â”€â”€
 
-    app.post('/api/deliveries/optimize', requireRoles(['ADMIN', 'DELIVERY', 'MARKETING']), async (req, res) => {
+    app.post('/api/deliveries/optimize', requireRoles(['ADMIN', 'DELIVERY', 'DELIVERY_BOY', 'MARKETING']), async (req, res) => {
         try {
             const date = String(req.body?.date || new Date().toISOString().slice(0, 10));
             const shift = req.body?.shift ? String(req.body.shift).toUpperCase() : '';
@@ -310,7 +318,7 @@ function registerDeliveryRoutes({
                 conditions.push('a.area_id = ?');
                 values.push(areaId);
             }
-            if (role === 'DELIVERY' && userEmail) {
+            if (isDeliveryRole(role) && userEmail) {
                 conditions.push('lower(du.email) = ?');
                 values.push(userEmail);
             } else if (role === 'MARKETING' && userEmail) {
@@ -370,7 +378,7 @@ function registerDeliveryRoutes({
                 }));
 
             const requestedDriverId = String(req.body?.driverId || req.body?.deliveryUser || '').trim().toLowerCase();
-            const driverIdForLocation = role === 'DELIVERY'
+            const driverIdForLocation = isDeliveryRole(role)
                 ? userEmail
                 : (requestedDriverId || userEmail || '');
             let driverLat = Number(req.body?.driverLat);

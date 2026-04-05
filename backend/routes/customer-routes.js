@@ -1,5 +1,6 @@
 'use strict';
 const { ensureCustomerQrProfileByPk } = require('../services/customer-qr-service');
+const { isDeliveryRole } = require('../services/auth-runtime-utils');
 
 /**
  * Customer Routes Module
@@ -42,7 +43,9 @@ function registerCustomerRoutes({
     // ── OVERDUE (must be before /:id) ────────────────────────────
     app.get('/api/customers/overdue', async (req, res) => {
         try {
-            const result = await req.db.getOverdueCustomers();
+            const minDaysCandidate = Number(req.query?.minDays ?? req.query?.overdueDays ?? 40);
+            const minDays = Number.isFinite(minDaysCandidate) ? Math.max(0, Math.round(minDaysCandidate)) : 40;
+            const result = await req.db.getOverdueCustomers({ minDays });
             res.json(result);
         } catch (e) {
             console.error('Overdue Fetch Error:', e);
@@ -57,7 +60,7 @@ function registerCustomerRoutes({
             const userEmail = String(req.user?.email || '').toLowerCase();
             const conditions = [];
             const values = [];
-            if (role === 'DELIVERY') {
+            if (isDeliveryRole(role)) {
                 conditions.push('lower(du.email) = ?');
                 values.push(userEmail);
             } else if (role === 'MARKETING') {
@@ -105,7 +108,7 @@ function registerCustomerRoutes({
             const conditions = ['c.id = ?'];
             const values = [scopedCustomer.id];
 
-            if (role === 'DELIVERY') {
+            if (isDeliveryRole(role)) {
                 conditions.push('lower(du.email) = ?');
                 values.push(email);
             } else if (role === 'MARKETING') {
@@ -363,7 +366,7 @@ function registerCustomerRoutes({
     });
 
     // ── SAVE LOCATION ──────────────────────────────────────────────
-    app.put('/api/customers/:id/location', requireRoles(['ADMIN', 'MARKETING', 'DELIVERY']), async (req, res) => {
+    app.put('/api/customers/:id/location', requireRoles(['ADMIN', 'MARKETING', 'DELIVERY', 'DELIVERY_BOY']), async (req, res) => {
         try {
             const customer = resolveScopedCustomer(req, req.params.id);
             if (!customer) return res.status(404).json({ error: 'Not found' });
@@ -406,7 +409,7 @@ function registerCustomerRoutes({
     });
 
     // ── UPLOAD PHOTO ───────────────────────────────────────────────
-    app.post('/api/customers/:id/photo', requireRoles(['ADMIN', 'MARKETING', 'DELIVERY', 'CUSTOMER']), async (req, res) => {
+    app.post('/api/customers/:id/photo', requireRoles(['ADMIN', 'MARKETING', 'DELIVERY', 'DELIVERY_BOY', 'CUSTOMER']), async (req, res) => {
         try {
             const scopedCustomer = resolveScopedCustomer(req, req.params.id);
             if (!scopedCustomer) return res.status(404).json({ error: 'Not found' });
@@ -425,7 +428,7 @@ function registerCustomerRoutes({
     });
 
     // ── GET PREFERENCES ────────────────────────────────────────────
-    app.get('/api/customers/:id/preferences', requireRoles(['ADMIN', 'MARKETING', 'DELIVERY', 'CUSTOMER']), async (req, res) => {
+    app.get('/api/customers/:id/preferences', requireRoles(['ADMIN', 'MARKETING', 'DELIVERY', 'DELIVERY_BOY', 'CUSTOMER']), async (req, res) => {
         try {
             const scopedCustomer = await resolveAccessibleCustomerForPreferences(req, req.params.id);
             if (!scopedCustomer) return res.status(404).json({ error: 'Not found' });
@@ -454,7 +457,7 @@ function registerCustomerRoutes({
     });
 
     // ── UPDATE PREFERENCES ─────────────────────────────────────────
-    app.put('/api/customers/:id/preferences', requireRoles(['ADMIN', 'MARKETING', 'DELIVERY', 'CUSTOMER']), async (req, res) => {
+    app.put('/api/customers/:id/preferences', requireRoles(['ADMIN', 'MARKETING', 'DELIVERY', 'DELIVERY_BOY', 'CUSTOMER']), async (req, res) => {
         try {
             const scopedCustomer = await resolveAccessibleCustomerForPreferences(req, req.params.id);
             if (!scopedCustomer) return res.status(404).json({ error: 'Not found' });

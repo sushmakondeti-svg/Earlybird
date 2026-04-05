@@ -1,0 +1,9 @@
+[TRACKING] Startup cleanup failed: Connection terminated due to connection timeout
+[DB] Fai[OUTBOX] worker=outbox_21720 source=poll failed: [DB] PostgreSQL sync query process failed
+RS] Failed to load persisted trigger config, using defaults: Connection terminated due to connection timeout
+[TRIGGERS] Failed to record scheduler start: Connection terminated due to connection timeout
+[SCHEDULER] MORNING_6AM failed: Connection terminated due to connection timeout
+[TRIGGERS] Startup morning automation failed: Connection terminated due to connection timeout
+[OUTBOX] worker=outbox_26500 source=poll failed: [DB] PostgreSQL sync query process failed
+[TRACKING] Cleanup failed: Connection terminated due to connection timeout
+[TRACKING] Cleanup failed: Connection terminated due to connection timeout

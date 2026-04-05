@@ -1,5 +1,8 @@
 'use strict';
 
+const ROLE_CACHE_TTL_MS = 5 * 60 * 1000;
+const roleCache = new Map();
+
 function parseJwt(token) {
     try {
         const base64Url = String(token || '').split('.')[1];
@@ -12,26 +15,73 @@ function parseJwt(token) {
     }
 }
 
-function hydrateUserFromPayload(payload, db) {
+function normalizeRole(role) {
+    return String(role || '').trim().toUpperCase();
+}
+
+function isDeliveryRole(role) {
+    const normalized = normalizeRole(role);
+    return normalized === 'DELIVERY' || normalized === 'DELIVERY_BOY';
+}
+
+function readCachedRole(email) {
+    const key = String(email || '').trim().toLowerCase();
+    if (!key) return null;
+    const entry = roleCache.get(key);
+    if (!entry) return null;
+    if ((Date.now() - entry.at) > ROLE_CACHE_TTL_MS) {
+        roleCache.delete(key);
+        return null;
+    }
+    return entry.role;
+}
+
+function writeCachedRole(email, role) {
+    const key = String(email || '').trim().toLowerCase();
+    const normalized = normalizeRole(role);
+    if (!key || !normalized) return;
+    roleCache.set(key, { at: Date.now(), role: normalized });
+}
+
+async function hydrateUserFromPayload(payload, db) {
     if (!payload || !payload.email) return null;
+    const normalizedEmail = String(payload.email || '').trim().toLowerCase();
+    const activeParam = process.env.USE_POSTGRES === 'true' ? true : 1;
     const user = {
-        email: payload.email,
+        email: normalizedEmail,
         uid: payload.user_id || payload.sub || '',
         picture: payload.picture || '',
-        name: payload.name || String(payload.email).split('@')[0]
+        name: payload.name || normalizedEmail.split('@')[0]
     };
 
-    const tokenRole = typeof payload.role === 'string' ? payload.role.toUpperCase() : '';
+    const tokenRole = normalizeRole(payload.role);
     if (tokenRole) {
         user.role = tokenRole;
-    } else {
-        const u = db.prepare('SELECT role FROM users WHERE email = ? AND active = 1').get(user.email);
-        user.role = (u && u.role) ? String(u.role).toUpperCase() : 'CUSTOMER';
+        writeCachedRole(user.email, tokenRole);
+        return user;
     }
+
+    const cachedRole = readCachedRole(user.email);
+    if (cachedRole) {
+        user.role = cachedRole;
+        return user;
+    }
+
+    let row = null;
+    if (db && typeof db.getAsync === 'function') {
+        row = await db.getAsync('SELECT role FROM users WHERE lower(email) = ? AND active = ? LIMIT 1', [user.email, activeParam]);
+    } else if (db && typeof db.prepare === 'function') {
+        row = db.prepare('SELECT role FROM users WHERE lower(email) = ? AND active = ? LIMIT 1').get(user.email, activeParam);
+    }
+    user.role = normalizeRole(row && row.role) || 'CUSTOMER';
+    writeCachedRole(user.email, user.role);
     return user;
 }
 
 module.exports = {
     parseJwt,
-    hydrateUserFromPayload
+    hydrateUserFromPayload,
+    normalizeRole,
+    isDeliveryRole
 };
+

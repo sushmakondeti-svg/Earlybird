@@ -565,6 +565,12 @@ td.dc.fu {
   color: #f87171 !important
 }
 
+.hide-day-cols .day-hdr, 
+.hide-day-cols .dc,
+.hide-day-cols .day-col {
+  display: none !important;
+}
+
 .bill-col {
   background: #f0fdf4 !important
 }

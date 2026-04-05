@@ -1,0 +1,94 @@
+/* Excel-style freeze panes for the mastersheet grid */
+
+.sheet-wrap {
+  isolation: isolate;
+}
+
+table.sheet.monitor-grid {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  --grid-freeze-name-width: 168px;
+  --grid-freeze-mobile-width: 120px;
+}
+
+table.sheet.monitor-grid thead th {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 60 !important;
+  background: var(--hdr) !important;
+}
+
+table.sheet.monitor-grid thead th:nth-child(2),
+table.sheet.monitor-grid tbody td:nth-child(2) {
+  position: sticky !important;
+  left: 0 !important;
+  min-width: var(--grid-freeze-name-width) !important;
+  width: var(--grid-freeze-name-width) !important;
+  max-width: var(--grid-freeze-name-width) !important;
+}
+
+table.sheet.monitor-grid thead th:nth-child(3),
+table.sheet.monitor-grid tbody td:nth-child(3) {
+  position: sticky !important;
+  left: var(--grid-freeze-name-width) !important;
+  min-width: var(--grid-freeze-mobile-width) !important;
+  width: var(--grid-freeze-mobile-width) !important;
+  max-width: var(--grid-freeze-mobile-width) !important;
+}
+
+table.sheet.monitor-grid tbody td:nth-child(2),
+table.sheet.monitor-grid tbody td:nth-child(3) {
+  z-index: 45 !important;
+  background: var(--card) !important;
+}
+
+table.sheet.monitor-grid tr:nth-child(even) td:nth-child(2),
+table.sheet.monitor-grid tr:nth-child(even) td:nth-child(3) {
+  background: var(--row-alt) !important;
+}
+
+table.sheet.monitor-grid tr:hover td:nth-child(2),
+table.sheet.monitor-grid tr:hover td:nth-child(3) {
+  background: #e0e7ff !important;
+}
+
+table.sheet.monitor-grid thead th:nth-child(2) { z-index: 72 !important; }
+table.sheet.monitor-grid thead th:nth-child(3) {
+  z-index: 73 !important;
+  box-shadow: 2px 0 0 rgba(148, 163, 184, 0.35) !important;
+}
+
+table.sheet.monitor-grid tbody td:nth-child(3) {
+  box-shadow: 2px 0 0 rgba(148, 163, 184, 0.22) !important;
+}
+
+.theme-neural-local table.sheet.monitor-grid tbody td:nth-child(2),
+.theme-neural-local table.sheet.monitor-grid tbody td:nth-child(3) {
+  background: var(--card-strong) !important;
+}
+
+.theme-neural-local table.sheet.monitor-grid tr:nth-child(even) td:nth-child(2),
+.theme-neural-local table.sheet.monitor-grid tr:nth-child(even) td:nth-child(3) {
+  background: rgba(120, 150, 200, 0.08) !important;
+}
+
+.theme-neural-local[data-mode="light"] table.sheet.monitor-grid tr:nth-child(even) td:nth-child(2),
+.theme-neural-local[data-mode="light"] table.sheet.monitor-grid tr:nth-child(even) td:nth-child(3) {
+  background: #f7fbff !important;
+}
+
+.theme-neural-local table.sheet.monitor-grid tr:hover td:nth-child(2),
+.theme-neural-local table.sheet.monitor-grid tr:hover td:nth-child(3) {
+  background: rgba(112, 184, 255, 0.14) !important;
+}
+
+.theme-neural-local table.sheet.monitor-grid thead th {
+  background: var(--card-strong) !important;
+}
+
+table.sheet.monitor-grid thead th:nth-child(1),
+table.sheet.monitor-grid tbody td:nth-child(1),
+table.sheet.monitor-grid thead th:nth-child(n + 4),
+table.sheet.monitor-grid tbody td:nth-child(n + 4) {
+  left: auto !important;
+}

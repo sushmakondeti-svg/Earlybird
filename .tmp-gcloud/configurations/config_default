@@ -1,0 +1,4 @@
+[core]
+account = firebase-adminsdk-fbsvc@earlybird-df5af.iam.gserviceaccount.com
+project = earlybird-df5af
+

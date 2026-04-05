@@ -1,0 +1,553 @@
+month,serialNo,customerId,name,mobile,address,areaName,subArea,routeName,routeNumber,landmark,deliveryBy,marketedBy,paymentMode,status,previousBalance,currentBalance,email,lat,lng,housePhotoUrl,productName,price,shift,actualTillDay,defaultQty,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
+2026-03,1,,Anitha ,9866301568,RTC COLONY ,RTC COLONY ,,,,,RUDRESH,Santosh,,Regular,0,,,,,,Buff Milk,90,Morning,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,2,,NS Prasad,9440792550,RTC COLONY ,RTC COLONY ,,,,,RUDRESH,Santosh,,Regular,-0.5,,,,,,Buff Milk,90,Morning,,0.75,0.8,0.8,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,1,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,3,,Raju,9959288766,RTC COLONY ,RTC COLONY ,,,,,RUDRESH,Santosh,,Regular,"2,655.00",,,,,,Buff Milk,90,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0,0,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,4,,MURTHY,9246655513,VL PURAM,VL Puram,,,,,RUDRESH,OWN,ONLINE,Regular,"2,520.00",,,,,,Buff Milk,90,Morning,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,,,Bhargavi priya,8985753679,"
+Sri satya nilayam 5th floor 401 Ather show room side road",Opp. lic,,,,,RUDRESH,Nagi,,Pause,0,,,,,,Buff Milk,90,Morning,,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,5,,Srivalli,9494661042,"V.L puram 3rd Street, modi complex streeet",VL Puram,,,,,RUDRESH,Rudresh,CASH,Regular,0,,,,,,Buff Milk,100,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,6,,Satya,8688139214,"V.L puram 3rd Street, modi complex streeet",VL Puram,,,,,RUDRESH,Rudresh,ONLINE,Day By Day,0,,,,,,Buff Milk,100,Morning,,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0
+2026-03,7,,Bhaskara Lakshmi ,9000797893,"V.L puram jio petrol bunk beside street,Sri venkataeswara residency ground floor G1",VL puram,,,,,RUDRESH,OWN,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,8,,M Satyanaryana Reddy,9848736999,Paradise Opp. Individula Villa,Paradise,,,,,RUDRESH,Geetha,ONLINE,Regular,,,,,,,Buff Milk,90,Morning,,2,,,,,,,,,,,,0.5,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2
+2026-03,9,,Radha madam,8978933440,"Round Park D.c B bank Pakka building ,Pawan hospital 
+First floor ",Danavaipeta,park Backside road,,,,RUDRESH,Sarath,ONLINE,Day By Day,0,,,,,,Buff Milk,100,Morning,,0.5,0,0,0,0,0,0,0.5,0,0.5,0,0.5,0,0.5,0,0,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5
+2026-03,10,,SURYA CHANDRA,,103,TTD Road,Prakash Nagar,,,,RUDRESH,Ganesh`,CASH,Regular,,,,,,,Buff Milk,100,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,11,,Subhadra garu,9963586213,,AVA Road,,,,,RUDRESH,Vinay,ONLINE,Regular,0,,,,,,Buff Milk,100,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,12,,K.suryakumari garu,9652794390,"Lorven heights,503",AVA Road,Narayanapuram,,,,RUDRESH,Ganesh`,ONLINE,Regular,0,,,,,,Buff Milk,100,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,,,Usha Ganesh,9848417876,"Shyamala Nagar 2nd Street 
+SvB Homes (G-2)
+First floor",,,,,,RUDRESH,Geetha,,Stop,,,,,,,Buff Milk,90,Morning,,0.5,,,,,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,13,,SANTHI,9666549988,"SRI KALYANI ENCLAVE KB NAGAR 2ND STREET, MISSAMMA, AVA ROAD  402",AVA Road,KB Nagar,,,,RUDRESH,Ganesh`,ONLINE,Regular,0,,,,,,Buff Milk,87,Morning,,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5
+2026-03,14,,Shankar Rao,9885457698,"Srivari Heights 502 , GVK Road",Jn Road,,,,,RUDRESH,Geetha,,Regular,0,,,,,,Buff Milk,90,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,15,,Ramarao master,85007 93979,"Hirise Nirvana,3rd floor , C4",Jn Road,Jayasri Garden,,,,RUDRESH,Ganesh`,CASH,Regular,0,,,,,,Buff Milk,90,Morning,,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5
+2026-03,16,,Nazir,7075881413,jn road style union 5th street,jn road,,,,,RUDRESH,Geetha,,Regular,0,,,,,,Buff Milk,90,Evening,,1,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,17,,Ammulu,9491424901,"Jayasri Gardens,4th Street, Individual house ",Jn Road,Jayasri Garden,,,,RUDRESH,OWN,CASH,Regular,0,,,,,,Buff Milk,100,Morning,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,18,,RAJU,9704847764,"3rd street jayasree gardens, DTDC SIDE",Jn Road,Jayasri Garden,,,,RUDRESH,Sarath,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,19,,M RAMBABU,9440427398,"Jaysree gardens 2nd street, from dominos 5/6th house",Jn Road,Jayasri Garden,,,,RUDRESH,Sarath,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,0.5,0,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,20,,Bhavani,9440840836,"Tilak road First Street, S.N.K Zircon height 3rd floor 302",Tilak Road,,,,,RUDRESH,Sarath,ONLINE,Pause,135,,,,,,Buff Milk,90,Morning,,1.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,21,,M Maha Lakshmi,9440544643,"Tilak road first left side Street 
+2nd floor ,202",Tilak Road,,,,,RUDRESH,Sarath,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5
+2026-03,22,,GV kumari,9393333161,Sri venkata Sai nivas B3 pmj back side,tilak road ,,,,,RUDRESH,Nagi,,Regular,300,,,,,,Buff Milk,75,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,23,,Satyanarayana / Bhaskar,9110743174,"Tilak road first left side Street ,First floor,102",Tilak Road,,,,,RUDRESH,Sarath,ONLINE,Regular,-136,,,,,,Buff Milk,90,Morning,,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,24,,TULASI,9494174757,"OLD SOMALAMMA TEMPLE STREET, SBI KFC 404",Old Somalamma Temple Road,,,,,RUDRESH,Sarath,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,25,,Bamma,8885116626,"V.L puram 3rd Street, modi complex streeet",Old Somalamma Temple Road,,,,,RUDRESH,Sarath,ONLINE,Day By Day,0,,,,,,Buff Milk,100,Morning,,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0
+2026-03,26,,K.D.S Naidu ,9493777714,"Somalamma Talli temple, first street",Old Somalamma Temple Road,,,,,RUDRESH,Sarath,CASH,Regular,0,,,,,,Buff Milk,100,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0,0,0,0,0,0,0,0,0,0,0
+2026-03,27,,Satyanarayana ,9398345175,opp. adi reddy vasu,Tilak Road,,,,,RUDRESH,Sarath,ONLINE,Regular,0,,,,,,Buff Milk,100,Morning,,1,1.5,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,28,,Venkateswarao ,8341328882,Sri Sai Baba residency f-2 tilak road ,tilak road ,,,,,RUDRESH,Nagi,,Regular,300,,,,,,Buff Milk,75,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,29,,B Lakshmi,9705363985,"Individual House Ground Floor, Satya Kidney ",Tilak Road,GVS Apparao Street,,,,RUDRESH,Geetha,,Regular,90,,,,,,Buff Milk,90,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,30,,S Lakshmi,8106996616,Chakravarthi residency S2 3rd floor ,,,,,,RUDRESH,Geetha,,Regular,,,,,,,Buff Milk,90,Morning,,1,,,,,,1,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,31,,GP Naidu,9491339249,Enchanted cafe beside,Jn Road,,,,,RUDRESH,Geetha,,Regular,0,,,,,,Buff Milk,90,Morning,,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,32,,Ramya,7382002003,HAPPY STREET CIRCLE ROAD CHAKRAVARTI GRANDS S3,Jn Road,Near Salt,,,,RUDRESH,Ganesh`,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,1,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5
+2026-03,33,,Shyamala,7075539638,HAPPY STREET CIRCLE ROAD CHAKRAVARTI GRANDS F3,Jn Road,Near Salt,,,,RUDRESH,Ganesh`,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,34,,Bharathi,8464884251,Sbi colony beside kanchanagar 101 BHAVYA SHIVAM,Jn Road,SBI Colony,,,,RUDRESH,Sarath,ONLINE,Pause,0,,,,,,Buff Milk,90,Morning,,1,0,1,1,1,1,1,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,35,,KISHORE,6302356060,"Sbi colony beside kanchanagar,5th floor u3 sbi colony dubi heights",Jn Road,SBI Colony,,,,RUDRESH,Sarath,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,0.5,0.5,0.5,0,0,0,0.5,0.5,0.5,0.5,0.5,0.5,0.5,1,0.5,1,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,36,,T SITA RATNAM,7997811114,WALKERS ROAD 2ND RIGHT 1ST LEFT,AVA Road,Walkers Road,,,,RUDRESH,Sarath,ONLINE,Regular,0,,,,,,Buff Milk,100,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,37,,ESHWARI,9490492249,GREEN VALLEY 1ST STREET,Green Valley,Delta Backside,,,,RUDRESH,Sarath,ONLINE,Pause,203,,,,,,Buff Milk,90,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Sagar,9949307736,G1 kandula enclave,AVA Road,Mahalakshmi Temple Street,,,,RUDRESH,Ganesh`,ONLINE,Pause,0,,,,,,Buff Milk,90,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Anand,8106248322,G2 kandula enclave,AVA Road,Mahalakshmi Temple Street,,,,RUDRESH,Ganesh`,ONLINE,Pause,0,,,,,,Buff Milk,100,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,38,,P Venkateswarao,7799480096,Kuteer b1,AVA Road,Mahalakshmi Temple Street,,,,RUDRESH,Ganesh`,ONLINE,Regular,45,,,,,,Buff Milk,90,Morning,,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5
+2026-03,39,,Sai kumar,9704506373,Kuteer A2,AVA Road,Mahalakshmi Temple Street,,,,RUDRESH,Nagi,ONLINE,Regular,-165,,,,,,Buff Milk,90,Morning,,1,1,1,1,1,1,1,1,1,1,1,0.5,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,40,,SRINIVAS,6300722492,PF OFFICE,AVA Road,Mahalakshmi Temple Street,,,,RUDRESH,OWN,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,41,,Vaishnavi,9908357750,SMN F8,AVA Road,Mahalakshmi Temple Street,,,,RUDRESH,Ganesh`,ONLINE,Regular,0,,,,,,Buff Milk,100,Morning,,0.5,0.5,0.5,0.5,1,1,1,1,1,1,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,42,,Laxmi Priya,9428330752,MM 204,AVA Road,Mahalakshmi Temple Street,,,,RUDRESH,Ganesh`,ONLINE,Regular,0,,,,,,Buff Milk,100,Morning,,0.5,0.5,0.5,0.5,0.5,0,0,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,43,,Anitha ,6381148065,MM 403,AVA Road,Mahalakshmi Temple Street,,,,RUDRESH,Geetha,ONLINE,Regular,,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,44,,Babji,,MM 105,AVA Road,Mahalakshmi Temple Street,,,,RUDRESH,Nagi,ONLINE,Irregular,,,,,,,Buff Milk,,Morning,,0.5,,,,,,,0,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0,0,0,0,0,0,0,0,0,0,0
+2026-03,45,,RAMU,9991868888,"Near office church opp individual house, Sunitha Nilayam ",AVA Road,Gail Back Side Baba Nagar,,,,RUDRESH,Sarath,ONLINE,Pause,"2,150.00",,,,,,Buff Milk,100,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Venkatesh,9640215999,Bhavya Nivas 301,AVA Road,Gail Back Side Baba Nagar,,,,RUDRESH,OWN,ONLINE,Pause,0,,,,,,Buff Milk,100,Morning,,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,46,,PUJA,8185957445,mall opp ,Lalacheruvu,Police Quarters Back Side,,,,RUDRESH,Ganesh`,ONLINE,Day By Day,0,,,,,,Buff Milk,90,Morning,,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1
+2026-03,47,,Sri Valli ,7382921069,vijaya residency 401,AVA Road,Gail Back Side Baba Nagar,,,,RUDRESH,Sarath,ONLINE,Regular,0,,,,,,Buff Milk,100,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,48,,Padma Kumari,9441462626,Bhavya Nivas 402,AVA Road,Gail Back Side Baba Nagar,,,,RUDRESH,OWN,ONLINE,Regular,0,,,,,,Buff Milk,100,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,49,,LAKSHMI,9908378777,"Mahalaxmi Temple front street, dead end house",AVA Road,Gail Back Side Baba Nagar,,,,RUDRESH,Sarath,ONLINE,Regular,-61,,,,,,Buff Milk,90,Morning,,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,50,,BB.jaythul 500ml,7569616940,Narayana Puram municipal school 3rd Street ;Ground floor ,AVA Road,Narayanapuram,,,,RUDRESH,Ganesh`,ONLINE,Day By Day,675,,,,,,Buff Milk,90,Morning,,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,51,,Sri ram ,9945264688,Narayana puram,AVA Raod,Narayanapuram,,,,RUDRESH,Ganesh`,CASH,Regular,0,,,,,,Buff Milk,90,Morning,,1,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,52,,Navya sri,8367071949,RTO opp street right side last house,lalacheruvu,,,,,RUDRESH,Nagi,,Regular,0,,,,,,Buff Milk,75,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,53,,Laxmi garu,9052496449,,AVA Road,Narayanapuram,,,,RUDRESH,Ganesh`,ONLINE,Regular,0,,,,,,Buff Milk,100,Morning,,0.5,0,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,54,,Sunil Kumar(404),9445005984,"Aavaasa,4th floor",AVA Road,Narayanapuram,,,,RUDRESH,Ganesh`,ONLINE,Regular,0,,,,,,Buff Milk,100,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,55,,Venkata raju(204),9492664895,"Aavaasa,2nd floor",AVA Road,Narayanapuram,,,,RUDRESH,Ganesh`,ONLINE,Regular,0,,,,,,Buff Milk,100,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,56,,Seetha Mahalakshmi ,9949074177,susritha saudam 501,,sai Durga Nagar ,,,,RUDRESH,Santosh,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,1,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,57,,Mataparthi Kumari,7337244511,Lalacheruvu sai durga nagar 5th Street,AVA Road,Sai Durga Nagar,,,,RUDRESH,OWN,CASH,Regular,0,,,,,,Buff Milk,90,Morning,,0.5,0.5,0,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,58,,Mataparthi Kumari Mother In law,9959772011,Lalacheruvu sai durga nagar 5th Street,AVA Road,Sai Durga Nagar,,,,RUDRESH,OWN,CASH,Regular,0,,,,,,Buff Milk,90,Morning,,0.5,0.5,0,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,59,,Shankar,9705266669,Sai durga nagar 3rd street,AVA Road,Sai Durga Nagar,,,,RUDRESH,Santosh,CASH,Day By Day,30,,,,,,Buff Milk,90,Morning,,0.5,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5
+2026-03,60,,Jyothi neeeli garu ,9160442705,1st floor ,AVA Road,Sai Durga Nagar,,,,RUDRESH,Ganesh`,ONLINE,Regular,0,,,,,,Buff Milk,100,Morning,,1,0,1,1,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,61,,N.jaya,9110373885,"Sprint ananya,1st floor 102",AVA Road,Sai Durga Nagar,,,,RUDRESH,Ganesh`,ONLINE,Regular,-300,,,,,,Buff Milk,100,Morning,,1,1,0,0,1,1,1,1,1,1,1,1,1,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,62,,Anusha,8332898143,Vishal Mart opp.,Lalacheruvu,Subbarao Peta,,,,RUDRESH,Santosh,,Regular,,,,,,,Buff Milk,90,Morning,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,63,,Bhanu ,9666108529,Vishal Mart opp.,Lalacheruvu,Subbarao Peta,,,,RUDRESH,Santosh,,Regular,"2,655.00",,,,,,Buff Milk,90,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,64,,D. Adi Lakshmi,7671887617,Vishal Mart opp.,Lalacheruvu,Subbarao Peta,,,,RUDRESH,OWN,,Day By Day,,,,,,,Buff Milk,,Morning,,,0,0,0,0,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0
+2026-03,65,,Laxmi,9849920940,lalacheruvu sbi bank Street union Bank pakkana,,,,,,RUDRESH,Santosh,,Regular,787.5,,,,,,Buff Milk,75,Morning,,0.5,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,66,,Marry gold,9618300835,lalacheruvu sbi bank Street union Bank pakkana,,,,,,RUDRESH,Santosh,,Regular,0,,,,,,Buff Milk,75,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,67,,Lavanya,7842350770,Vishal mart opp,lalacheruvu,,,,,RUDRESH,Nagi,,Regular,-0.5,,,,,,Buff Milk,75,Morning,,0.5,0,0,0.5,0.5,0.5,0,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,68,,Adi Lakshmi,9963327667,Vishal mart opp,lalacheruvu,,,,,RUDRESH,Nagi,,Regular,-0.5,,,,,,Buff Milk,75,Morning,,0.5,0,0,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,,,Satyaveni ,9704337933,Sri Satya Residency S2 ,,,,,,RUDRESH,Geetha,,Stop,,,,,,,Buff Milk,90,Morning,,0.5,,,,,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,69,,AV.raghavallu,9493282057,Food Godown beside,,,,,,RUDRESH,Santosh,,Regular,-550,,,,,,Buff Milk,75,Morning,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,70,,Aparna,7780533177,Ctri sbi atm opp. Street ,,,,,,RUDRESH,Santosh,,Regular,375,,,,,,Buff Milk,75,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0,0,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,71,,Aruna,,Ctri sbi atm opp. Street ,,,,,,RUDRESH,Santosh,,Pause,,,,,,,Buff Milk,75,Morning,,0.5,0.5,0.5,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,72,,Gangadar reddy,9494214455,bhaskar nagar park front house,,,,,,RUDRESH,Geetha,,Regular,,,,,,,Buff Milk,75,Morning,,1,0.5,0.5,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,73,,Milind,9494214455,"bhaskar nagar park side house,  lakshmi medawos 3rd floor",,,,,,RUDRESH,Geetha,,Day By Day,,,,,,,Buff Milk,90,Morning,,1,0,0,1,1,0,1,1,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0
+2026-03,74,,Dhana lakshmi ,9618804407,Lalitha Nagar Bunk back side,Korukonda Road,Lalitha Nagar,,,,RUDRESH,OWN,ONLINE,Regular,0,,,,,,Buff Milk,100,Morning,,1,1.5,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,75,,Sowmya,9949591403,Lalitha nagar petrol bunk pakka street,Korukonda Road,Lalitha Nagar,,,,RUDRESH,OWN,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,1,1,1,1,1,1,1,1,1,1,0.5,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,76,,Adithya,7981073638,Lalithanagar ravi chaitnaya opp house,,,,,,RUDRESH,Nagi,,Regular,0,,,,,,Buff Milk,75,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,77,,Satibabu,9948423351,Thumalova,Thumalova,Near Swatantra,,,,RUDRESH,Nagi,,Regular,345,,,,,,Buff Milk,90,Morning,,1,1,0,0,0,0,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,78,,Harish ,9494210177,Uthama lakshmi hospital opp. ,Jampeta,Jampeta,,,,RUDRESH,OWN,ONLINE,Regular,0,,,,,,Buff Milk,100,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,ANUSHA,8555054334,VL PURAM,VL Puram,,,,,RUDRESH,OWN,ONLINE,Stop,0,,,,,,Buff Milk,90,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,P Mohan,9866660069,SMN G8,AVA Road,Mahalakshmi Temple Street,,,,RUDRESH,Ganesh`,ONLINE,Stop,0,,,,,,Buff Milk,100,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Surya Kumari,8019290616,Aryapuram cooperative Bank,Tilak Road,,,,,RUDRESH,Geetha,,Stop,0,,,,,,Buff Milk,90,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,DURGA BHAVANI,7989198268,GREEN VALLEY 3RD STREET,Green Valley,Delta Backside,,,,RUDRESH,Sarath,ONLINE,Stop,,,,,,,Buff Milk,90,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,T PRASAD ,8686950650,"Jaysree gardens 2nd street, STEPS SIDE",Jn Road,Jayasri Garden,,,,RUDRESH,Sarath,ONLINE,Stop,0,,,,,,Buff Milk,90,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Raghava Reddy,9346322113,HAPPY STREET  lawyer,Jn Road,Kanchanagar,,,,RUDRESH,Sarath,ONLINE,Stop,0,,,,,,Buff Milk,100,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Raja,8555093051,Mytri Enclave D1,Jn Road,KKBNagar 2nd street,,,,RUDRESH,Geetha,,Stop,"2,160.00",,,,,,Buff Milk,90,Morning,,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Srinivas Rao,6302260633,Mytri Enclave B4,Jn Road,KKBNagar 2nd street,,,,RUDRESH,Geetha,,Stop,0,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,PHANI KUMAR,9550206621,"KB NAGAR 2ND STREET, MISSAMMA, AVA ROAD, OPP. SANTHI APPARTMENT",AVA Road,KB Nagar,,,,RUDRESH,Ganesh`,ONLINE,Stop,0,,,,,,Buff Milk,100,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Swamy Naidu,7702434091,KKBNagar 2nd street ,Jn Road,,,,,RUDRESH,Geetha,,Stop,0,,,,,,Buff Milk,90,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,KAVITHA,,"KB NAGAR 1ST STREET, SRIVARI HEIGHTS",AVA Road,KB Nagar,,,,RUDRESH,Ganesh`,ONLINE,Stop,,,,,,,Buff Milk,100,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Nazir,7075881413,style unioin 5th street,Jn Road,,,,,RUDRESH,Geetha,,Stop,0,,,,,,Buff Milk,90,Morning,,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Prasad,7093321929,MM 408,AVA Road,Mahalakshmi Temple Street,,,,RUDRESH,Ganesh`,ONLINE,Stop,0,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Divya Sri,9346698688,DEAD END T3,Jn Road,Jayasri Garden,,,,RUDRESH,Sarath,ONLINE,Stop,0,,,,,,Buff Milk,100,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Prasad,9866052450,Lakshmi Apartment F1 first Floor,Tilak Road,,,,,RUDRESH,Geetha,,Stop,,,,,,,Buff Milk,90,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,K.v. Satyanarayan,9963587601,Somalamma Talli,Old Somalamma Temple Road,,,,,RUDRESH,Sarath,CASH,Stop,0,,,,,,Buff Milk,90,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,K.V Ramana,9849504754,"Somalamma Talli right side 
+2nd street",Old Somalamma Temple Road,,,,,RUDRESH,Sarath,ONLINE,Stop,0,,,,,,Buff Milk,90,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,SRIDHAR,9032163173,TILAK ROAD,Tilak Road,,,,,RUDRESH,Sarath,ONLINE,Stop,0,,,,,,Buff Milk,90,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Sai Krishna ,7416264887,"V L puram ,3rd Street ",VL Puram,,,,,RUDRESH,Sarath,ONLINE,Stop,,,,,,,Buff Milk,100,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Bhashira,9492162609,,AVA Road,Narayanapuram,,,,RUDRESH,Ganesh`,ONLINE,Stop,-50,,,,,,Buff Milk,100,Morning,,0.5,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,V SRI DEVI,9177322556,"Prakash nagar 1ST STREET , 2ND FLOOR",Prakash Nagar,Prakash Nagar,,,,RUDRESH,Ganesh`,ONLINE,Stop,0,,,,,,Buff Milk,90,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Uma Maheswarao,8309327445,Fortune flora 202 ,Danavaipeta,,,,,RUDRESH,Ganesh`,ONLINE,Stop,0,,,,,,Buff Milk,90,Morning,,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Rajesh,9701504775,Lalitha Nagar 4th street,Korukonda Road,Lalitha Nagar,,,,RUDRESH,Nagi,,Stop,0,,,,,,Buff Milk,90,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,V Lakshmi,9297404679,"Surya Teja residency, Lalitha Nagar",Lalitha Nagar,,,,,RUDRESH,Nagi,,Stop,0,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,79,,Bhargav ,8500005925,,Kothapeta,Near Temple,,,,RUDRESH,OWN,ONLINE,Regular,"4,095.00",,,,,,Buff Milk,70,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,,,Nalini,8712190269,Lalitha nagar,Korukonda Road,lalitha nagar,,,,RUDRESH,Nagi,ONLINE,Stop,0,,,,,,Buff Milk,90,Morning,,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,80,,Hema,9493855857,,Kothapeta,Near Temple,,,,RUDRESH,OWN,ONLINE,Day By Day,0,,,,,,Buff Milk,100,Morning,,0.5,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5
+2026-03,,,Srinivas,9603654276,Lic beside street vl puram,,,,,,RUDRESH,Ganesh`,,Regular,,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,0.5,0.5,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Satya vani,9849349398,RTC COLONY ,RTC COLONY ,,,,,RUDRESH,Santosh,,Pause,135,,,,,,Buff Milk,90,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,sai vani,9347510879,"baja opposite,gvk hospital road",Jn Road,,,,,RUDRESH,Geetha,,Pause,0,,,,,,Buff Milk,90,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Rambabu,6304888595,Delux mahal back Road,Old Somalamma Temple Road,,,,,RUDRESH,Geetha,,Pause,0,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Satvika/Manasa,9989241771,"Jaysri gardens 1st street,Surya appartment, Govindhama 202",Jn Road,Jayasri Garden,,,,RUDRESH,Sarath,ONLINE,Pause,0,,,,,,Buff Milk,100,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,B Sunitha,8074496613,Tilak Road,Tilak Road,,,,,RUDRESH,Santosh,,Pause,0,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Gopi Krishna,6303312631,Sri divya Hospital Road ,Old Somalamma Temple Road,,,,,RUDRESH,Ganesh`,,Pause,180,,,,,,Buff Milk,90,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Balu,9849135369,Jagruthi,AVA Road,Jagruthi,,,,RUDRESH,OWN,,Pause,0,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,1,,CH lakshmi,6304555053,near our office,Bommuru,,,,,VINAY,Vinay,ONLINE,Pause,0,,,,,,Buff Milk,90,Morning,,0.5,0,0.5,0,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,M Srinivas,9849463313,"Masjid Road, Nsarayanapuram","Narayanapura,m",,,,,RUDRESH,Nagi,,Pause,180,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Jaya,8897070188,  narayanapuram vinayaka temple pakkana billing 1st floor,"Narayanapura,m",,,,,RUDRESH,Nagi,,Pause,450,,,,,,Buff Milk,90,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Srinivas,9440443321,RTC COLONY ,RTC COLONY ,,,,,RUDRESH,Santosh,,Pause,0,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,U. Rajendra Prasad,9652123473,"Bajaj electricals street 
+4th floor 403",,,,,,RUDRESH,Sarath,,Stop,,,,,,,Buff Milk,99,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Krishnaveni ,8142681743,,,,,,,RUDRESH,OWN,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Prasad,,,,,,,,RUDRESH,Sarath,,Stop,,,,,,,Buff Milk,99,Morning,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Durga prasad,7382225883,"V L puram ,3rd Street ",,,,,,RUDRESH,Sarath,,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Sai Kiran,9885703452,"V L puram ,3rd Street ",,,,,,RUDRESH,Sarath,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Satyanarayana ,8919636540,"V L puram 2nd street, first floor",,,,,,RUDRESH,Sarath,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Srinivas,9603654276,LIC Building Pakka Street ,,,,,,RUDRESH,Sarath,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Ali,9052448787,"fortune la casa , 2nd floor, 201",,,,,,RUDRESH,Ganesh`,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,ARAVIND,,MALL 3RD FLOOR,,,,,,RUDRESH,Sarath,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,PRATAP,8790672929,Vidyut colony 1 st street,,,,,,RUDRESH,Ganesh`,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,ANAND,9490669747,Vidyut colony 2nd street,,,,,,RUDRESH,Ganesh`,,Stop,,,,,,,Buff Milk,99,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,302,7396544059,ELEGANT HOMES ,,,,,,RUDRESH,Sarath,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,PRASAD,9700477717,GREEN VALLEY 3RD STREET,,,,,,RUDRESH,Sarath,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,K. Kumari garu(1L),9542017345,"Divisha enclave, ground floor",,,,,,RUDRESH,Ganesh`,,Stop,,,,,,,Buff Milk,99,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,lALITHA,9493794554,vERMI cOMPOST NEAR nRAYANAPURAM,,,,,,RUDRESH,Rudresh,,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,T VIJAYA LAKSHMI,8833590072,"Jaysri gardens 1st street,Surya appartment F-2",,,,,,RUDRESH,Sarath,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Chari,9705301853,Beside Eswari graphic ,,,,,,RUDRESH,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,sk. Karishma,8555965575,,,,,,,RUDRESH,Ganesh`,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,K. Lakshmi,7989963774,"Right side house 
+Balaji electronics Street vedi",,,,,,RUDRESH,Sarath,,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,B. Apparao,9989573257,"Balaji electrical Street,3rd floor,s1",,,,,,RUDRESH,Sarath,,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,P. Ganapathi,8499831335,"Balaji electrical Street, ground floor",,,,,,RUDRESH,Sarath,,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Sruthi,,Sri vidhya residency 201 2nd floor,,,,,,Trail Delivery,Nagi,,Stop,,,,,,,Buff Milk,75,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Rambabu,6301327292,Rk towers F3,Swaroopa nagar,,,,,Trail Delivery,Nagi,,Stop,0,,,,,,Buff Milk,75,Morning,,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Shashanka,9182644949,Sri tripura residency,swaroopa nagar,,,,,Trail Delivery,Nagi,,Stop,0,,,,,,Buff Milk,75,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Sharief,9505867474,lalacheruvu sbi bank side street near union bank,,,,,,Trail Delivery,Geetha,,Stop,0,,,,,,Buff Milk,75,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,21,,Narasimham,9440338052,tilak road,,,,,,Trail Delivery,Geetha,,Stop,112.5,,,,,,Buff Milk,75,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,22,,D.lakshmi,9949492977,Sri ramasai residency G-1,,,,,,Trail Delivery,Geetha,,Stop,75,,,,,,Buff Milk,75,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,23,,G.murthy,9494266395,Sri ramsai residency F-2,,,,,,Trail Delivery,Geetha,,Stop,75,,,,,,Buff Milk,75,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Nazir,7075881413,jn road ,,,,,,Trail Delivery,Geetha,,Stop,0,,,,,,Buff Milk,75,Morning,,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Pramila,9291285424,Vishal mart opp,lalacheruvu,,,,,Trail Delivery,Nagi,,Pause,258.5,,,,,,Buff Milk,75,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Seetha ratnam,7799990688,,,,,,,Trail Delivery,Santosh,,Stop,75,,,,,,Buff Milk,75,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,SY ratnam,9959478944,Vishal mart opp,lalacheruvu,,,,,Trail Delivery,Nagi,,Pause,0,,,,,,Buff Milk,75,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Chaitanya ,8074455180,Don Bosco school back side,somalama temple road,,,,,Trail Delivery,Nagi,,Pause,187.5,,,,,,Buff Milk,75,Morning,,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Ravi kumar  ,9866821804,Housing board,,,,,,Trail Delivery,Geetha,,Pause,-62.5,,,,,,Buff Milk,75,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Sruthi,7287046867,narayanapuram,,,,,,Trail Delivery,Geetha,,Pause,0,,,,,,Buff Milk,75,Morning,,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Premalatha,9494214870,honda showroom front street bhavya apartment pakkana white house,,,,,,Trail Delivery,Geetha,,Pause,337.5,,,,,,Buff Milk,75,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Sushila,9000569117,Dhanush enclave F104,Swaroopa nagar,,,,,Trail Delivery,Nagi,,Pause,0,,,,,,Buff Milk,75,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,K.umadevi,8184977076,Glow garden,,,,,,Trail Delivery,Geetha,,Stop,0,,,,,,Buff Milk,75,Morning,,1,,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,K.devi,9494699843,Vishal mart opp,lalacheruvu,,,,,Trail Delivery,Nagi,,Stop,0,,,,,,Buff Milk,75,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Ramakrishna,9505360579,vishal mart opp,lalacheruvu,,,,,Trail Delivery,Nagi,,Stop,600,,,,,,Buff Milk,75,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Sri lakshmi,8919944735,"Narayanapuram,fortune school blue gate house",,,,,,Trail Delivery,Geetha,,Stop,0,,,,,,Buff Milk,75,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Hanuman,9492447629,Andhra kesari vedhi,,,,,,Trail Delivery,Santosh,,Stop,0,,,,,,Buff Milk,75,Morning,,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Praveen,9397902781,,,,,,,Trail Delivery,Santosh,,Stop,0,,,,,,Buff Milk,75,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Yashvanth,9490710059,,,,,,,Trail Delivery,Santosh,,Stop,0,,,,,,Buff Milk,75,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Mn.kumari,8008454826,,,,,,,Trail Delivery,Santosh,,Stop,0,,,,,,Buff Milk,75,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Rajesh,8160273976,,,,,,,Trail Delivery,Santosh,,Stop,0,,,,,,Buff Milk,75,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Srinivas,9703208434,,,,,,,Trail Delivery,Santosh,,Stop,0,,,,,,Buff Milk,75,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,B. Hemavathi,9053222334,"Shyamala Nagar crispy wings pakka street
+Ground floor",,,,,,RUDRESH,Sarath,CASH,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,2,,J.Rambabu,9347550335,near our office,,,,,,VINAY,Santosh,,Day By Day,0,,,,,,Buff Milk,75,Morning,,0.5,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5
+2026-03,3,,Ravi Kumar,9515962346,Aditya Nagar Parveen Marbles beside road,Hukumpeta,,,,,VINAY,PARK,ONLINE,Regular,"1,400.00",,,,,,Buff Milk,100,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,4,,Nanaji,9640572513,"Palani enclave 501, Savitri nagar ",Bommuru,,,,,VINAY,Nagi,,Regular,0,,,,,,Buff Milk,90,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,5,,CHVV Satyanaryana,9059900381,"Palani enclave 103, Savitri nagar ",,,,,,VINAY,Geetha,,Regular,,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,6,,Nagendra Sri Hari ,9505059455,Balaji Residency F3,Bommuru,,,,,VINAY,PARK,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,7,,Bhargavi ,9441522592,Balaji Residency Cellar GF,Bommuru,Savatri Nagar,,,,VINAY,PARK,ONLINE,Day By Day,0,,,,,,Buff Milk,90,Morning,,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0
+2026-03,8,,Haseena,9010914319,Balaji Residency 402,Bommuru,Savatri Nagar,,,,VINAY,PARK,ONLINE,Pause,990,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,9,,Michel/Mahesh,8790093595,Green building,Bommuru,,,,,VINAY,PARK,ONLINE,Regular,0.5,,,,,,Buff Milk,100,Morning,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,10,,Sandhya,9182678956,Bhavya Elite201,Bommuru,,,,,VINAY,PARK,ONLINE,Day By Day,0,,,,,,Buff Milk,100,Morning,,0.5,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5
+2026-03,11,,Vineetha,8247704550,Bhavya Elite204,Bommuru,,,,,VINAY,OWN,ONLINE,Regular,0,,,,,,Buff Milk,98,Morning,,0.5,0.5,1,1,1,1,1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,12,,Chandu,8179555069,Sri ram nilayam ,Bommuru,,,,,VINAY,PARK,ONLINE,Regular,"1,400.00",,,,,,Buff Milk,100,Morning,,0.5,0.5,0,0,0,0,0.5,0.5,0,0,0,0,0,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,13,,Chamundeswari,8500504432,green building savitri nagar,Bommuru,,,,,VINAY,OWN,,Regular,0,,,,,,Buff Milk,100,Morning,,0.5,1,1,1,1,1,1,1,1,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,14,,Lalitha,8341259046,Green building jeedipappu plate,Bommuru,,,,,VINAY,PARK,ONLINE,Regular,"2,430.00",,,,,,Buff Milk,90,Morning,,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,15,,Lohitha,8688958179,Sri R.K  heights S3,Bommuru,,,,,VINAY,PARK,ONLINE,Day By Day,0,,,,,,Buff Milk,90,Morning,,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0
+2026-03,16,,D.Nageswari,9666848130,Sri mithra apartment 4th floor 105,Bommuru,,,,,VINAY,PARK,ONLINE,Regular,0,,,,,,Buff Milk,100,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,17,,GV subramanyam,9966973324,Sri mithra apartment 5th floor 403,Bommuru,,,,,VINAY,PARK,ONLINE,Regular,0,,,,,,Buff Milk,100,Morning,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,18,,Suryanarayana,9603850489,"Adi Anna House Backside, Annamaya Veedhi",Bommuru,Savatri Nagar,,,,VINAY,PARK,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,19,,Murali ,9177277879,Kalyani Cool Drinks Right Side Savitri Nagar,Bommuru,Savatri Nagar,,,,VINAY,PARK,ONLINE,Day By Day,0,,,,,,Buff Milk,90,Morning,,1.5,1.5,0,1.5,0,1.5,0,1.5,0,1.5,0,1.5,0,1.5,0,1.5,0,1.5,0,1.5,0,1.5,0,1.5,0,1.5,0,1.5,0,1.5,0,1.5
+2026-03,20,,Prasanna,9848493498,sri Kalyani cool drinks opp 1st floor,Bommuru,Savatri Nagar,,,,VINAY,PARK,ONLINE,Regular,"2,520.00",,,,,,Buff Milk,90,Morning,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,21,,Manohar,7036678089,Kalyani Cool Drinks Road Savitri Nagar  Police,Bommuru,Savatri Nagar,,,,VINAY,PARK,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,1,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,22,,K. Venkatesh ,9515804527,AVR paradise 204,Bommuru,Ramakrishna Nagar,,,,VINAY,PARK,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,23,,chinnababu ,9848588343,AVR Paradise 201,,,,,,VINAY,Vinay,,Regular,"2,520.00",,,,,,Buff Milk,90,Morning,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,24,,Kavitha,8074801184,Srija Plaza Savitri Nagar T1,Bommuru,Ramakrishna Nagar,,,,VINAY,PARK,ONLINE,Day By Day,0,,,,,,Buff Milk,90,Morning,,1.5,0,1.5,0,1.5,0,1.5,0,1.5,0,1.5,0,1.5,0,1.5,0,1.5,0,1.5,0,1.5,0,1.5,0,1.5,0,1.5,0,1.5,0,1.5,0
+2026-03,25,,Bhaskar,9284888049,Srija plaza F1,Bommuru,Ramakrishna Nagar,,,,VINAY,PARK,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,26,,SuryaKumari,9493843335,"Satyam Residency, Savitri Nagar 206",Bommuru,Savatri Nagar,,,,VINAY,PARK,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,,,T2,8639409346,SRIJA PLAZA T2,Bommuru,Ramakrishna Nagar,,,,VINAY,OWN,,Irregular,0,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Telugu Teacher,9381333486,Srija plaza S1,Bommuru,Ramakrishna Nagar,,,,VINAY,PARK,ONLINE,Pause,0,,,,,,Buff Milk,90,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Prasad Master,9908841322,Srija Plaza G2,Bommuru,Ramakrishna Nagar,,,,VINAY,PARK,ONLINE,Pause,0,,,,,,Buff Milk,90,Morning,,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Lakshmi,9550959274,Srija plaza F3,Bommuru,Ramakrishna Nagar,,,,VINAY,PARK,ONLINE,Pause,0,,,,,,Buff Milk,90,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,27,,V Madhu,7095546622,"Satyam Residency, Savitri Nagar 103",Bommuru,Savatri Nagar,,,,VINAY,OWN,,Regular,,,,,,,Buff Milk,90,Morning,,1,,,,,,,,,1,0,2,2,0,0,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,28,,Anusha ( Neelus Beauty Parlour),6281111527,Bommuru,Bommuru,,,,,VINAY,OWN,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,29,,Pavani,9010516299,"Athidhi enclave D1 4th floor, Savitri Nagar",Bommuru,,,,,VINAY,PARK,ONLINE,Regular,0,,,,,,Buff Milk,100,Morning,,0.5,0,0,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,,,Lalitha ,9059581782,"Satyam Residency, Savitri Nagar 201",Bommuru,Savatri Nagar,,,,VINAY,PARK,ONLINE,Pause,0,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,30,,Nirmala,9676688838,Ramakrishna Nagar 14th Street dead end house,Bommuru,,,,,VINAY,Nagi,,Regular,0,,,,,,Buff Milk,90,Morning,,1,1,1,1,1,1,1.5,1,0,1,1,1.5,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,31,,KV Rao,9959972518,Ramakrishna Nagar 15th Street,Bommuru,,,,,VINAY,Nagi,,Day By Day,0,,,,,,Buff Milk,90,Morning,,0.5,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5
+2026-03,32,,Ravi Kumar Akka,9515962346,Ramakrishna nagar 13th,Bommuru,,,,,VINAY,PARK,ONLINE,Regular,"1,400.00",,,,,,Buff Milk,100,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,33,,Rajkumar,7995694004,Ramakrishna nagar,Bommuru,,,,,VINAY,PARK,ONLINE,Regular,0,,,,,,Buff Milk,100,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,34,,Rafti,8328365558,Bethesela house name,Bommuru,,,,,VINAY,PARK,ONLINE,Regular,0,,,,,,Buff Milk,100,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,35,,Rambabu,8977534679,rama krishna nagar 9th street,Bommuru,,,,,VINAY,Nagi,,Regular,"2,590.00",,,,,,Buff Milk,90,Morning,,0.5,0.5,1,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,1,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,36,,Vijaya Lakshmi,9492243987,Ramakrishna Nagar 6th Street,Bommuru,Ramakrishna Nagar,,,,VINAY,Nagi,,Regular,70,,,,,,Buff Milk,90,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,37,,K Shekar,9885840897,Ramakrishna Nagar 2nd Street,Bommuru,Ramakrishna nagar,,,,VINAY,Santosh,,Day By Day,0,,,,,,Buff Milk,90,Morning,,0.5,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5
+2026-03,38,,Dhana lakshmi ,9492084886,Boji Sweets opp.,Bommuru,Venkateswara Nagar,,,,VINAY,Santosh,,Regular,45,,,,,,Buff Milk,90,Morning,,0.5,0,0,0,0,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,39,,Sireesha N,7032174157,Boji Sweets opp.,Bommuru,Venkateswara Nagar,,,,VINAY,OWN,,Regular,,,,,,,Buff Milk,90,Morning,,1,,,,,,,,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,40,,Raju,9440342054,Balajipeta,Bommuru,Venkateswara Nagar,,,,VINAY,Geetha,,Regular,,,,,,,Buff Milk,75,Morning,,1,1,1,1.5,1,1,1,1,1,1,1,1,1.5,1.5,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,41,,MD Ahmedvalli,9491068118,"navbharat nagar 4th Street individual house,1st floor ",Bommuru,Venkateswara Nagar,,,,VINAY,Geetha,,Regular,300,,,,,,Buff Milk,75,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,42,,Govind,,Balajipeta,Bommuru,Venkateswara Nagar,,,,VINAY,Geetha,,Day By Day,,,,,,,Buff Milk,75,Morning,,1,1,0,0,1,0,1,0,1,0,0,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0
+2026-03,43,,Gowtham ,8978386962,bhashyam School pakkana bakery pakka street,Bommuru,Venkateswara Nagar,,,,VINAY,OWN,,Regular,0,,,,,,Buff Milk,90,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,44,,PSN sravanthi,8500022383,narasimharaju function hall beside road ,Bommuru,,,,,VINAY,Vinay,,Day By Day,"1,935.00",,,,,,Buff Milk,90,Morning,,0.5,0.5,1,0.5,1,0.5,1.5,0.5,1.5,0.5,1.5,0,1,0.5,1,0.5,1,0.5,1,0.5,1,0.5,1,0.5,1,0.5,1,0.5,1,0.5,1,0.5
+2026-03,45,,Ammaji,8121081386,sri rama residency t-2 3rd floor ,,,,,,VINAY,Geetha,,Pause,300,,,,,,Buff Milk,75,Morning,,0.5,0.5,0.5,1,0,0,0,0,0,0,0,1,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,46,,Upendra ,8341719467,prasanthi nagar opp. nayara bommuru,Bommuru,,,,,VINAY,Nagi,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,47,,Vasu,8341222900,Nayara Bunk Opp. ,Bommuru,,,,,VINAY,PARK,ONLINE,Pause,0,,,,,,Buff Milk,90,Morning,,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,48,,Satya Prasad,6301034064,Horlicks factory backside,Bommuru,,,,,VINAY,PARK,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,49,,D.rajeswari,8106814487,Horlicks factory backside,Bommuru,,,,,VINAY,PARK,ONLINE,Regular,0,,,,,,Buff Milk,100,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,50,,Nagamani,9951064580,Nethaji Nagar 1st street,Bommuru,,,,,VINAY,Santosh,CASH,Regular,0,,,,,,Buff Milk,90,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,51,,Bhaskara,8639733718,Hindi college opp. Netaji nagar 1St Street,Bommuru,Nathaji Nagar,,,,VINAY,Santosh,,Regular,0,,,,,,Buff Milk,90,Morning,,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,52,,Ravi Kumar ,9885824860,"Church, Nethaji Nagar 1st Street",Bommuru,Nathaji nagar,,,,VINAY,Nagi,,Regular,360,,,,,,Buff Milk,90,Evening,,1,,,,,,,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,53,,B.Sunita,9000997545, Netaji nagar 1St Street,Bommuru,Nathaji Nagar,,,,VINAY,Nagi,,Regular,"2,700.00",,,,,,Buff Milk,90,Morning,,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Niranjan ,9393996878,,Bommuru,,,,,VINAY,PARK,ONLINE,Pause,0,,,,,,Buff Milk,90,Evening,,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,54,,Prasanna kumar,7989693091, Netaji nagar ,Bommuru,Nathaji Nagar,,,,VINAY,Nagi,,Regular,0,,,,,,Buff Milk,90,Morning,,0.5,0.5,0.5,0.5,0.5,0,0,0,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,55,,Bindhu,8125597797,KOHINOOR PARK B 116,Bommuru,,,,,VINAY,PARK,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,56,,Shoba ,7674010822,kohinoor apartment back Netaji Nagar 3rd streeteeeeee3eeeeeeeeeee3,Bommuru,,,,,VINAY,Nagi,CASH,Regular,-175,,,,,,Buff Milk,90,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,1,0.5,0.5,0.5,0.5,1,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,57,,Sridhar,9951033964,Nethaji nagar 5th street dead end house',Bommuru,Nathaji Nagar,,,,VINAY,Santosh,,Regular,0,,,,,,Buff Milk,90,Evening,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,58,,Hemalatha ,8328134401,5th street 1st floor,Bommuru,Nathaji nagar,,,,VINAY,Nagi,,Regular,0,,,,,,Buff Milk,90,Morning,,1,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0,0,0,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,59,,Mahalakshmi,9052864865,5th street 1st floor,Bommuru,Nathaji nagar,,,,VINAY,Nagi,,Regular,0,,,,,,Buff Milk,90,Morning,,0.5,0.5,0.5,0.5,0.5,0,0,0,0,0,0,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,60,,Lakshmi,8519928484,5th Street,Bommuru,Nathaji nagar,,,,VINAY,Nagi,,Regular,0,,,,,,Buff Milk,90,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0,0,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,61,,Venkata Satyanaryana ,9553418188,10th Street,Bommuru,Nathaji nagar,,,,VINAY,Nagi,,Regular,-35,,,,,,Buff Milk,90,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,62,,Vijaya,6301304779,12th Street,Bommuru,Nathaji nagar,,,,VINAY,Santosh,,Regular,"1,305.00",,,,,,Buff Milk,90,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,62,,K Kumar,7989196488,12th street,Bommuru,Nethaji Nagar,,,,VINAY,Santosh,,Pause,"1,760.00",,,,,,Buff Milk,90,Evening,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,63,,Chanti reddy,8897717757,Sambu Nagar,ILTD,Sambu Nagar,,,,VINAY,OWN,ONLINE,Pause,0,,,,,,Buff Milk,90,Morning,,1,2,2,2,2,0,2,0,0,0,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,64,,Renuka,9030397446,Shambu Nagar 6th street,ILTD,Sambu Nagar,,,,VINAY,Nagi,,Regular,0,,,,,,Buff Milk,90,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,65,,Padma,8639853558,Shambu Nagar 3Rd street,ILTD,Sambu Nagar,,,,VINAY,Nagi,,Regular,935,,,,,,Buff Milk,90,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,1,,Pravallika,9618280791,Velmuri E5301,Hukumpeta,D Mart,,,,VINAYEVENING,OWN,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,1,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5
+2026-03,1,,Tejaswi,6300559010,Velmuri A1409,Hukumpeta,D Mart,,,,VINAYEVENING,OWN,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,1,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,,,,,AVR Paradise 302,,,,,,VINAY,Vinay,ONLINE,Pause,,,,,,,Buff Milk,90,Morning,,0.5,1,0.5,0.5,0.5,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Nandini,7893859721,Rajkumar pakkana new,Bommuru,Ramakrishna Nagar,,,,VINAY,PARK,ONLINE,Pause,600,,,,,,Buff Milk,100,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Durga,97030 54989,Boji Sweets opp.,Bommuru,Venkateswara Nagar,,,,VINAY,Vinay,,Day By Day,45,,,,,,Buff Milk,90,Morning,,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Ashok,7386119079,101 Sri Sai Shivani Nilayam appartment opp. park,,,,,,VINAY,,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Aditya,9908839993,Beside Ira School Corner Building First Floor,Bommuru,Savatri Nagar,,,,VINAY,OWN,ONLINE,Stop,0,,,,,,Buff Milk,100,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Jyothi,9398818311,Ramakrishna Nagar 6th Street,Bommuru,Ramakrishna Nagar,,,,VINAY,Nagi,,Stop,,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Mamatha,9441736277,Boji Sweets opp.,Bommuru,Venkateswara Nagar,,,,VINAY,Geetha,,Stop,,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Ezar Kumar ,9949387773,Church House,Bommuru,Venkateswara Nagar,,,,VINAY,Geetha,,Stop,,,,,,,Buff Milk,90,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Sunitha  ( Tailor),8790394334,4th street,Bommuru,Venkateswara Nagar,,,,VINAY,Santosh,,Stop,,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Ravi,8639913514,Nethaji Nagr 6Th street,Bommuru,Nathaji Nagar,,,,VINAY,Santosh,,Stop,,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Sashi Rao,9052114232,Satish Niliyam Netaji nagar 1St Street,Bommuru,Nathaji Nagar,,,,VINAY,Nagi,,Stop,,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Satyanaryana ,,10th Street,,,,,,VINAY,Nagi,,Stop,,,,,,,Buff Milk,90,,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,P Michael,8985863498,Ambikanagar 3rd Street First House,ILTD,,,,,VINAY,Nagi,,Stop,0,,,,,,Buff Milk,90,Morning,,2.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Mahesh,9397913682,Sai brundhavanam 403,Bommuru,Savatri Nagar,,,,VINAY,PARK,ONLINE,Pause,0,,,,,,Buff Milk,100,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Y sri devi ,9849700425,Boji Sweets opp.,Bommuru,Venkateswara Nagar,,,,VINAY,Vinay,,Day By Day,0,,,,,,Buff Milk,90,Morning,,0.5,0.5,0,0.5,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,V. jagadeesh ,9704578889,AVR paradise 301,Bommuru,Ramakrishna Nagar,,,,VINAY,PARK,ONLINE,Pause,0,,,,,,Buff Milk,90,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Ch. Kumar,9032264436,Sai brundhavanam 303,Bommuru,Savatri Nagar,,,,VINAY,PARK,ONLINE,Pause,350,,,,,,Buff Milk,100,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Anand Rao,9052280999,Boji Sweets opp.,Bommuru,Venkateswara Nagar,,,,VINAY,Santosh,,Pause,90,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,J Padma,9848573518,"Shambu nagar 2nd street, sri sai nilayam ",ILTD,Sambu Nagar,,,,VINAY,Nagi,,Pause,45,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Saryana Krishna ,8555817818,Shambu Nagar 6th street,ILTD,Sambu Nagar,,,,VINAY,Nagi,,Pause,0,,,,,,Buff Milk,90,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Priya,7207201319,11th Street yellow gates 2nd floor,Bommuru,Ramakrishna Nagar,,,,VINAY,Vinay,ONLINE,Pause,0,,,,,,Buff Milk,100,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Chamundeswari,8500504432,Lalith green building GF,Bommuru,Savatri Nagar,,,,VINAY,OWN,,Regular,0,,,,,,Buff Milk,100,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Satyavathi,6300644017,Nethaji Nagr 9th street,Bommuru,,,,,VINAY,Santosh,,Pause,135,,,,,,Buff Milk,90,Evening,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,"N.,Suryanarayana",9704836565,3rd street ,Bommuru,Nathaji nagar,,,,VINAY,Vinay,,Pause,540,,,,,,Buff Milk,90,Evening,,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Priyanka,9347527129,Ambika Nagar 3rd street railway line pakkana,ILTD,,,,,VINAY,Nagi,,Pause,"1,995.00",,,,,,Buff Milk,90,Evening,,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Nagi Reddy,8331933161,Shambu Nagar 5th street,ILTD,,,,,VINAY,Nagi,,Pause,240,,,,,,Buff Milk,90,Evening,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Vijaya,9505448803,Shambu Nagar 6th street,ILTD,,,,,VINAY,Nagi,,Pause,0,,,,,,Buff Milk,90,Evening,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Satyavathi,9949076878,Ambika Nagar 3rd street railway line pakkana,Bommuru,,,,,VINAY,Nagi,,Pause,0,,,,,,Buff Milk,90,Evening,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Raju,9849352952,Bhavya 5th floor,Bommuru,Nathaji nagar,,,,VINAY,Nagi,,Pause,0,,,,,,Buff Milk,90,Evening,,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Sidhu,7032545289,Shambu Nagar 6th street,ILTD,,,,,VINAY,Nagi,,Pause,"1,440.00",,,,,,Buff Milk,90,Evening,,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Brahmanandham ,9908991299,Ramakrishna Nagar 15th Street dead end house,Bommuru,,,,,VINAY,Nagi,,Pause,0,,,,,,Buff Milk,90,Evening,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Parvathi,9491554846,Ramakrishna Nagar 15th Street dead end house,Bommuru,,,,,VINAY,Nagi,,Pause,765,,,,,,Buff Milk,90,Evening,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Vidya,8019880983,Boji Sweets opp.,Bommuru,Venkateswara Nagar,,,,VINAY,Santosh,,Pause,0,,,,,,Buff Milk,90,Evening,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Lavanya,8500553809,Boji Sweets opp.,Bommuru,Venkateswara Nagar,,,,VINAY,Santosh,,Pause,"1,080.00",,,,,,Buff Milk,90,Evening,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Raju garu,7981568778,Sri R.K Residency  S2,Bommuru,,,,,VINAY,OWN,CASH,Pause,0,,,,,,Buff Milk,100,Evening,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Sathish,6281790172,Balajipeta SVS bar Opposite hardware Shop building ,Bommuru,,,,,VINAY,PARK,ONLINE,Pause,-170,,,,,,Buff Milk,90,Evening,,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Lalitha,8978942049,JK Residency 3rd Floor S1 Ramakrishna Nagar 15th Street,Bommuru,,,,,VINAY,Nagi,,Pause,0,,,,,,Buff Milk,90,Evening,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Anil,9491055038,Royal Niliyam 102,Bommuru,,,,,VINAY,Nagi,CASH,Pause,"1,050.00",,,,,,Buff Milk,100,Evening,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Durga prasad ,9640606567,Surabhi royal palace 201,Bommuru,,,,,VINAY,PARK,ONLINE,Pause,0,,,,,,Buff Milk,90,Evening,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Mvv Satyanarayana ,9394761888,Kalyani Cool Drinks Left  Side Savitri Nagar  -   FCI ,,,,,,VINAY,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Rambabu,,,,,,,,VINAY,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,k.srikanth garu,9885633458,1st floor 102,,,,,,VINAY,Ganesh`,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,K.swapna,7207819048,"Sri manikanta heights, 3rd floor(302)",,,,,,VINAY,Ganesh`,CASH,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,K Malathi / Marathi,7995494196,padma niliyam,,,,,,VINAY,Ganesh`,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Ramesh,7981467139,"srikala nilayam,11th street ",,,,,,VINAY,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,v.saikiran,9989116147,Sai brundhavanam 402,,,,,,VINAY,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,k.durga rani,83093638703,"Hanuman Enclave, 2nd floor 201",,,,,,VINAY,Ganesh`,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,G ranu,7378850608,"Sai sindhu enclave,1st  floor(G2)",,,,,,VINAY,Ganesh`,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Jameela malik(304),9949322236,"BHAVYA MEADOWS, 304",,,,,,VINAY,Ganesh`,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Kanuri venkata rao. (501),9848363423,"BHAVYA MEADOWS,5th floor ",,,,,,VINAY,Ganesh`,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Saritha,7780158285,Ground floor,,,,,,VINAY,Ganesh`,,Stop,,,,,,,Buff Milk,99,Morning,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Srinivasrao garu,9490186577,"Kalpana residency,4th floor",,,,,,VINAY,Ganesh`,,Stop,,,,,,,Buff Milk,99,Morning,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,C2,, Raj Enclave,,,,,,VINAY,Venkata Reddy,,Stop,,,,,,,Buff Milk,99,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,GOPI(DAY BY DAY),7032232036,"Sri tripura tower's, 1st Floor-201",,,,,,VINAY,Ganesh`,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Prasad,9562273039,102,,,,,,VINAY,Venkata Reddy,,Stop,,,,,,,Buff Milk,99,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Raju,7337519988,Bessety 203,,,,,,VINAY,Ganesh`,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Kavitha Garu,9493864951,"Beesetty , 4th floor 401",,,,,,VINAY,Ganesh`,,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Bhavani,,Siva parvathi niliyam 3rd floor,,,,,,VINAY,Ganesh`,,Stop,,,,,,,Buff Milk,99,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Sai Kumar ,,Rama Krishna Nagar 13th Lane,,,,,,VINAY,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Radha Krishna,,athithi heights opp Street 1st floor ,,,,,,VINAY,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,S2,8328146127,Srija plaza S2,,,,,,VINAY,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Lakshmi,9441640166,Srija plaza G4,,,,,,VINAY,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Satya PVV ,7013423269,"Sai Brundhavanam Apartments Backside, Savitri Nagar",,,,,,VINAY,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Sri Ram Krishna ,8309712984,"Satyam Residency, Savitri Nagar 504",,,,,,VINAY,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,A/2,,Sri sanjana residency ,,,,,,VINAY,PARK,CASH,Stop,,,,,,,Buff Milk,99,Morning,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,WATCHMAN,,"SREE NIVASAM APPARTMENT,",,,,,,VINAY,PARK,CASH,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,KRISHNA KUMARI ,6305041744,"SREE NIVASAM APPARTMENT,3RD FLOOR",,,,,,VINAY,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Sunil,9393669666,KOHINOOR PARK B 516,,,,,,VINAY,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Reema,9849782064,KOHINOOR PARK B 309,,,,,,VINAY,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,P A R K Reddy,9346712660,KOHINOOR PARK B 310,,,,,,VINAY,PARK,CASH,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Hemaan,9441755547,KOHINOOR PARK B 311,,,,,,VINAY,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,T.vijaya Kumari  (500ml),9492510751,1st floor,,,,,,VINAY,Ganesh`,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Venkatesh ,9502801144,SRI SATYA RESIDENCY  G2,,,,,,VINAY,Sarath,,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Padmavathi ,,SRI SATYA RESIDENCY F4,,,,,,VINAY,Sarath,,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,VVNS RAJU,95573249267,SRI SATYA RESIDENCY S3,,,,,,VINAY,Sarath,,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,BALAMANI,9182665126,"MAITRI PLAZA ,F-2",,,,,,VINAY,Sarath,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Sathish,9182388574,PANTALOONS BACK,,,,,,VINAY,Sarath,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Tilak,7794949979,,,,,,,VINAY,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,c.chinni,9603239022,,,,,,,VINAY,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Srinivas Putta,9676588778,Surabhi Pakkana Brundhavanam Gardens ,,,,,,VINAY,,CASH,Stop,,,,,,,Buff Milk,99,Morning,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Srinivas ,6281711775,,,,,,,VINAY,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,LALITHA ,9390706730,KOHINOOR PARK B 316,,,,,,VINAY,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Saroja,,Sri Tripura towers 203,,,,,,VINAY,Venkata Reddy,CASH,Stop,,,,,,,Buff Milk,99,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Rayudu sarath,9849752175,"13th lane, Ramakrishna Nagar",,,,,,VINAY,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Sanjana Reddy ,9562273039,"Model colony park opposite, Lalitha Nilayam ",,,,,,VINAY,,,Stop,,,,,,,Buff Milk,99,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Harsha,9494953760,"Sri manikanta heights,1st floor ",,,,,,VINAY,Ganesh`,,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Venkata lakshmi,,,,,,,,VINAY,,,Stop,,,,,,,Buff Milk,99,Morning,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,P.sujatha garu,9703030512,"Diamond hills,2nd floor 204",,,,,,VINAY,Ganesh`,,Stop,,,,,,,Buff Milk,99,Morning,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,V.pavani,7997129136,"Savitri tower's ,Watch man",,,,,,VINAY,Ganesh`,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Srikanth,,SRI MANIKANTA HEIGHTS,,,,,,VINAY,,CASH,Stop,,,,,,,Buff Milk,99,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,304,,Bhavya Meadows ,,,,,,VINAY,,CASH,Stop,,,,,,,Buff Milk,99,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,G1,,Srija Plaza G1,,,,,,VINAY,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Manoj ,8106600346,Sri RK  heights G4,,,,,,VINAY,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Evening,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Nivedita,9966335706,KOHINOOR PARK B 418,,,,,,VINAY,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,N.Ravi,6304683570,10th Street yellow gates 2nd floor,,,,,,VINAY,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,SSN Reddy ,9849665359,"Balaji Blossoms ,F3, 2nd floor ",,,,,,VINAY,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Venkateswarao,9441281342,,,,,,,VINAY,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,503,,Vasundhara Enclave ,,,,,,VINAY,,CASH,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Kala,,AVR paradise 102,,,,,,VINAY,,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Gouri,,,,,,,,VINAY,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Nagalakshmi ,,Sri RK Heights G3,,,,,,VINAY,PARK,CASH,Stop,,,,,,,Buff Milk,99,Morning,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,seshagiri rao .p,8121647666,Sri mithra apartment 302 4th floor ,,,,,,VINAY,,CASH,Stop,,,,,,,Buff Milk,99,Morning,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,padma,8008549812,Sri mithra apartment 3rd floor 205,,,,,,VINAY,,CASH,Stop,,,,,,,Buff Milk,99,Morning,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,lakshmi,9701499214,Sri mithra apartment 3rd floor 201,,,,,,VINAY,,CASH,Stop,,,,,,,Buff Milk,99,Morning,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Rajasekhar,9494448785,Db prime 1st floor 104,,,,,,VINAY,,CASH,Stop,,,,,,,Buff Milk,99,Morning,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Krishna ,9885788511,"Sai Nagar, 101- Raja Raja Narendra Block 1st floor ",,,,,,VINAY,Geetha,,Stop,,,,,,,Buff Milk,90,Morning,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Venkateswararao,9000261722,Sambu Nagar,ILTD,Sambu Nagar,,,,VINAY,Vinay,,Irregular,0,,,,,,Buff Milk,90,Morning,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Karthikeya,9908328319,Sambu Nagar 7th Street,ILTD,Sambu Nagar,,,,VINAY,Nagi,,Irregular,0,,,,,,Buff Milk,90,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,1,,Ch Ravi Shankar ,9849135452,Velmuri B2307,Hukumpeta,D Mart,,,,VINAYEVENING,OWN,,Regular,0,,,,,,Buff Milk,100,Morning,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,2,,Rajarajeswari,8500799556,Royal Town A502,Hukumpeta,D Mart,,,,VINAYEVENING,Nagi,,Regular,"1,310.00",,,,,,Buff Milk,90,Morning,,0.5,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,3,,Bhaskar Rao,9502392922,Royal F404,AVVA Road,,,,,VINAYEVENING,Vinay,,Pause,"1,380.00",,,,,,Buff Milk,90,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,3,,Sai Kiran,9849050570,Royal F103,AVVA Road,,,,,VINAYEVENING,OWN,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,3,,MD.Abdul Quadri,6300782575,Royal F207,AVVA Road,,,,,VINAYEVENING,Vinay,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,M Satyanarayana ,9494661360,Royal D503 ,AVVA Road,,,,,VINAYEVENING,OWN,ONLINE,Stop,,,,,,,Buff Milk,90,Evening,,1,0,1,0,1,0,1,0,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,3,,Sireesha,7036925749,Royal F304,AVVA Road,,,,,VINAYEVENING,Vinay,,Regular,0,,,,,,Buff Milk,90,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,3,,Sudheer,9493983694,Royal F402,AVVA Road,,,,,VINAYEVENING,OWN,ONLINE,Regular,"1,260.00",,,,,,Buff Milk,90,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,3,,S Subba Rao,9849477368,ROYAL C103,AVVA Road,,,,,VINAYEVENING,OWN,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,0.5,0.5,0.5,0,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,3,,Bindhu,9640526941,ROYAL C303,AVVA Road,,,,,VINAYEVENING,OWN,ONLINE,Day By Day,"3,390.00",,,,,,Buff Milk,90,Morning,,2,1,2,0,2,0,2,0,2,0,2,0,2,0,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,3,,Ayyappa,9640744449,Velmuri 4104 ,Hukumpeta,D Mart,,,,VINAYEVENING,OWN,ONLINE,Pause,"1,200.00",,,,,,Buff Milk,100,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,3,,Shalini,8499940880,Royal C306,AVVA Road,,,,,VINAYEVENING,OWN,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,2,1.5,1.5,1.5,1.5,1.5,1.5,1,1.5,1,1,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5
+2026-03,3,,R V Rao,9866159313,Royal A202,AVVA Road,,,,,VINAYEVENING,OWN,ONLINE,Regular,"1,035.00",,,,,,Buff Milk,90,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0,0.5,0,0,0.5,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,1,,L KUMARI,9533228888,"Raj enclave, 2nd floor C4",Lalacheruvu,Police Quarters Back Side,,,,VINAYRJY,Ganesh`,CASH,Regular,80,,,,,,Buff Milk,100,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,,,Mahalakshmi ,8885339040,Royal Town A505,Hukumpeta,D Mart,,,,VINAYEVENING,Nagi,,Pause,"1,485.00",,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,6,,Suribabu,8143140635,Current office road ,Bommuru,,,,,VINAYEVENING,PARK,ONLINE,Stop,505,,,,,,Buff Milk,100,Evening,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Lakshmi,8498895138,AVR Paradise 501,Bommuru,,,,,VINAYEVENING,Vinay,,Stop,,,,,,,Buff Milk,90,Evening,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,lakshmi,6300393696,"Prasanthi Nagar, Santhi Apartment (nethaji nagar, )",Bommuru,,,,,VINAYEVENING,Santosh,CASH,Stop,,,,,,,Buff Milk,90,Evening,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Prem,9505068960,"JK Residency falt T1 fourth floor, Ramakrishna NAgar 15th street",Bommuru,,,,,VINAYEVENING,Nagi,,Stop,,,,,,,Buff Milk,90,Evening,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Mamatha,9441736277,Boji Sweets opp.,Bommuru,Venkateswara Nagar,,,,VINAYEVENING,Geetha,,Stop,,,,,,,Buff Milk,90,Evening,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,En murthy,9491434547,Raghavendra Nagar near Karur Vysya Bank,Bommuru,Venkateswara Nagar,,,,VINAYEVENING,Vinay,,Stop,0,,,,,,Buff Milk,90,Evening,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Vijaya ,9494363444,Venkateswara Nilayam 202,Bommuru,,,,,VINAYEVENING,Vinay,,Stop,0,,,,,,Buff Milk,90,Evening,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Veeraveni,9515047885,Venkateswara Nilayam watchmen,Bommuru,,,,,VINAYEVENING,Vinay,,Stop,0,,,,,,Buff Milk,90,Evening,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Chirangevi,9533678935,Royal Town D201,Hukumpeta,D Mart,,,,VINAYEVENING,Nagi,,Stop,0,,,,,,Buff Milk,90,Evening,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,YSR Prasad,9.18E+11,Royal Town D206,Hukumpeta,D Mart,,,,VINAYEVENING,Nagi,,Stop,,,,,,,Buff Milk,90,Evening,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Priyanka ,7207201319,"Ramakrishna Nagar 11th Street, Transformer corner house",Bommuru,,,,,VINAYEVENING,OWN,CASH,Stop,0,,,,,,Buff Milk,100,Evening,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Siva garu ,8919995951,"Swaroop Nagar, sree krishna enclave 402",Lalacheruvu,Police Quarters Back Side,,,,VINAYEVENING,Ganesh`,ONLINE,Stop,0,,,,,,Buff Milk,90,Evening,,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Mariyamma,9666318558,Royal C105,,,,,,VINAYEVENING,OWN,ONLINE,Stop,,,,,,,Buff Milk,90,Evening,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Jaya Lakshmi`,8143144060,Railway memu shed near right 2nd apartment first floor,AVVA Road,,,,,VINAYEVENING,Santosh,,Stop,,,,,,,Buff Milk,90,Evening,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,U Veera Venkata Satyanaryana,9014448599.  &. 6302549147,Beside Kalyani Cool Drinks Savitri Nagar,Bommuru,,,,,VINAYEVENING,Vinay,,Stop,5,,,,,,Buff Milk,90,Evening,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Bhargavi,9640946326,Velmuri 4501,,,,,,VINAYEVENING,OWN,ONLINE,Stop,,,,,,,Buff Milk,89,Evening,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,T Visalakshi Garu,9000909770,"R K towers , 3rd floor s8",,,,,,VINAYEVENING,Ganesh`,ONLINE,Stop,,,,,,,Buff Milk,99,Evening,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,D.pavan kumar,8886034444,"Diamond Hills,3rd floor 304",,,,,,VINAYEVENING,Ganesh`,,Stop,,,,,,,Buff Milk,99,Evening,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,lakshman rao,9553661155,,,,,,,VINAYEVENING,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Evening,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,VARMA,9491969009,"Prakash nagar, 3rd Street",,,,,,VINAYEVENING,Ganesh`,,Stop,,,,,,,Buff Milk,99,Evening,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,d4,,"Raj enclave, d4",,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Sk basha,9849222379,Lalithamba S3,,,,,,VINAYEVENING,Ganesh`,ONLINE,Stop,,,,,,,Buff Milk,99,Evening,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Nikita ,7799526124,G1 JK residency,,,,,,VINAYEVENING,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Evening,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Sudheer,9948469819,ROYALC 203,,,,,,VINAYEVENING,OWN,ONLINE,Stop,,,,,,,Buff Milk,99,Evening,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Nagamani,,,,,,,,VINAYEVENING,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Evening,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,F308,,Royal F308,,,,,,VINAYEVENING,OWN,ONLINE,Stop,,,,,,,Buff Milk,99,Evening,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,F101,,Royal F101,,,,,,VINAYEVENING,OWN,ONLINE,Stop,,,,,,,Buff Milk,99,Evening,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,E503,,Royal E503,,,,,,VINAYEVENING,OWN,ONLINE,Stop,,,,,,,Buff Milk,99,Evening,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Damodhar,9618888484,Velmuri 4505,,,,,,VINAYEVENING,OWN,ONLINE,Stop,,,,,,,Buff Milk,99,Evening,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Jyothi,7780642199,Rajkumar pakkana 3rd portion,,,,,,VINAYEVENING,PARK,ONLINE,Stop,,,,,,,Buff Milk,98,Evening,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,P.Ramam,9949328421,Sri Sai surya sadan 101,,,,,,VINAYEVENING,,ONLINE,Stop,,,,,,,Buff Milk,99,Evening,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Lakshmi,6300454858,Db prime 2nd floor 203,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Neha,8414887172,,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Naga Apparao,9676803560,Sri Sai Shivani nilayam  503,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Sai,9985352679,Balaji Hills G5( Shifted from Sri RK Heights T3 4th floor ),,,,,,VINAYEVENING,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Evening,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Nalam babi Raju,9849323763,Sri mithra apartment 1St floor loor G5,,,,,,VINAYEVENING,,ONLINE,Stop,,,,,,,Buff Milk,99,Evening,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Prasanna Jyothi  alias new trail in evening list),6300899387,"Ramakrishna Nagar, 10th Street ",,,,,,VINAYEVENING,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Evening,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,T3,,Balaji Avenue T3,,,,,,VINAYEVENING,,ONLINE,Stop,,,,,,,Buff Milk,99,Evening,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,santhosh,6303606548,Sai sudha enclave T1 ,,,,,,VINAYEVENING,,ONLINE,Stop,,,,,,,Buff Milk,99,Evening,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,D4107,,Velmuri  D107,,,,,,VINAYEVENING,PARK,CASH,Stop,,,,,,,Buff Milk,99,Evening,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,102,,Brundhavanam Garden ,,,,,,VINAYEVENING,,ONLINE,Stop,,,,,,,Buff Milk,99,Evening,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,D4203,,Velmuri  D4203,,,,,,VINAYEVENING,PARK,CASH,Stop,,,,,,,Buff Milk,99,Evening,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,A. SuryaKantham,,Ira School road,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,P. Prasad ,,Ira School road,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Prasad Kn,,Ira School road,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Venkateswarao ,,Kk Adds,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,101,,Balaji Towers ,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Bharani,,Babulu Street ,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Subba Lakshmi ,,Babulu Street ,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Vasantha,,Babulu Street ,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Kamal,,Babulu Street ,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Venkateswara Residency  101,,Venkateswara Residency  first floor 101,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Venkateswara Residency  102,,Venkateswara Residency first floor 102,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Sangeetha,,,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,301,,Vasundhara Enclave 301,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,kondanna president,9440800344,Sai sudha enclave S2,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,swaminath,7702772233,Sai sudha enclave F1,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Prasanth,9341419658,Sai sudha enclave  F2,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,lilly,9885047721,Sai sudha enclave F3,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Mahesh,9885622990,Sai sudha enclave G2,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Watchman durgarao,9000958895,Sai sudha enclave,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Vijayalakshmi,9866198556,Friends Flora 2nd floor ,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Nithin,6302836563,Friends Flora 2nd floor ,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,buchibabu,9849192294,Sri mithra apartment 5th floor 404,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Dasari srinivas Rao,9059289889,Sri mithra apartment 4th floor 203,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Mounika,9182296660,Sri mithra apartment 4th floor 202,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Jagadeesh,9014807595,Sri mithra apartment 4th floor 101,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Dhanalakshmi,8341467396,Sri mithra apartment 4th floor 101,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,yaswanth,6302530229,Sri mithra apartment 4th floor 103,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Srinivasulu,9704931663,Balaji Blossoms G1,,,,,,VINAYEVENING,PARK,ONLINE,Stop,,,,,,,Buff Milk,99,Evening,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,204,,Bhavya elite 204,,,,,,VINAYEVENING,,ONLINE,Stop,,,,,,,Buff Milk,99,Evening,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Prabhakar reddy M,,Sri Sai surya sadan 201,,,,,,VINAYEVENING,,ONLINE,Stop,,,,,,,Buff Milk,99,Evening,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Bharathi,9849249347,Ahalya towers 4th floor steps left side,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Ashok,6300453551,Ahalya towers 1st floor  front flat,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Satyanarayana,9948403699,Sri Sai surya sadan 301,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,k.balaji,6304867393,Sri mithra apartment 1St floor loor G3,,,,,,VINAYEVENING,,ONLINE,Stop,,,,,,,Buff Milk,99,Evening,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,chaitanya,6302134585,Gayatri towers F1,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,F2,,Gayatri towers F2,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Ramarao,,royal nilayam 1st floor ,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Anilkumar,9030607767,royal nilayam 4th floor ,,,,,,VINAYEVENING,,CASH,Stop,,,,,,,Buff Milk,99,Evening,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,2,,Bhuvana,7396481736,"Sri tripura tower's, 3rd Floor-403",Lalacheruvu,Police Quarters Back Side,,,,VINAYRJY,Vinay,,Day By Day,0,,,,,,Buff Milk,90,Morning,,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0
+2026-03,,,Satyanarayana,9440456585,",Asish plaza,tilak road,flat no a-4, first floor",Tilak Road,,,,,VINAYEVENING,Geetha,,Stop,,,,,,,Buff Milk,90,Evening,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,3,,Srinivasa rao,8374160642,Tripura enclave,Swaroopa nagar,,,,,VINAYRJY,Nagi,,Regular,0,,,,,,Buff Milk,75,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,,,Nanisumana,9347618750,Sai sudha enclave G3,,,,,,VINAYEVENING,,ONLINE,Stop,,,,,,,Buff Milk,99,Evening,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,4,,K Surya (Panthulu),9440853644,swaroop nagar tirumala heights s3 3rd floor ,Lalacheruvu,Police quarters Back side,,,,VINAYRJY,Santosh,CASH,Regular,0,,,,,,Buff Milk,90,Morning,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,5,,Lalitha,9492705970,Kalpana Residency  s1 3rd floor,,,,,,VINAYRJY,Geetha,,Day By Day,,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,0.5,0.5,0.5,0.5,0.5,0.5,0,1,1,0.5,1,0.5,1,0.5,1,0.5,1,0.5,1,0.5,1,0.5,1,0.5,1
+2026-03,6,,Bharat Reddy ,9989584999,Kalpana Residency  f1 2nd floor,,,,,,VINAYRJY,Geetha,,Regular,,,,,,,Buff Milk,90,Morning,,1,,,,,,,,,,,0.5,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,7,,Krishnaveni,,Sri sai residency,,,,,,VINAYRJY,Nagi,,Regular,,,,,,,Buff Milk,75,Morning,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,8,,Sudha aruna,7989877427,Tarak plaza S2,Swaroopa nagar,,,,,VINAYRJY,Nagi,,Regular,0,,,,,,Buff Milk,75,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,1,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,9,,Prasad,9059921039,Srinivasam appartment 202,,,,,,VINAYRJY,Nagi,,Regular,,,,,,,Buff Milk,,Morning,,,0.5,1,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,11,,Rambabu,8885451455,srinivasa apartment pakka site watchmen,,,,,,VINAYRJY,Santosh,,Regular,0,,,,,,Buff Milk,75,Morning,,1,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,12,,Ramakrishna ,9701307536,Housing board near arch vari veedhi ,,,,,,VINAYRJY,Santosh,,Regular,562.5,,,,,,Buff Milk,,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,8.1,,watch man ,9491528092,srinivasa apartment,,,,,,VINAYRJY,Santosh,,Regular,,,,,,,Buff Milk,75,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,13,,Aruna,9533973888,Ambedkar park street,,,,,,VINAYRJY,Santosh,,Regular,0,,,,,,Buff Milk,75,Morning,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,14,,Saralladevi,7386468996,Ambedkar park street,,,,,,VINAYRJY,Santosh,,Regular,0,,,,,,Buff Milk,75,Morning,,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,15,,Siva prasad,9553333741, Ambedkar park street 2nd left,,,,,,VINAYRJY,Santosh,,Regular,-412.5,,,,,,Buff Milk,75,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,1,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,16,,G.Swaroopa,9492293806,housing board ,Lalacheruvu,Housing Board,,,,VINAYRJY,Geetha,,Regular,"2,115.00",,,,,,Buff Milk,90,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,17,,M Subramanyam,9032405369,housing board ,Lalacheruvu,Housing Board,,,,VINAYRJY,Geetha,,Regular,0,,,,,,Buff Milk,90,Morning,,0.5,1,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,1,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,18,,PS murty,9848461004,,,,,,,VINAYRJY,Santosh,,Regular,0,,,,,,Buff Milk,75,Morning,,1.5,1.5,1.5,1.5,1.5,1.5,1.5,2,1.5,2,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5
+2026-03,19,,PS murty opp.,,,,,,,,VINAYRJY,Santosh,,Regular,,,,,,,Buff Milk,75,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,20,,G.surya prakash,9954909529,housing board ,Lalacheruvu,Housing Board,,,,VINAYRJY,Santosh,,Regular,0,,,,,,Buff Milk,90,Morning,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,21,,Venkata Rao,8019296568,housing board ,Lalacheruvu,Housing Board,,,,VINAYRJY,Geetha,,Day By Day,0,,,,,,Buff Milk,90,Morning,,0.5,0,0,0,0,1,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,22,,Subrahmanyam,9441497009,Housing Board reddy kottu near,,,,,,VINAYRJY,Santosh,,Regular,0,,,,,,Buff Milk,75,Morning,,0.5,0.5,0.5,0.5,1,0.5,0.5,0.5,0.5,1,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,23,,Pravallika ,8143615282,Housing board reddy kottu backside,,,,,,VINAYRJY,Santosh,,Regular,0,,,,,,Buff Milk,75,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,24,,Kumari akka ,,,Lalacheruvu,Housing Board,,,,VINAYRJY,OWN,CASH,Regular,,,,,,,Buff Milk,70,Morning,,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2
+2026-03,25,,Rojarani,8317556848,housing board ,Lalacheruvu,Housing Board,,,,VINAYRJY,Nagi,,Day By Day,-40,,,,,,Buff Milk,90,Morning,,0.5,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5,0,0.5
+2026-03,26,,D Tulasi,7075093215,RR mart near street spinning mill colony  ,,,,,,VINAYRJY,Rudresh,,Regular,,,,,,,Buff Milk,75,Morning,,1,,,,,1,1,1,0.5,1,1,0.5,1,0.5,1,0.5,1,0.5,1,0.5,1,0.5,1,0.5,1,0.5,1,0.5,1,0.5,1,0.5
+2026-03,27,,Bhavya,9493667654,tirumala residency B1 backside glow garden,Lalacheruvu,Housing Board,,,,VINAYRJY,Geetha,,Regular,0,,,,,,Buff Milk,90,Morning,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,28,,Annapurna garu,9908768866,"Sri manikanta heights,Ground floor",Lalacheruvu,Glow garden,,,,VINAYRJY,Ganesh`,ONLINE,Regular,0,,,,,,Buff Milk,90,Morning,,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,29,,Pramod,7892410503,Ayodha Arcade 502,Lalacheruvu,Glow garden,,,,VINAYRJY,OWN,,Regular,,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,,,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5
+2026-03,30,,Palavi garu,9100448447,"Sai sindhu enclave,1st  floor(G3)",Lalacheruvu,Glow garden,,,,VINAYRJY,Ganesh`,ONLINE,Day By Day,0,,,,,,Buff Milk,100,Morning,,0.5,1,0.5,1,0.5,1,0.5,1,0.5,1,0.5,1,0.5,1,0.5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,31,,Priyanka,9347707243,Sai sindhu enclave S2,Lalacheruvu,Glow garden,,,,VINAYRJY,Ganesh`,ONLINE,Day By Day,0,,,,,,Buff Milk,100,Morning,,0.5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,32,,Geethanjali,6301109423,Bhavya meadows 104,Lalacheruvu,Glow garden,,,,VINAYRJY,Ganesh`,ONLINE,Irregular,0,,,,,,Buff Milk,100,Morning,,0.5,0,0,0,0,0,0,0.5,0,0,0,0,0,0,0,0.5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,33,,Akash,7780499053,"kia showroom Street,mb gold apartment ",Lalacheruvu,Glow garden,,,,VINAYRJY,Geetha,ONLINE,Regular,,,,,,,Buff Milk,90,Morning,,0.5,0,1,0.5,0.5,0.5,1,1,1,1,1,1,1,0,0,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+2026-03,,,Rubiya bhegam,7893047096,Dhanush enclave G2,Swaroopa nagar,,,,,VINAYRJY,Nagi,,Regular,200,,,,,,Buff Milk,75,Morning,,0.5,0.5,0.5,0.5,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,PS murty beside,,,,,,,,VINAYRJY,Rudresh,,Stop,,,,,,,Buff Milk,75,Morning,,0.5,,0,0.5,0.5,0.5,0.5,0,0.5,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Anantha Lakshmi S,,RR mart near street spinning mill colony  ,,,,,,VINAYRJY,Nagi,,Pause,,,,,,,Buff Milk,75,Morning,,,0.5,0.5,0.5,1,0.5,0.5,0,0.5,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Sudharani,,"K.L.M shopping Mall Park Street 
+Radha Krishna nilayam apartments 
+First floor ",,,,,,RUDRESH,Sarath,,Stop,,,,,,,Buff Milk,99,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Chandu,9505564316,"Shyamala Nagar 2nd Street 
+SvB Homes,Ground floor 
+Watchmen",,,,,,RUDRESH,Sarath,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Gurunath,9133826166,"Abhi complex 
+First floor(f-1)",,,,,,RUDRESH,Sarath,,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Mohan,9642702239,"R.k Towers
+First floor(F-3)",,,,,,RUDRESH,Sarath,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Sirisha,9581729777,"Coconut juice pakka Street 
+Vijay diwakar residency 
+Ground floor (G-2)",,,,,,RUDRESH,Sarath,,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Chandrakala,8897433357,"Coconut juice pakka Street 
+Vijay diwakar residency,Second floor,(s-1)",,,,,,RUDRESH,Sarath,,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Durga,9666655494,"Bharat margin site front street v.L  puram 
+First floor",,,,,,RUDRESH,Sarath,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,P. suryanarayana ,7382434666,First floor right side Balaji video,,,,,,RUDRESH,Sarath,,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,DEVI PRASAD,9989074433,"Jaysri gardens 1st street,Surya appartment",,,,,,RUDRESH,Sarath,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Hima Bindu ,9390993035,Bakeway pakka Street ,,,,,,RUDRESH,Sarath,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Lavanya,9381380326,"Bharat margin site front street v.L  puram 
+First floor",,,,,,RUDRESH,Sarath,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,VENKATA LAKSHMI,9908735538,PANTALOONS BACK,,,,,,RUDRESH,Sarath,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Lakshmi,8333839314,Enchanted cafe beside,Jn Road,,,,,RUDRESH,Geetha,,Stop,,,,,,,Buff Milk,93,Morning,,0.75,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,B usha Rani,7780524521,Lakshmi Apartment F5 first Floor,Tilak Road,,,,,RUDRESH,Geetha,,Stop,,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Parthasarathi,9059833334,Jayasri gardens 5th Street ,JN ROAD ,,,,,RUDRESH,Geetha,,Stop,,,,,,,Buff Milk,90,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Jaya,9030997000,Jayasri gardens 4th Street ,JN ROAD ,,,,,RUDRESH,Geetha,,Stop,,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,LILLY,9550001946,,Jampeta,,,,,RUDRESH,OWN,,Regular,0,,,,,,Buff Milk,70,Morning,,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Nagamani,9492780248,"Chinna Mosque Road, Reddygari Shop street, housing board ",Lalacheruvu,Housing Board,,,,VINAYRJY,Geetha,,Stop,,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Yvs Kiran,9059450345,Savitri towers 402,Lalacheruvu,Glow garden,,,,VINAYRJY,Ganesh`,CASH,Stop,0,,,,,,Buff Milk,100,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,R Satyanarayana,8500653610,103 Sri Sai Shivani Nilayam appartment opp. park,,,,,,VINAYRJY,,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Ravi Nayak,9177854989,"a Block 305, Harivillu , Sai Nagar Morampudi",Morampudi,Sai Nagar,,,,VINAYRJY,Geetha,,Stop,0,,,,,,Buff Milk,90,Morning,,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Rajeswari,9666784880,"Bhavya jail house ,housing board ",Lalacheruvu,Housing Board,,,,VINAYRJY,Geetha,,Stop,,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Satyavathi,9154248119,housing board ,Lalacheruvu,Housing Board,,,,VINAYRJY,Geetha,,Stop,,,,,,,Buff Milk,90,Evening,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Trimurthulu,9949101408,housing board ,Lalacheruvu,Housing Board,,,,VINAYRJY,Geetha,,Stop,0,,,,,,Buff Milk,90,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Vijaya,9703735371,housing board ,Lalacheruvu,Housing Board,,,,VINAYRJY,Geetha,,Stop,,,,,,,Buff Milk,90,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Veerabhadra rao ,9490799048,housing board ,Lalacheruvu,Housing Board,,,,VINAYRJY,Geetha,,Stop,0,,,,,,Buff Milk,90,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,GAYATRI GARU,9347076577,"Sai Akshaya dham,Ground floor",Lalacheruvu,Police Quarters Back Side,,,,VINAYRJY,Ganesh`,ONLINE,Stop,,,,,,,Buff Milk,90,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Sharif ,9505867474,lalacheruvu sbi bank Street union Bank pakkana,lalacheruvu ,,,,,VINAYRJY,Geetha,ONLINE,Stop,0,,,,,,Buff Milk,90,Morning,,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Megha,8179659938,RR mart near street spinning mill colony individual house first floor ,,,,,,VINAYRJY,Nagi,,Stop,,,,,,,Buff Milk,75,Morning,,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Mohini,8374834341,housing board ,Lalacheruvu,Housing Board,,,,VINAYRJY,Geetha,,Stop,,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,R.satyanarayana,9440395608,housing board ,Lalacheruvu,Housing Board,,,,VINAYRJY,Geetha,,Pause,360,,,,,,Buff Milk,90,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Kamal ,7780196699,Brk tower H1 lalacheruvu ,Lalacheruvu,padmavathi nagar,,,,VINAYRJY,Geetha,,Pause,135,,,,,,Buff Milk,90,Morning,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Kumari ,"8897920883 , 8297703382",Doctor clinic,Lalacheruvu,Police Quarters Back Side,,,,VINAYRJY,Ganesh`,ONLINE,Pause,490,,,,,,Buff Milk,100,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Srivalli.,9848581273,housing board spinning mill colony ,lalacheruvu,Housing board ,,,,VINAYRJY,Geetha,,Pause,0,,,,,,Buff Milk,90,Morning,,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,Bharathi,8309139812,,,,,,,VINAYRJY,,CASH,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Sai kumari ,9059477622,"Swaroop Nagar, sree krishna enclave 302",Lalacheruvu,Police Quarters Back Side,,,,VINAYRJY,Ganesh`,ONLINE,Pause,0,,,,,,Buff Milk,100,Evening,,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-03,,,K. Lakshmi,9177735705-9704794557,"Bakeway pakka Street,Tilak road right side 3rd Street",Tilak Road,,,,,VINAYRJY,Sarath,ONLINE,Stop,,,,,,,Buff Milk,100,Morning,,2,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Maheshwari ,8522984399,MN paradise 5th floor 501,Lalacheruvu,Glow garden,,,,VINAYRJY,Ganesh`,ONLINE,Pause,0,,,,,,Buff Milk,100,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Vijaya Kumari,9912708025,,Lalacheruvu,Glow garden,,,,VINAYRJY,Ganesh`,ONLINE,Pause,0,,,,,,Buff Milk,100,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,K Mahendra Varma/ Kasi Ratnam Karri,7893989113,"Lorven heights,103",AVA Road,Narayanapuram,,,,VRTDL,Ganesh`,ONLINE,Stop,,,,,,,Buff Milk,100,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,sridevi,9866876839,opp.RTO SBI ATM building ,Central Jail road,Opp. RTO,,,,VRTDL,Ganesh`,CASH,Stop,0,,,,,,Buff Milk,100,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,M Ramesh,9989996671,ctri gate near atm opp.,,,,,,VRTDL,,,Stop,,,,,,,Buff Milk,98,Morning,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,M.raghava ,7702669664,,,,,,,VRTDL,Ganesh`,ONLINE,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Swami M ,9848314789,"Sivam Enclave, 2nd floor F3, Kumari Theatre ",,,,,,VRTDL,,CASH,Stop,,,,,,,Buff Milk,99,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,M.kondal rao (1L),9705872473,Ground floor ,,,,,,VRTDL,Ganesh`,CASH,Stop,,,,,,,Buff Milk,99,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Prakash ,9063261909,Heritage A2,AVA Road,Sai Durga Nagar,,,,VRTDL,Sarath,ONLINE,Stop,0,,,,,,Buff Milk,100,Morning,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Sree Ram,9581098989,"Anjana arcade, 1st floor ",Lalacheruvu,Glow garden,,,,VINAYRJY,Ganesh`,ONLINE,Pause,0,,,,,,Buff Milk,100,Morning,,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2026-03,,,Chaitu ,9000890442,,Morampudi,Gadhalamma Gudi,,,,VINAYRJY,OWN,,Regular,0,,,,,,Buff Milk,100,Morning,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0

@@ -36,7 +36,10 @@ async function run() {
     const payload = JSON.parse(input || '{}');
     const client = new Client({
         connectionString: payload.connectionString,
-        ssl: { rejectUnauthorized: Boolean(payload.sslRejectUnauthorized) }
+        ssl: { rejectUnauthorized: Boolean(payload.sslRejectUnauthorized) },
+        family: Math.max(0, Number(process.env.PG_FAMILY || payload.family || 4)),
+        keepAlive: true,
+        connectionTimeoutMillis: Math.max(1000, Number(process.env.PG_CONNECT_TIMEOUT_MS || payload.connectionTimeoutMillis || 10000))
     });
 
     try {

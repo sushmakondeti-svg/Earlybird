@@ -1,0 +1,73 @@
+2026-03-11 11:57:18,664 DEBUG    root            Loaded Command Group: ['gcloud', 'run']
+2026-03-11 11:57:18,861 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'services']
+2026-03-11 11:57:18,931 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'services', 'update_traffic']
+2026-03-11 11:57:18,934 DEBUG    root            Running [gcloud.run.services.update-traffic] with arguments: [--platform: "managed", --project: "earlybird-df5af", --region: "us-central1", --to-revisions: "OrderedDict({'earlybird-api-00060-s7p': 100})", SERVICE: "earlybird-api"]
+2026-03-11 11:57:19,019 DEBUG    root            Failed to check metadata server: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-03-11 11:57:19,020 DEBUG    root            On GCE from server: False
+2026-03-11 11:57:19,023 DEBUG    root            On GCE from memory cache: False
+2026-03-11 11:57:19,066 DEBUG    root            On GCE from memory cache: False
+2026-03-11 11:57:19,106 INFO     ___FILE_ONLY___ Updating traffic...
+2026-03-11 11:57:19,110 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): us-central1-run.googleapis.com:443
+2026-03-11 11:57:20,749 DEBUG    urllib3.connectionpool https://us-central1-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/services/earlybird-api?alt=json HTTP/1.1" 200 None
+2026-03-11 11:57:22,298 DEBUG    urllib3.connectionpool https://us-central1-run.googleapis.com:443 "PUT /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/services/earlybird-api?alt=json HTTP/1.1" 403 None
+2026-03-11 11:57:23,880 DEBUG    urllib3.connectionpool https://us-central1-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/services/earlybird-api?alt=json HTTP/1.1" 200 None
+2026-03-11 11:57:23,885 DEBUG    root            Chosen display Format:traffic
+2026-03-11 11:57:23,885 INFO     root            Display format: "traffic"
+2026-03-11 11:57:23,896 INFO     ___FILE_ONLY___ URL: https://earlybird-api-rtllw6xbda-uc.a.run.app
+
+2026-03-11 11:57:23,900 INFO     ___FILE_ONLY___ Traffic:
+
+2026-03-11 11:57:23,904 INFO     ___FILE_ONLY___   100% LATEST (currently earlybird-api-00065-g78)
+
+2026-03-11 11:57:23,906 DEBUG    root            (gcloud.run.services.update-traffic) PERMISSION_DENIED: Permission 'run.services.update' denied on resource 'namespaces/earlybird-df5af/services/earlybird-api' (or resource may not exist). This command is authenticated as firebase-adminsdk-fbsvc@earlybird-df5af.iam.gserviceaccount.com which is the active account specified by the [core/account] property.
+Traceback (most recent call last):
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\cli.py", line 944, in Execute
+    resources = calliope_command.Run(cli=self, args=args)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\backend.py", line 960, in Run
+    resources = command_instance.Run(args)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\surface\run\services\update_traffic.py", line 151, in Run
+    serv = client.UpdateTraffic(
+        service_ref,
+    ...<4 lines>...
+        self.ReleaseTrack(),
+    )
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\command_lib\run\serverless_operations.py", line 722, in UpdateTraffic
+    updated_serv = self._UpdateOrCreateService(
+        service_ref, config_changes, False, serv
+    )
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\command_lib\run\serverless_operations.py", line 689, in _UpdateOrCreateService
+    exceptions.reraise(e)
+    ~~~~~~~~~~~~~~~~~~^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\exceptions.py", line 149, in reraise
+    six.reraise(type(exc_value), exc_value, tb)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\six\__init__.py", line 719, in reraise
+    raise value
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\command_lib\run\serverless_operations.py", line 620, in _UpdateOrCreateService
+    updated = self._client.namespaces_services.ReplaceService(
+        serv_update_req
+    )
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\generated_clients\apis\run\v1\run_v1_client.py", line 1032, in ReplaceService
+    return self._RunMethod(
+           ~~~~~~~~~~~~~~~^
+        config, request, global_params=global_params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\apitools\base\py\base_api.py", line 746, in _RunMethod
+    return self.ProcessHttpResponse(method_config, http_response, request)
+           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\apitools\base\py\base_api.py", line 752, in ProcessHttpResponse
+    self.__ProcessHttpResponse(method_config, http_response, request))
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\apitools\base\py\base_api.py", line 612, in __ProcessHttpResponse
+    raise exceptions.HttpError.FromResponse(
+        http_response, method_config=method_config, request=request)
+apitools.base.py.exceptions.HttpForbiddenError: HttpError accessing <https://us-central1-run.googleapis.com/apis/serving.knative.dev/v1/namespaces/earlybird-df5af/services/earlybird-api?alt=json>: response: <{'vary': 'Origin, X-Origin, Referer', 'content-type': 'application/json; charset=UTF-8', 'content-encoding': 'gzip', 'date': 'Wed, 11 Mar 2026 06:27:21 GMT', 'server': 'ESF', 'x-xss-protection': '0', 'x-frame-options': 'SAMEORIGIN', 'x-content-type-options': 'nosniff', 'alt-svc': 'h3=":443"; ma=2592000,h3-29=":443"; ma=2592000', 'transfer-encoding': 'chunked', 'status': 403}>, content <{
+  "error": {
+    "code": 403,
+    "message": "Permission 'run.services.update' denied on resource 'namespaces/earlybird-df5af/services/earlybird-api' (or resource may not exist).",
+    "status": "PERMISSION_DENIED"
+  }
+}
+>
+2026-03-11 11:57:23,936 ERROR    root            (gcloud.run.services.update-traffic) PERMISSION_DENIED: Permission 'run.services.update' denied on resource 'namespaces/earlybird-df5af/services/earlybird-api' (or resource may not exist). This command is authenticated as firebase-adminsdk-fbsvc@earlybird-df5af.iam.gserviceaccount.com which is the active account specified by the [core/account] property.
+2026-03-11 11:57:23,951 DEBUG    root            Metrics reporting process started...

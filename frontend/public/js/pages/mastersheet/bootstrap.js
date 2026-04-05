@@ -51,6 +51,18 @@
         if (monthCtrlAuditLimit && !monthCtrlAuditLimit.value) monthCtrlAuditLimit.value = '500';
     }
 
+    function normalizeRole(role) {
+        return String(role || '')
+            .trim()
+            .toUpperCase()
+            .replace(/[\\s-]+/g, '_');
+    }
+
+    function isDeliveryRole(role) {
+        const normalized = normalizeRole(role);
+        return normalized === 'DELIVERY' || normalized === 'DELIVERY_BOY';
+    }
+
     function applyUsers(users, options) {
         const opts = options || {};
         const state = opts.state || null;
@@ -74,9 +86,9 @@
         list.forEach(function (user) {
             const email = String(user && user.email || '');
             const name = escText(user && (user.name || user.email) || '', escFn);
-            const role = String(user && user.role || '').toUpperCase();
+            const role = normalizeRole(user && user.role || '');
 
-            if (role === 'DELIVERY') {
+            if (isDeliveryRole(role)) {
                 const deliveryOpt = '<option value="' + email + '">' + name + '</option>';
                 if (selectors.dboySel) selectors.dboySel.innerHTML += deliveryOpt;
                 if (selectors.ncDboy) selectors.ncDboy.innerHTML += deliveryOpt;
@@ -93,7 +105,7 @@
             if (selectors.reqMarketingFilter && role === 'MARKETING') {
                 selectors.reqMarketingFilter.innerHTML += '<option value="' + email + '">' + name + '</option>';
             }
-            if (selectors.cmBonusUser && (role === 'MARKETING' || role === 'DELIVERY')) {
+            if (selectors.cmBonusUser && (role === 'MARKETING' || isDeliveryRole(role))) {
                 selectors.cmBonusUser.innerHTML += '<option value="' + email + '">' + name + ' (' + role + ')</option>';
             }
         });
@@ -181,3 +193,4 @@
         wireTabs: wireTabs
     };
 })();
+

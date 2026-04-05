@@ -1,0 +1,54 @@
+    async function queueActionRequest(req, preview, action, requestId, linkedRequestId) {
+        const intent = String(action && action.intent || '').toUpperCase();
+        if (!intent) return null;
+        const selectedCustomerId = String(action.selectedCustomerId || preview.selectedCustomerId || '').trim();
+        const customerPk = await resolveScopedCustomerPk(req, selectedCustomerId);
+        const detailsPayload = buildQueuedActionDetails(action, preview, linkedRequestId || '');
+        const metaPayload = JSON.stringify({
+            source: 'OPS_CHAT',
+            requestedBy: req.user?.email || 'system',
+            requestedRole: req.user?.role || 'UNKNOWN',
+            correlationId: req.correlationId || null,
+            customerId: selectedCustomerId || null,
+            customerName: preview.selectedCustomer ? preview.selectedCustomer.name : '',
+            areaId: preview.selectedCustomer ? preview.selectedCustomer.areaId : (preview.area ? preview.area.areaId : ''),
+            deliveryUserId: preview.selectedCustomer ? preview.selectedCustomer.deliveryUserId : '',
+            marketingBy: preview.selectedCustomer ? preview.selectedCustomer.marketingBy : '',
+            productId: action.product ? action.product.productId : (action.onboarding ? action.onboarding.productId : ''),
+            linkedRequestId: linkedRequestId || ''
+        });
+        if (isQueuedChangeRequestIntent(intent)) {
+            await db.runAsync(
+                "INSERT INTO change_requests (request_id, customer_id, type, effective_date, details, status, created_by, note, meta_json, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'PENDING', ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
+                [
+                    requestId,
+                    customerPk,
+                    intent,
+                    action.startDate || null,
+                    JSON.stringify(detailsPayload),
+                    req.user?.email || 'system',
+                    action.summary,
+                    metaPayload
+                ]
+            );
+        } else {
+            await db.runAsync(
+                "INSERT INTO requests (request_id, customer_id, type, details, status, created_by, note, meta_json, created_at, updated_at) VALUES (?, ?, ?, ?, 'PENDING', ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
+                [
+                    requestId,
+                    customerPk,
+                    intent,
+                    JSON.stringify(detailsPayload),
+                    req.user?.email || 'system',
+                    action.summary,
+                    metaPayload
+                ]
+            );
+        }
+        return requestId;
+    }
+
+    async function queueAdditionalActionRequest(req, preview, action, requestSeed, actionIndex, customerPk, selectedCustomerId, requestId) {
+        const queuedActionId = 'CHAT' + requestSeed + 'A' + String(actionIndex + 1);
+        return queueActionRequest(req, preview, action, queuedActionId, requestId);
+    }

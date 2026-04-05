@@ -1,0 +1,122 @@
+2026-03-11 12:09:58,062 DEBUG    root            Loaded Command Group: ['gcloud', 'run']
+2026-03-11 12:09:58,249 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'services']
+2026-03-11 12:09:58,320 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'services', 'describe']
+2026-03-11 12:09:58,323 DEBUG    root            Running [gcloud.run.services.describe] with arguments: [--format: "json(spec.template.spec.containers[0].env,status.traffic)", --project: "earlybird-df5af", --region: "us-central1", SERVICE: "earlybird-api"]
+2026-03-11 12:09:58,323 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:09:58,325 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:09:58,368 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:09:58,407 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): us-central1-run.googleapis.com:443
+2026-03-11 12:10:00,083 DEBUG    urllib3.connectionpool https://us-central1-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/services/earlybird-api?alt=json HTTP/1.1" 200 None
+2026-03-11 12:10:00,091 DEBUG    root            Chosen display Format:service json(spec.template.spec.containers[0].env,status.traffic)
+2026-03-11 12:10:00,091 INFO     root            Display format: "service json(spec.template.spec.containers[0].env,status.traffic)"
+2026-03-11 12:10:00,126 INFO     ___FILE_ONLY___ {
+  "spec": {
+    "template": {
+      "spec": {
+        "containers": [
+          {
+            "env": [
+              {
+                "name": "USE_POSTGRES",
+                "value": "true"
+              },
+              {
+                "name": "DATABASE_URL",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "key": "latest",
+                    "name": "DATABASE_URL"
+                  }
+                }
+              },
+              {
+                "name": "NODE_ENV",
+                "value": "production"
+              },
+              {
+                "name": "ENABLE_STARTUP_DB_BOOTSTRAP",
+                "value": "1"
+              },
+              {
+                "name": "EARLYBIRD_PG_POOL_MAX",
+                "value": "3"
+              },
+              {
+                "name": "EARLYBIRD_PG_POOL_MIN",
+                "value": "0"
+              },
+              {
+                "name": "EARLYBIRD_PG_WARM_CONNECTIONS",
+                "value": "0"
+              },
+              {
+                "name": "EARLYBIRD_PG_CONNECT_TIMEOUT_MS",
+                "value": "8000"
+              },
+              {
+                "name": "EARLYBIRD_PG_IDLE_TIMEOUT_MS",
+                "value": "90000"
+              },
+              {
+                "name": "ENABLE_ADMIN_DB_MAINTENANCE",
+                "value": "1"
+              },
+              {
+                "name": "ADMIN_DB_RESET_CONFIRMATION",
+                "value": "RESET_ALL_DATA"
+              },
+              {
+                "name": "ADMIN_DB_IMPORT_MAX_ROWS",
+                "value": "400"
+              },
+              {
+                "name": "WHATSAPP_AUTOMATION_URL",
+                "value": "https://asia-south1-ebauto.cloudfunctions.net/api"
+              },
+              {
+                "name": "WHATSAPP_AUTOMATION_API_KEY",
+                "value": "b01855651b4821ab2c3b7e589cd0c3cf5f0999304c8ddcaa52f73c5c2f68f768"
+              },
+              {
+                "name": "EARLYBIRD_DB_TIMEOUT_ROLLOUT",
+                "value": "2026-03-06T19:10:00+05:30"
+              },
+              {
+                "name": "ENABLE_AUTH_ROLE_DB_LOOKUP",
+                "value": "0"
+              },
+              {
+                "name": "ENABLE_FAST_AUTH_BOOTSTRAP",
+                "value": "1"
+              },
+              {
+                "name": "EARLYBIRD_SUPER_ADMIN_EMAILS",
+                "value": "kiranreddycoca@gmail.com"
+              },
+              {
+                "name": "EARLYBIRD_FORCE_ADMIN_ALL_AUTH",
+                "value": "1"
+              },
+              {
+                "name": "EARLYBIRD_FORCE_ADMIN_ALL_REQUESTS",
+                "value": "1"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "status": {
+    "traffic": [
+      {
+        "latestRevision": true,
+        "percent": 100,
+        "revisionName": "earlybird-api-00066-k7v"
+      }
+    ]
+  }
+}
+2026-03-11 12:10:00,126 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:10:00,138 DEBUG    root            Metrics reporting process started...

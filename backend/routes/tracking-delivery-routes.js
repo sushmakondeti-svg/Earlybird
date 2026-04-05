@@ -1,4 +1,5 @@
 'use strict';
+const { isDeliveryRole } = require('../services/auth-runtime-utils');
 
 function registerTrackingDeliveryRoutes({
     app,
@@ -14,7 +15,7 @@ function registerTrackingDeliveryRoutes({
         throw new Error('registerTrackingDeliveryRoutes requires app');
     }
 
-    app.post('/api/tracking', requireRoles(['ADMIN', 'DELIVERY']), (req, res) => {
+    app.post('/api/tracking', requireRoles(['ADMIN', 'DELIVERY', 'DELIVERY_BOY']), (req, res) => {
         try {
             const { driverId, lat, lng, timestamp } = req.body;
             const eventId = `TRK${Date.now()}`;
@@ -22,7 +23,7 @@ function registerTrackingDeliveryRoutes({
             const userEmail = String(req.user?.email || '').toLowerCase();
             const requestedDriver = driverId ? String(driverId) : '';
             let driver = requestedDriver || req.user?.email || 'default_driver';
-            if (role === 'DELIVERY') {
+            if (isDeliveryRole(role)) {
                 if (!req.user?.email) {
                     return res.status(403).json({ error: 'Unauthorized: tracking write denied' });
                 }
@@ -94,7 +95,7 @@ function registerTrackingDeliveryRoutes({
         }
     });
 
-    app.post('/api/routes/save', requireRoles(['ADMIN', 'DELIVERY']), (req, res) => {
+    app.post('/api/routes/save', requireRoles(['ADMIN', 'DELIVERY', 'DELIVERY_BOY']), (req, res) => {
         try {
             const routeId = req.body?.routeId || `RT${Date.now()}`;
             const date = req.body?.date || null;
@@ -213,7 +214,7 @@ function registerTrackingDeliveryRoutes({
                 conditions.push("COALESCE(d.shift, s.shift, 'MORNING') = ?");
                 values.push(shift);
             }
-            if (role === 'DELIVERY' && userEmail) {
+            if (isDeliveryRole(role) && userEmail) {
                 conditions.push('lower(du.email) = ?');
                 values.push(userEmail);
             }
@@ -277,10 +278,17 @@ function registerTrackingDeliveryRoutes({
         }
     });
 
-    app.post('/api/deliveries/mark-all-done', requireRoles(['ADMIN', 'DELIVERY']), (req, res) => {
+    app.post('/api/deliveries/mark-all-done', requireRoles(['ADMIN', 'DELIVERY', 'DELIVERY_BOY']), (req, res) => {
         try {
             const date = String(req.body?.date || '').trim();
             const shift = String(req.body?.shift || '').trim();
+            const areaId = String(req.body?.areaId || '').trim();
+            const productId = String(req.body?.productId || '').trim();
+            const marketingBy = String(req.body?.marketingBy || '').trim();
+            const customerId = String(req.body?.customerId || '').trim();
+            const deliveryUserId = String(req.body?.deliveryUserId || '').trim();
+            const search = String(req.body?.search || '').trim();
+
             if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
                 return res.status(400).json({ error: 'date must be YYYY-MM-DD' });
             }
@@ -289,34 +297,62 @@ function registerTrackingDeliveryRoutes({
             if (Array.isArray(areaIds) && areaIds.length === 0) {
                 return res.json({ success: true, markedDone: 0 });
             }
-            const scopedClause = Array.isArray(areaIds)
-                ? `
-                      AND id IN (
-                          SELECT d.id
-                          FROM deliveries d
-                          JOIN subscriptions s ON d.sub_id = s.id
-                          JOIN customers c ON s.customer_id = c.id
-                          WHERE c.area_id IN (${areaIds.join(',')})
-                      )
-                  `
-                : '';
 
-            const info = shift
-                ? db.prepare(`
-                    UPDATE deliveries
-                    SET status = 'DONE', done_at = CURRENT_TIMESTAMP
-                    WHERE date = ?
-                      AND status = 'PENDING'
-                      AND COALESCE(shift, 'MORNING') = ?
-                      ${scopedClause}
-                `).run(date, shift)
-                : db.prepare(`
-                    UPDATE deliveries
-                    SET status = 'DONE', done_at = CURRENT_TIMESTAMP
-                    WHERE date = ?
-                      AND status = 'PENDING'
-                      ${scopedClause}
-                `).run(date);
+            const conditions = ['d.status = \'PENDING\'', 'd.date = ?'];
+            const values = [date];
+
+            if (shift) {
+                conditions.push("COALESCE(d.shift, 'MORNING') = ?");
+                values.push(shift);
+            }
+            if (areaId) {
+                conditions.push('a.area_id = ?');
+                values.push(areaId);
+            }
+            if (productId) {
+                conditions.push('p.product_id = ?');
+                values.push(productId);
+            }
+            if (marketingBy) {
+                conditions.push("lower(COALESCE(c.marketing_by, '')) = ?");
+                values.push(marketingBy.toLowerCase());
+            }
+            if (customerId) {
+                conditions.push('c.customer_id = ?');
+                values.push(customerId);
+            }
+            if (deliveryUserId) {
+                conditions.push("lower(COALESCE(du.email, '')) = ?");
+                values.push(deliveryUserId.toLowerCase());
+            }
+            if (search) {
+                const like = `%${search}%`;
+                conditions.push('(c.name LIKE ? OR c.address LIKE ? OR c.mobile LIKE ? OR c.customer_id LIKE ? OR p.name LIKE ? OR p.product_id LIKE ?)');
+                values.push(like, like, like, like, like, like);
+            }
+
+            if (Array.isArray(areaIds) && areaIds.length) {
+                const scopedAreaPlaceholders = areaIds.map(() => '?').join(',');
+                conditions.push(`c.area_id IN (${scopedAreaPlaceholders})`);
+                values.push(...areaIds);
+            }
+
+            const whereClause = `WHERE ${conditions.join(' AND ')}`;
+            const matchingIdsSql = `
+                SELECT d.id
+                FROM deliveries d
+                JOIN subscriptions s ON d.sub_id = s.id
+                JOIN customers c ON s.customer_id = c.id
+                LEFT JOIN products p ON s.product_id = p.id
+                LEFT JOIN users du ON c.delivery_user_id = du.id
+                LEFT JOIN areas a ON c.area_id = a.id
+                ${whereClause}
+            `;
+            const info = db.prepare(`
+                UPDATE deliveries
+                SET status = 'DONE', done_at = CURRENT_TIMESTAMP
+                WHERE id IN (${matchingIdsSql})
+            `).run(...values);
 
             res.json({ success: true, markedDone: Number(info.changes || 0) });
         } catch (e) {
@@ -324,7 +360,7 @@ function registerTrackingDeliveryRoutes({
         }
     });
 
-    app.put('/api/deliveries/:id/qty', requireRoles(['ADMIN', 'DELIVERY']), (req, res) => {
+    app.put('/api/deliveries/:id/qty', requireRoles(['ADMIN', 'DELIVERY', 'DELIVERY_BOY']), (req, res) => {
         try {
             const id = Number(req.params.id);
             const qty = Number(req.body?.qty);
@@ -419,7 +455,7 @@ function registerTrackingDeliveryRoutes({
         }
     });
 
-    app.get('/api/delivery/duty-status', requireRoles(['DELIVERY']), (req, res) => {
+    app.get('/api/delivery/duty-status', requireRoles(['DELIVERY', 'DELIVERY_BOY']), (req, res) => {
         try {
             const today = new Date().toISOString().slice(0, 10);
             const email = String(req.user?.email || '').toLowerCase();
@@ -448,7 +484,7 @@ function registerTrackingDeliveryRoutes({
             const conditions = ['b.balance > 0'];
             const values = [];
 
-            if (role === 'DELIVERY') {
+            if (isDeliveryRole(role)) {
                 conditions.push('lower(du.email) = ?');
                 values.push(userEmail);
             } else if (role === 'MARKETING') {
@@ -485,7 +521,7 @@ function registerTrackingDeliveryRoutes({
         }
     });
 
-    app.get('/api/delivery/notifications', requireRoles(['ADMIN', 'DELIVERY', 'MARKETING']), (req, res) => {
+    app.get('/api/delivery/notifications', requireRoles(['ADMIN', 'DELIVERY', 'DELIVERY_BOY', 'MARKETING']), (req, res) => {
         try {
             const role = String(req.user?.role || '').toUpperCase();
             const conditions = [];
@@ -517,13 +553,13 @@ function registerTrackingDeliveryRoutes({
                     timestamp: r.createdAt
                 };
             });
-            res.json(role === 'DELIVERY' ? notifications.filter(n => n.category !== 'SYSTEM') : notifications);
+            res.json(isDeliveryRole(role) ? notifications.filter(n => n.category !== 'SYSTEM') : notifications);
         } catch (e) {
             res.status(500).json({ error: e.message });
         }
     });
 
-    app.get('/api/delivery/activity-log', requireRoles(['ADMIN', 'DELIVERY', 'MARKETING']), (req, res) => {
+    app.get('/api/delivery/activity-log', requireRoles(['ADMIN', 'DELIVERY', 'DELIVERY_BOY', 'MARKETING']), (req, res) => {
         try {
             const role = String(req.user?.role || '').toUpperCase();
             const email = String(req.user?.email || '').toLowerCase();
@@ -642,12 +678,12 @@ function registerTrackingDeliveryRoutes({
         }
     });
 
-    app.get('/api/tracking/my-location', requireRoles(['ADMIN', 'DELIVERY']), (req, res) => {
+    app.get('/api/tracking/my-location', requireRoles(['ADMIN', 'DELIVERY', 'DELIVERY_BOY']), (req, res) => {
         try {
             const role = String(req.user?.role || '').toUpperCase();
             const requestedDriverId = req.query.driverId || req.query.userId || null;
             let driverId = requestedDriverId ? String(requestedDriverId) : null;
-            if (role === 'DELIVERY') {
+            if (isDeliveryRole(role)) {
                 const ownDriverId = req.user?.email ? String(req.user.email) : '';
                 if (!ownDriverId) {
                     return res.status(403).json({ error: 'Unauthorized: tracking read denied' });

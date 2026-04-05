@@ -1,0 +1,96 @@
+2026-03-11 12:00:26,787 DEBUG    root            Loaded Command Group: ['gcloud', 'run']
+2026-03-11 12:00:27,011 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'services']
+2026-03-11 12:00:27,085 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'services', 'list']
+2026-03-11 12:00:27,087 DEBUG    root            Running [gcloud.run.services.list] with arguments: [--project: "earlybird-df5af", --region: "us-central1"]
+2026-03-11 12:00:27,088 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:00:27,089 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:00:27,090 WARNING  root            Could not open the configuration file: [D:\google script\EarlyBird_GoogleScript_AllFilesV1\earlybirdrealapp\.tmp-gcloud\configurations\config_default].
+2026-03-11 12:00:27,091 DEBUG    root            (gcloud.run.services.list) You do not currently have an active account selected.
+Please run:
+
+  $ gcloud auth login
+
+to obtain new credentials.
+
+If you have already logged in with a different account, run:
+
+  $ gcloud config set account ACCOUNT
+
+to select an already authenticated account to use.
+Traceback (most recent call last):
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\cli.py", line 944, in Execute
+    resources = calliope_command.Run(cli=self, args=args)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\backend.py", line 960, in Run
+    resources = command_instance.Run(args)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\surface\run\services\list.py", line 129, in Run
+    with serverless_operations.Connect(conn_context) as client:
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\platform\bundledpython\Lib\contextlib.py", line 141, in __enter__
+    return next(self.gen)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\command_lib\run\serverless_operations.py", line 118, in Connect
+    op_client = apis.GetClientInstance(
+        conn_context.api_name,
+        conn_context.api_version,
+        skip_activation_prompt=already_activated_service,
+    )
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\api_lib\util\apis.py", line 282, in GetClientInstance
+    return apis_internal._GetClientInstance(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        api_name,
+        ^^^^^^^^^
+    ...<5 lines>...
+        region=regional.LocationToRegion(location) if location else None,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\api_lib\util\apis_internal.py", line 178, in _GetClientInstance
+    http_client = transports.GetApitoolsTransport(
+        response_encoding=transport.ENCODING,
+        timeout=http_timeout_sec if http_timeout_sec else 'unset')
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\credentials\transports.py", line 73, in GetApitoolsTransport
+    session = requests.GetSession(
+        timeout=timeout,
+    ...<4 lines>...
+        redact_request_body_reason=redact_request_body_reason,
+    )
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\credentials\requests.py", line 84, in GetSession
+    credentials = store.LoadIfEnabled(
+        allow_account_impersonation
+    )
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\credentials\store.py", line 604, in LoadIfEnabled
+    return Load(
+        allow_account_impersonation=allow_account_impersonation)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\credentials\store.py", line 828, in Load
+    cred = _Load(
+        account,
+    ...<2 lines>...
+        cache_only_rapt=cache_only_rapt,
+    )
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\credentials\store.py", line 964, in _Load
+    raise creds_exceptions.NoActiveAccountException(
+        named_configs.ActiveConfig(False).file_path)
+googlecloudsdk.core.credentials.exceptions.NoActiveAccountException: You do not currently have an active account selected.
+Please run:
+
+  $ gcloud auth login
+
+to obtain new credentials.
+
+If you have already logged in with a different account, run:
+
+  $ gcloud config set account ACCOUNT
+
+to select an already authenticated account to use.
+2026-03-11 12:00:27,117 ERROR    root            (gcloud.run.services.list) You do not currently have an active account selected.
+Please run:
+
+  $ gcloud auth login
+
+to obtain new credentials.
+
+If you have already logged in with a different account, run:
+
+  $ gcloud config set account ACCOUNT
+
+to select an already authenticated account to use.
+2026-03-11 12:00:27,134 DEBUG    root            Metrics reporting process started...

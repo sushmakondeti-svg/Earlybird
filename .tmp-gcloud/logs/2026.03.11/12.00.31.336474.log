@@ -1,0 +1,12 @@
+2026-03-11 12:00:31,338 DEBUG    root            Loaded Command Group: ['gcloud', 'config']
+2026-03-11 12:00:31,339 DEBUG    root            Loaded Command Group: ['gcloud', 'config', 'configurations']
+2026-03-11 12:00:31,448 DEBUG    root            Loaded Command Group: ['gcloud', 'config', 'configurations', 'create']
+2026-03-11 12:00:31,449 DEBUG    root            Running [gcloud.config.configurations.create] with arguments: [CONFIGURATION_NAME: "default"]
+2026-03-11 12:00:31,450 INFO     ___FILE_ONLY___ Created [default].
+
+2026-03-11 12:00:31,451 INFO     ___FILE_ONLY___ Activated [default].
+
+2026-03-11 12:00:31,462 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:00:31,463 DEBUG    root            Chosen display Format:none
+2026-03-11 12:00:31,463 INFO     root            Display format: "none"
+2026-03-11 12:00:31,481 DEBUG    root            Metrics reporting process started...

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -597,6 +597,7 @@
         const s = String(status || '').toUpperCase();
         if (s === 'PAID' || s === 'SETTLED') return 'status-paid';
         if (s === 'OVERDUE') return 'status-overdue';
+        if (s === 'PARTIAL') return 'status-unpaid';
         return 'status-unpaid';
       }
       function toNumberOrNull(raw) {
@@ -786,7 +787,7 @@
               : (Math.max(billedDue, 0) + Math.max(unbilled, 0)))
         ) || 0;
         const status = String(
-          bill.status || (pending <= 0 ? 'PAID' : (billed > 0 ? 'UNPAID' : 'UNBILLED'))
+          bill.status || (pending <= 0 ? 'PAID' : (paid > 0 ? 'PARTIAL' : (billed > 0 ? 'UNPAID' : 'UNBILLED')))
         ).toUpperCase();
         return { tentative, billed, unbilled, paid, billedDue, pending, status };
       }
@@ -875,7 +876,12 @@
         const note = String(qr.note || '').trim();
         const placeholderVpa = !!qr.placeholderVpa;
 
-        qrImage.src = String(qr.qrImageUrl || '');
+        const qrRawData = String(qr.qrData || '').trim();
+        const qrRawImageUrl = String(qr.qrImageUrl || '').trim();
+        const qrProxySrc = qrRawData
+          ? ('/api/qr/image?size=400&data=' + encodeURIComponent(qrRawData))
+          : (qrRawImageUrl ? ('/api/qr/image?size=400&url=' + encodeURIComponent(qrRawImageUrl)) : '');
+        qrImage.src = qrProxySrc;
         qrNote.textContent = 'Note: ' + (note || '-') + ' | Ref: ' + (txnRef || '-') + ' | Pay by scanning this QR in your UPI app.';
         dueText.textContent = 'Pending (Full Month): ' + fmtMoney(billing.pending);
         if (upiMetaLine) {
@@ -891,7 +897,7 @@
           setMsg('UPI ID is not configured properly (placeholder detected). Ask admin to set real UPI VPA in Settings.');
         }
 
-        if (!qr.qrImageUrl) qrImage.style.display = 'none';
+        if (!qrProxySrc) qrImage.style.display = 'none';
         else qrImage.style.display = 'block';
       }
 
@@ -1087,4 +1093,5 @@
   </script>
 </body>
 </html>
+
 

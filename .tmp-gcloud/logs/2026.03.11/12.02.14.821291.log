@@ -1,0 +1,51 @@
+2026-03-11 12:02:14,822 DEBUG    root            Loaded Command Group: ['gcloud', 'run']
+2026-03-11 12:02:15,048 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'services']
+2026-03-11 12:02:15,165 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'services', 'describe']
+2026-03-11 12:02:15,171 DEBUG    root            Running [gcloud.run.services.describe] with arguments: [--format: "yaml(traffic,status.url,status.traffic)", --project: "earlybird-df5af", --region: "us-central1", SERVICE: "earlybird-api"]
+2026-03-11 12:02:15,172 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:02:15,176 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:02:15,228 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:02:15,271 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): us-central1-run.googleapis.com:443
+2026-03-11 12:02:17,269 DEBUG    urllib3.connectionpool https://us-central1-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/services/earlybird-api?alt=json HTTP/1.1" 200 None
+2026-03-11 12:02:17,275 DEBUG    root            Chosen display Format:service yaml(traffic,status.url,status.traffic)
+2026-03-11 12:02:17,276 INFO     root            Display format: "service yaml(traffic,status.url,status.traffic)"
+2026-03-11 12:02:17,309 INFO     ___FILE_ONLY___ status
+2026-03-11 12:02:17,309 INFO     ___FILE_ONLY___ :
+2026-03-11 12:02:17,309 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:02:17,309 INFO     ___FILE_ONLY___   
+2026-03-11 12:02:17,309 INFO     ___FILE_ONLY___ traffic
+2026-03-11 12:02:17,309 INFO     ___FILE_ONLY___ :
+2026-03-11 12:02:17,309 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:02:17,309 INFO     ___FILE_ONLY___   
+2026-03-11 12:02:17,309 INFO     ___FILE_ONLY___ -
+2026-03-11 12:02:17,309 INFO     ___FILE_ONLY___  
+2026-03-11 12:02:17,309 INFO     ___FILE_ONLY___ latestRevision
+2026-03-11 12:02:17,309 INFO     ___FILE_ONLY___ :
+2026-03-11 12:02:17,309 INFO     ___FILE_ONLY___  
+2026-03-11 12:02:17,309 INFO     ___FILE_ONLY___ true
+2026-03-11 12:02:17,309 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:02:17,309 INFO     ___FILE_ONLY___     
+2026-03-11 12:02:17,309 INFO     ___FILE_ONLY___ percent
+2026-03-11 12:02:17,310 INFO     ___FILE_ONLY___ :
+2026-03-11 12:02:17,310 INFO     ___FILE_ONLY___  
+2026-03-11 12:02:17,310 INFO     ___FILE_ONLY___ 100
+2026-03-11 12:02:17,310 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:02:17,310 INFO     ___FILE_ONLY___     
+2026-03-11 12:02:17,310 INFO     ___FILE_ONLY___ revisionName
+2026-03-11 12:02:17,310 INFO     ___FILE_ONLY___ :
+2026-03-11 12:02:17,310 INFO     ___FILE_ONLY___  
+2026-03-11 12:02:17,310 INFO     ___FILE_ONLY___ earlybird-api-00065-g78
+2026-03-11 12:02:17,310 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:02:17,310 INFO     ___FILE_ONLY___   
+2026-03-11 12:02:17,310 INFO     ___FILE_ONLY___ url
+2026-03-11 12:02:17,310 INFO     ___FILE_ONLY___ :
+2026-03-11 12:02:17,310 INFO     ___FILE_ONLY___  
+2026-03-11 12:02:17,311 INFO     ___FILE_ONLY___ https://earlybird-api-rtllw6xbda-uc.a.run.app
+2026-03-11 12:02:17,311 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:02:17,322 DEBUG    root            Metrics reporting process started...

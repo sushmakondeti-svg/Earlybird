@@ -3,11 +3,18 @@
 const { createImportFingerprint } = require('../services/import-fingerprint');
 const { createIdGenerator } = require('../services/id-generator');
 const { findBestFuzzyMatches, fuzzyScore, normalizeForMatch } = require('../utils');
+const { normalizeCustomerPreferencesPatch, normalizeStringList } = require('../services/validation-utils');
 
 function createSmartImportHelpers(db, monthLockService = null) {
     const idGenerator = createIdGenerator(db);
+    function normalizeStatusToken(value) {
+        const normalized = String(value || 'ACTIVE').trim().toUpperCase();
+        return (normalized === 'REGULAR' || normalized === 'REG') ? 'ACTIVE' : (normalized || 'ACTIVE');
+    }
+
     function normalizeEntityType(entityType) {
         const t = String(entityType || '').toLowerCase();
+        if (t === 'monthly_grid' || t === 'monthly-grid' || t === 'monthly grid') return 'monthly_grid';
         if (t === 'customer' || t === 'customers') return 'customers';
         if (t === 'product' || t === 'products') return 'products';
         if (t === 'area' || t === 'areas') return 'areas';
@@ -16,6 +23,44 @@ function createSmartImportHelpers(db, monthLockService = null) {
         if (t === 'subscription' || t === 'subscriptions') return 'subscriptions';
         if (t === 'payment' || t === 'payments') return 'payments';
         return 'customers';
+    }
+
+    function detectImportedShape(rows) {
+        const sample = Array.isArray(rows) && rows.length ? rows[0] : null;
+        if (!sample || typeof sample !== 'object') return 'customers';
+        const headers = new Set(Object.keys(sample).map((key) => String(key || '').trim().toLowerCase()));
+        const hasDayColumns = Array.from({ length: 31 }, (_, idx) => String(idx + 1)).some((day) => headers.has(day));
+        const hasMonthlyKeys =
+            headers.has('month') &&
+            (headers.has('actualtillday') || headers.has('actual_till_day')) &&
+            hasDayColumns;
+        if (hasMonthlyKeys) return 'monthly_grid';
+        if (
+            (headers.has('subid') || headers.has('sub_id')) &&
+            (headers.has('productid') || headers.has('product_id')) &&
+            (headers.has('defaultqty') || headers.has('default_qty'))
+        ) {
+            return 'subscriptions';
+        }
+        if (
+            (headers.has('productid') || headers.has('product_id')) &&
+            (headers.has('price') || headers.has('unit'))
+        ) {
+            return 'products';
+        }
+        return 'customers';
+    }
+
+    function assertEntityShapeCompatible(rows, entityType) {
+        const entity = normalizeEntityType(entityType);
+        const detected = detectImportedShape(rows);
+        if (detected === 'monthly_grid' && entity !== 'monthly_grid') {
+            const err = new Error('This CSV matches Monthly Grid format. Select Monthly Grid before importing.');
+            err.statusCode = 400;
+            err.code = 'ENTITY_TYPE_MISMATCH';
+            throw err;
+        }
+        return detected;
     }
 
     function extractEntityName(entityType, row) {
@@ -121,7 +166,7 @@ function createSmartImportHelpers(db, monthLockService = null) {
                 row.name || row.productName || productId,
                 row.unit || 'L',
                 Number(row.price || 0),
-                String(row.status || 'ACTIVE').toUpperCase(),
+                normalizeStatusToken(row.status),
                 row.category || null
             );
             return { ok: true, id: productId };
@@ -164,7 +209,7 @@ function createSmartImportHelpers(db, monthLockService = null) {
                 row.address || '',
                 row.products || '',
                 row.paymentTerms || row.payment_terms || 'COD',
-                String(row.status || 'ACTIVE').toUpperCase(),
+                normalizeStatusToken(row.status),
                 supplierId
             );
             return { ok: true, id: supplierId };
@@ -173,37 +218,169 @@ function createSmartImportHelpers(db, monthLockService = null) {
         if (entity === 'customers') {
             const customerId = row.customerId || row.customer_id || idGenerator.nextCustomerId();
             let areaPk = null;
-            const areaCode = row.areaId || row.area_id || '';
-            if (areaCode) {
-                const area = db.prepare('SELECT id FROM areas WHERE area_id = ?').get(String(areaCode));
+            const areaRef = row.areaId || row.area_id || row.areaCode || row.areaName || row.area || '';
+            if (areaRef) {
+                const area = db.prepare(`
+                    SELECT id
+                    FROM areas
+                    WHERE area_id = ? OR LOWER(name) = LOWER(?)
+                    LIMIT 1
+                `).get(String(areaRef), String(areaRef));
                 areaPk = area ? area.id : null;
             }
+
+            let deliveryUserPk = null;
+            const deliveryUserRef = row.deliveryUserId || row.delivery_user_id || row.deliveryUser || row.deliveryBy || row.delivery_by || row.deliveryBoy || row.delivery_boy || '';
+            if (deliveryUserRef) {
+                const duser = db.prepare(`
+                    SELECT id
+                    FROM users
+                    WHERE email = ? OR uid = ?
+                    LIMIT 1
+                `).get(String(deliveryUserRef), String(deliveryUserRef));
+                deliveryUserPk = duser ? duser.id : null;
+            }
+
+            const readNumber = (...values) => {
+                for (const value of values) {
+                    if (value === undefined || value === null || value === '') continue;
+                    const parsed = Number(value);
+                    if (Number.isFinite(parsed)) return parsed;
+                }
+                return null;
+            };
+            const normalizeText = (value) => {
+                if (value === undefined || value === null) return null;
+                const out = String(value).trim();
+                return out ? out : null;
+            };
+            const preferencesPatch = normalizeCustomerPreferencesPatch({
+                familySize: row.familySize !== undefined ? row.familySize : row.family_size,
+                dietType: row.dietType !== undefined ? row.dietType : row.diet_type,
+                allergies: row.allergies !== undefined ? row.allergies : row.allergyList,
+                tasteNotes: row.tasteNotes !== undefined ? row.tasteNotes : row.taste_notes,
+                preferredShift: row.preferredShift !== undefined ? row.preferredShift : row.preferred_shift,
+                preferredProducts: row.preferredProducts !== undefined ? row.preferredProducts : row.preferred_products
+            });
+            const contactNumbersRaw = row.contactNumbers !== undefined ? row.contactNumbers : row.contact_numbers;
+            const contactNumbers = contactNumbersRaw !== undefined ? normalizeStringList(contactNumbersRaw).slice(0, 20) : [];
+            const hasPreferences =
+                preferencesPatch.familySize !== undefined ||
+                preferencesPatch.dietType !== undefined ||
+                preferencesPatch.allergies !== undefined ||
+                preferencesPatch.tasteNotes !== undefined ||
+                preferencesPatch.preferredShift !== undefined ||
+                preferencesPatch.preferredProducts !== undefined ||
+                contactNumbersRaw !== undefined;
+            const routeNumberValue = normalizeText(row.routeNumber || row.route_number || row.routeNo || row.route_no);
+            const routeLabelValue = normalizeText(row.subArea || row.sub_area || row.routeName || row.route_name || row.route || row.landmark);
+            const subAreaValue = routeNumberValue && routeLabelValue ? (routeNumberValue + ' | ' + routeLabelValue) : (routeNumberValue || routeLabelValue || '');
+            const marketingByValue = row.marketingBy || row.marketing_by || row.marketedBy || row.marketed_by;
+            const prevBalance = readNumber(row.previousBalance, row.previous_balance, row.initialBalance, row.prevBalance, row.prev_balance, row.carryForwardBalance, row.balance);
+            const liveBalance = readNumber(row.currentBalance, row.current_balance, row.balance, row.initialBalance, row.previousBalance, row.prevBalance, row.prev_balance);
+
             db.prepare(`
                 INSERT INTO customers (
-                    customer_id, name, mobile, address, area_id, sub_area, status, lat, lng, created_at
+                    customer_id, name, mobile, address, area_id, sub_area, delivery_user_id, marketing_by, payment_mode,
+                    status, prev_balance, balance, lat, lng, house_photo_url, email, created_at, updated_at
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE((SELECT created_at FROM customers WHERE customer_id = ?), CURRENT_TIMESTAMP))
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE((SELECT created_at FROM customers WHERE customer_id = ?), CURRENT_TIMESTAMP), CURRENT_TIMESTAMP)
                 ON CONFLICT(customer_id) DO UPDATE SET
                     name = excluded.name,
                     mobile = excluded.mobile,
                     address = excluded.address,
                     area_id = excluded.area_id,
                     sub_area = excluded.sub_area,
+                    delivery_user_id = excluded.delivery_user_id,
+                    marketing_by = excluded.marketing_by,
+                    payment_mode = excluded.payment_mode,
                     status = excluded.status,
+                    prev_balance = excluded.prev_balance,
+                    balance = excluded.balance,
                     lat = excluded.lat,
-                    lng = excluded.lng
+                    lng = excluded.lng,
+                    house_photo_url = excluded.house_photo_url,
+                    email = excluded.email,
+                    updated_at = CURRENT_TIMESTAMP
             `).run(
                 customerId,
                 row.name || customerId,
                 row.mobile || '',
                 row.address || '',
                 areaPk,
-                row.subArea || row.sub_area || '',
-                String(row.status || 'ACTIVE').toUpperCase(),
-                row.lat !== undefined ? Number(row.lat || 0) : null,
-                row.lng !== undefined ? Number(row.lng || 0) : null,
+                subAreaValue,
+                deliveryUserPk,
+                normalizeText(marketingByValue)?.toLowerCase() || null,
+                normalizeText(row.paymentMode || row.payment_mode)?.toUpperCase() || null,
+                normalizeStatusToken(row.status),
+                prevBalance !== null ? prevBalance : 0,
+                liveBalance !== null ? liveBalance : (prevBalance !== null ? prevBalance : 0),
+                readNumber(row.lat),
+                readNumber(row.lng),
+                normalizeText(row.housePhotoUrl || row.house_photo_url),
+                normalizeText(row.email)?.toLowerCase() || null,
                 customerId
             );
+
+            if (hasPreferences) {
+                const customer = db.prepare('SELECT id FROM customers WHERE customer_id = ?').get(String(customerId));
+                if (customer && customer.id) {
+                    const existingPreferences = db.prepare(`
+                        SELECT
+                            family_size,
+                            diet_type,
+                            allergies_json,
+                            taste_notes,
+                            preferred_shift,
+                            preferred_products_json,
+                            contact_numbers_json
+                        FROM customer_preferences
+                        WHERE customer_id = ?
+                        LIMIT 1
+                    `).get(customer.id);
+                    let currentAllergies = [];
+                    let currentProducts = [];
+                    let currentContacts = [];
+                    try { currentAllergies = existingPreferences?.allergies_json ? JSON.parse(existingPreferences.allergies_json) : []; } catch (_e) { currentAllergies = []; }
+                    try { currentProducts = existingPreferences?.preferred_products_json ? JSON.parse(existingPreferences.preferred_products_json) : []; } catch (_e) { currentProducts = []; }
+                    try { currentContacts = existingPreferences?.contact_numbers_json ? JSON.parse(existingPreferences.contact_numbers_json) : []; } catch (_e) { currentContacts = []; }
+                    db.prepare(`
+                        INSERT INTO customer_preferences (
+                            customer_id,
+                            family_size,
+                            diet_type,
+                            allergies_json,
+                            taste_notes,
+                            preferred_shift,
+                            preferred_products_json,
+                            contact_numbers_json,
+                            updated_by,
+                            created_at,
+                            updated_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                        ON CONFLICT(customer_id) DO UPDATE SET
+                            family_size = excluded.family_size,
+                            diet_type = excluded.diet_type,
+                            allergies_json = excluded.allergies_json,
+                            taste_notes = excluded.taste_notes,
+                            preferred_shift = excluded.preferred_shift,
+                            preferred_products_json = excluded.preferred_products_json,
+                            contact_numbers_json = excluded.contact_numbers_json,
+                            updated_by = excluded.updated_by,
+                            updated_at = CURRENT_TIMESTAMP
+                    `).run(
+                        customer.id,
+                        preferencesPatch.familySize !== undefined ? preferencesPatch.familySize : (existingPreferences ? existingPreferences.family_size : null),
+                        preferencesPatch.dietType !== undefined ? preferencesPatch.dietType : (existingPreferences ? existingPreferences.diet_type : null),
+                        JSON.stringify(preferencesPatch.allergies !== undefined ? preferencesPatch.allergies : currentAllergies),
+                        preferencesPatch.tasteNotes !== undefined ? preferencesPatch.tasteNotes : String(existingPreferences?.taste_notes || ''),
+                        preferencesPatch.preferredShift !== undefined ? preferencesPatch.preferredShift : (existingPreferences ? existingPreferences.preferred_shift : null),
+                        JSON.stringify(preferencesPatch.preferredProducts !== undefined ? preferencesPatch.preferredProducts : currentProducts),
+                        JSON.stringify(contactNumbersRaw !== undefined ? contactNumbers : currentContacts),
+                        'SMART_IMPORT'
+                    );
+                }
+            }
             return { ok: true, id: customerId };
         }
 
@@ -236,7 +413,7 @@ function createSmartImportHelpers(db, monthLockService = null) {
                 row.scheduleType || row.schedule_type || 'DAILY',
                 row.scheduleJson || row.schedule_json || null,
                 String(row.shift || 'MORNING').toUpperCase(),
-                String(row.status || 'ACTIVE').toUpperCase(),
+                normalizeStatusToken(row.status),
                 row.startDate || row.start_date || null,
                 row.price !== undefined ? Number(row.price || 0) : null
             );
@@ -335,6 +512,16 @@ function registerSmartImportRoutes({ app, db, requireAdmin, isFuzzyMatch, monthL
 
     app.post('/api/smart-import/validate', requireAdmin, (req, res) => {
         const { rows, entityType } = req.body;
+        try {
+            assertEntityShapeCompatible(rows, entityType);
+        } catch (e) {
+            return res.status(e.statusCode || 400).json({
+                valid: 0,
+                errors: 1,
+                errorDetails: [{ row: -1, rowNumber: 0, message: e.message, data: null }],
+                validRows: []
+            });
+        }
         const errors = [];
         const valid = [];
         (rows || []).forEach((r, i) => {
@@ -600,6 +787,10 @@ function registerSmartImportRoutes({ app, db, requireAdmin, isFuzzyMatch, monthL
         try {
             const rows = req.body?.rows || [];
             const entityType = normalizeEntityType(req.body?.entityType);
+            assertEntityShapeCompatible(rows, entityType);
+            if (entityType === 'monthly_grid') {
+                return res.status(400).json({ error: 'Use the Monthly Grid import flow for this file.' });
+            }
             const fingerprint = createImportFingerprint({
                 source: 'SMART_IMPORT',
                 entityType,

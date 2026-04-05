@@ -1,0 +1,24 @@
+2026-03-11 11:59:26,412 DEBUG    root            Loaded Command Group: ['gcloud', 'config']
+2026-03-11 11:59:26,414 DEBUG    root            Loaded Command Group: ['gcloud', 'config', 'configurations']
+2026-03-11 11:59:26,415 DEBUG    root            Loaded Command Group: ['gcloud', 'config', 'configurations', 'list']
+2026-03-11 11:59:26,416 DEBUG    root            Running [gcloud.config.configurations.list] with arguments: [--quiet: "True"]
+2026-03-11 11:59:26,416 DEBUG    root            Chosen display Format:table(
+        name,
+        is_active,
+        properties.core.account,
+        properties.core.project,
+        properties.compute.zone:label=COMPUTE_DEFAULT_ZONE,
+        properties.compute.region:label=COMPUTE_DEFAULT_REGION)
+    
+2026-03-11 11:59:26,418 INFO     root            Display format: "table(
+        name,
+        is_active,
+        properties.core.account,
+        properties.core.project,
+        properties.compute.zone:label=COMPUTE_DEFAULT_ZONE,
+        properties.compute.region:label=COMPUTE_DEFAULT_REGION)
+    "
+2026-03-11 11:59:26,418 INFO     ___FILE_ONLY___ Listed 0 items.
+
+2026-03-11 11:59:26,463 DEBUG    root            On GCE from memory cache: False
+2026-03-11 11:59:26,473 DEBUG    root            Metrics reporting process started...

@@ -5,7 +5,7 @@ function registerAttendanceRoutes({ app, db, requireAdmin, requireRoles }) {
         throw new Error('registerAttendanceRoutes requires app, db, requireAdmin, and requireRoles');
     }
 
-    app.post('/api/attendance/duty-start', requireRoles(['DELIVERY']), (req, res) => {
+    app.post('/api/attendance/duty-start', requireRoles(['DELIVERY', 'DELIVERY_BOY']), (req, res) => {
         try {
             const logId = `DL${Date.now()}`;
             const user = String(req.user?.email || '').trim().toLowerCase();
@@ -22,7 +22,7 @@ function registerAttendanceRoutes({ app, db, requireAdmin, requireRoles }) {
         }
     });
 
-    app.post('/api/attendance/duty-end', requireRoles(['DELIVERY']), (req, res) => {
+    app.post('/api/attendance/duty-end', requireRoles(['DELIVERY', 'DELIVERY_BOY']), (req, res) => {
         try {
             const logId = `DL${Date.now()}`;
             const user = String(req.user?.email || '').trim().toLowerCase();

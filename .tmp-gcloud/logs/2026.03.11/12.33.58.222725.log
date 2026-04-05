@@ -1,0 +1,150 @@
+2026-03-11 12:33:58,223 DEBUG    root            Loaded Command Group: ['gcloud', 'run']
+2026-03-11 12:33:58,434 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'revisions']
+2026-03-11 12:33:58,503 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'revisions', 'list']
+2026-03-11 12:33:58,506 DEBUG    root            Running [gcloud.run.revisions.list] with arguments: [--format: "table(metadata.name,metadata.annotations[serving.knative.dev/creationTimestamp],status.conditions[0].status,metadata.labels[serving.knative.dev/route]:label=ROUTE)", --limit: "10", --project: "earlybird-df5af", --region: "us-central1", --service: "earlybird-api", --sort-by: "['~createTime']"]
+2026-03-11 12:33:58,506 DEBUG    root            Chosen display Format:table(ready_symbol.color(red="[xX]",green="[✓✔]",yellow="[-!…]"):label="",name:label=REVISION,active.yesno(yes="yes", no=""),service_name:label=SERVICE:sort=1,creation_timestamp.date("%Y-%m-%d %H:%M:%S %Z"):label=DEPLOYED:sort=2:reverse,author:label="DEPLOYED BY"):(metadata.labels.'run.googleapis.com/satisfiesPzs':alias='satisfiesPzs') table(metadata.name,metadata.annotations[serving.knative.dev/creationTimestamp],status.conditions[0].status,metadata.labels[serving.knative.dev/route]:label=ROUTE):(createTime:sort=1:reverse)
+2026-03-11 12:33:58,509 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:33:58,511 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:33:58,553 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:33:58,597 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): us-central1-run.googleapis.com:443
+2026-03-11 12:34:02,341 DEBUG    urllib3.connectionpool https://us-central1-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/revisions?alt=json&labelSelector=serving.knative.dev%2Fservice+%3D+earlybird-api HTTP/1.1" 200 None
+2026-03-11 12:34:02,500 INFO     root            Display format: "table(ready_symbol.color(red="[xX]",green="[✓✔]",yellow="[-!…]"):label="",name:label=REVISION,active.yesno(yes="yes", no=""),service_name:label=SERVICE:sort=1,creation_timestamp.date("%Y-%m-%d %H:%M:%S %Z"):label=DEPLOYED:sort=2:reverse,author:label="DEPLOYED BY"):(metadata.labels.'run.googleapis.com/satisfiesPzs':alias='satisfiesPzs') table(metadata.name,metadata.annotations[serving.knative.dev/creationTimestamp],status.conditions[0].status,metadata.labels[serving.knative.dev/route]:label=ROUTE):(createTime:sort=1:reverse)"
+2026-03-11 12:34:02,583 INFO     ___FILE_ONLY___ NAME: earlybird-api-00066-k7v
+2026-03-11 12:34:02,583 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,583 INFO     ___FILE_ONLY___ SERVING.KNATIVE.DEV/CREATION_TIMESTAMP: 
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ STATUS: True
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ ROUTE: earlybird-api
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ NAME: earlybird-api-00065-g78
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ SERVING.KNATIVE.DEV/CREATION_TIMESTAMP: 
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ STATUS: True
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ ROUTE: 
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ NAME: earlybird-api-00064-sz7
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ SERVING.KNATIVE.DEV/CREATION_TIMESTAMP: 
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ STATUS: True
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ ROUTE: 
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ NAME: earlybird-api-00063-7qf
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ SERVING.KNATIVE.DEV/CREATION_TIMESTAMP: 
+2026-03-11 12:34:02,584 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ STATUS: True
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ ROUTE: 
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ NAME: earlybird-api-00062-x59
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ SERVING.KNATIVE.DEV/CREATION_TIMESTAMP: 
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ STATUS: True
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ ROUTE: 
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ NAME: earlybird-api-00061-9dp
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ SERVING.KNATIVE.DEV/CREATION_TIMESTAMP: 
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ STATUS: True
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ ROUTE: 
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ NAME: earlybird-api-00060-s7p
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ SERVING.KNATIVE.DEV/CREATION_TIMESTAMP: 
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ STATUS: True
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ ROUTE: 
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,585 INFO     ___FILE_ONLY___ NAME: earlybird-api-00059-jsh
+2026-03-11 12:34:02,586 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,586 INFO     ___FILE_ONLY___ SERVING.KNATIVE.DEV/CREATION_TIMESTAMP: 
+2026-03-11 12:34:02,586 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,586 INFO     ___FILE_ONLY___ STATUS: True
+2026-03-11 12:34:02,586 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,586 INFO     ___FILE_ONLY___ ROUTE: 
+2026-03-11 12:34:02,586 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,586 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,586 INFO     ___FILE_ONLY___ NAME: earlybird-api-00058-2pw
+2026-03-11 12:34:02,586 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,586 INFO     ___FILE_ONLY___ SERVING.KNATIVE.DEV/CREATION_TIMESTAMP: 
+2026-03-11 12:34:02,586 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,586 INFO     ___FILE_ONLY___ STATUS: True
+2026-03-11 12:34:02,586 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,586 INFO     ___FILE_ONLY___ ROUTE: 
+2026-03-11 12:34:02,586 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,586 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,586 INFO     ___FILE_ONLY___ NAME: earlybird-api-00057-l8j
+2026-03-11 12:34:02,586 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,586 INFO     ___FILE_ONLY___ SERVING.KNATIVE.DEV/CREATION_TIMESTAMP: 
+2026-03-11 12:34:02,586 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,586 INFO     ___FILE_ONLY___ STATUS: True
+2026-03-11 12:34:02,586 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,586 INFO     ___FILE_ONLY___ ROUTE: 
+2026-03-11 12:34:02,586 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:34:02,600 DEBUG    root            Metrics reporting process started...

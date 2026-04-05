@@ -1,0 +1,180 @@
+2026-03-11 12:33:49,338 DEBUG    root            Loaded Command Group: ['gcloud', 'run']
+2026-03-11 12:33:49,555 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'revisions']
+2026-03-11 12:33:49,631 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'revisions', 'list']
+2026-03-11 12:33:49,634 DEBUG    root            Running [gcloud.run.revisions.list] with arguments: [--format: "table(NAME,DEPLOY_TIME,TRAFFIC,READY,REASON)", --limit: "10", --project: "earlybird-df5af", --region: "us-central1", --service: "earlybird-api"]
+2026-03-11 12:33:49,634 DEBUG    root            Chosen display Format:table(ready_symbol.color(red="[xX]",green="[✓✔]",yellow="[-!…]"):label="",name:label=REVISION,active.yesno(yes="yes", no=""),service_name:label=SERVICE:sort=1,creation_timestamp.date("%Y-%m-%d %H:%M:%S %Z"):label=DEPLOYED:sort=2:reverse,author:label="DEPLOYED BY"):(metadata.labels.'run.googleapis.com/satisfiesPzs':alias='satisfiesPzs') table(NAME,DEPLOY_TIME,TRAFFIC,READY,REASON)
+2026-03-11 12:33:49,636 INFO     root            Display format: "table(ready_symbol.color(red="[xX]",green="[✓✔]",yellow="[-!…]"):label="",name:label=REVISION,active.yesno(yes="yes", no=""),service_name:label=SERVICE:sort=1,creation_timestamp.date("%Y-%m-%d %H:%M:%S %Z"):label=DEPLOYED:sort=2:reverse,author:label="DEPLOYED BY"):(metadata.labels.'run.googleapis.com/satisfiesPzs':alias='satisfiesPzs') table(NAME,DEPLOY_TIME,TRAFFIC,READY,REASON)"
+2026-03-11 12:33:49,637 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:33:49,638 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:33:49,678 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:33:49,717 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): us-central1-run.googleapis.com:443
+2026-03-11 12:33:51,407 DEBUG    urllib3.connectionpool https://us-central1-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/revisions?alt=json&labelSelector=serving.knative.dev%2Fservice+%3D+earlybird-api HTTP/1.1" 200 None
+2026-03-11 12:33:51,639 INFO     ___FILE_ONLY___ NAME: earlybird-api-00066-k7v
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ DEPLOY_TIME: 
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ TRAFFIC: 
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ READY: True
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ REASON: 
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ NAME: earlybird-api-00065-g78
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ DEPLOY_TIME: 
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ TRAFFIC: 
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ READY: True
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ REASON: 
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ NAME: earlybird-api-00064-sz7
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ DEPLOY_TIME: 
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ TRAFFIC: 
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,640 INFO     ___FILE_ONLY___ READY: True
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ REASON: 
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ NAME: earlybird-api-00063-7qf
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ DEPLOY_TIME: 
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ TRAFFIC: 
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ READY: True
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ REASON: 
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ NAME: earlybird-api-00062-x59
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ DEPLOY_TIME: 
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ TRAFFIC: 
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ READY: True
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ REASON: 
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ NAME: earlybird-api-00061-9dp
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ DEPLOY_TIME: 
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,641 INFO     ___FILE_ONLY___ TRAFFIC: 
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ READY: True
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ REASON: 
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ NAME: earlybird-api-00060-s7p
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ DEPLOY_TIME: 
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ TRAFFIC: 
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ READY: True
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ REASON: 
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ NAME: earlybird-api-00059-jsh
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ DEPLOY_TIME: 
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ TRAFFIC: 
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ READY: True
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ REASON: 
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ NAME: earlybird-api-00058-2pw
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ DEPLOY_TIME: 
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ TRAFFIC: 
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,642 INFO     ___FILE_ONLY___ READY: True
+2026-03-11 12:33:51,643 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,643 INFO     ___FILE_ONLY___ REASON: 
+2026-03-11 12:33:51,643 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,643 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,643 INFO     ___FILE_ONLY___ NAME: earlybird-api-00057-l8j
+2026-03-11 12:33:51,643 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,643 INFO     ___FILE_ONLY___ DEPLOY_TIME: 
+2026-03-11 12:33:51,643 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,643 INFO     ___FILE_ONLY___ TRAFFIC: 
+2026-03-11 12:33:51,643 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,643 INFO     ___FILE_ONLY___ READY: True
+2026-03-11 12:33:51,643 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,643 INFO     ___FILE_ONLY___ REASON: 
+2026-03-11 12:33:51,643 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:33:51,653 DEBUG    root            Metrics reporting process started...

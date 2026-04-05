@@ -1,0 +1,50 @@
+2026-03-11 12:00:40,061 DEBUG    root            Loaded Command Group: ['gcloud', 'run']
+2026-03-11 12:00:40,264 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'services']
+2026-03-11 12:00:40,337 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'services', 'list']
+2026-03-11 12:00:40,340 DEBUG    root            Running [gcloud.run.services.list] with arguments: [--project: "earlybird-df5af", --region: "us-central1"]
+2026-03-11 12:00:40,341 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:00:40,342 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:00:40,389 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:00:40,430 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): us-central1-run.googleapis.com:443
+2026-03-11 12:00:42,217 DEBUG    urllib3.connectionpool https://us-central1-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/services?alt=json HTTP/1.1" 200 None
+2026-03-11 12:00:42,234 DEBUG    root            Chosen display Format:table(ready_symbol.color(red="[xX]",green="[✓✔]",yellow="[-!…]"):label="",firstof(id,metadata.name):label=SERVICE,region:label=REGION,domain:label=URL,last_modifier:label="LAST DEPLOYED BY",last_transition_time:label="LAST DEPLOYED AT"):(metadata.labels.'run.googleapis.com/satisfiesPzs':alias='satisfiesPzs')
+2026-03-11 12:00:42,235 INFO     root            Display format: "table(ready_symbol.color(red="[xX]",green="[✓✔]",yellow="[-!…]"):label="",firstof(id,metadata.name):label=SERVICE,region:label=REGION,domain:label=URL,last_modifier:label="LAST DEPLOYED BY",last_transition_time:label="LAST DEPLOYED AT"):(metadata.labels.'run.googleapis.com/satisfiesPzs':alias='satisfiesPzs')"
+2026-03-11 12:00:42,276 INFO     ___FILE_ONLY___ +
+2026-03-11 12:00:42,276 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:00:42,276 INFO     ___FILE_ONLY___ SERVICE: deliveryapiv2
+2026-03-11 12:00:42,276 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:00:42,276 INFO     ___FILE_ONLY___ REGION: us-central1
+2026-03-11 12:00:42,276 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:00:42,276 INFO     ___FILE_ONLY___ URL: https://deliveryapiv2-687935982247.us-central1.run.app
+2026-03-11 12:00:42,276 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:00:42,276 INFO     ___FILE_ONLY___ LAST DEPLOYED BY: service-687935982247@gcf-admin-robot.iam.gserviceaccount.com
+2026-03-11 12:00:42,276 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:00:42,276 INFO     ___FILE_ONLY___ LAST DEPLOYED AT: 2025-11-28T14:40:53.110183Z
+2026-03-11 12:00:42,276 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:00:42,276 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:00:42,276 INFO     ___FILE_ONLY___ +
+2026-03-11 12:00:42,276 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:00:42,276 INFO     ___FILE_ONLY___ SERVICE: earlybird-api
+2026-03-11 12:00:42,277 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:00:42,277 INFO     ___FILE_ONLY___ REGION: us-central1
+2026-03-11 12:00:42,277 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:00:42,277 INFO     ___FILE_ONLY___ URL: https://earlybird-api-687935982247.us-central1.run.app
+2026-03-11 12:00:42,277 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:00:42,277 INFO     ___FILE_ONLY___ LAST DEPLOYED BY: kiranreddycoca@gmail.com
+2026-03-11 12:00:42,277 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:00:42,277 INFO     ___FILE_ONLY___ LAST DEPLOYED AT: 2026-03-10T16:02:09.073815Z
+2026-03-11 12:00:42,277 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:00:42,293 DEBUG    root            Metrics reporting process started...

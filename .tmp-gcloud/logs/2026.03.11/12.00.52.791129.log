@@ -1,0 +1,11 @@
+2026-03-11 12:00:52,792 DEBUG    root            Loaded Command Group: ['gcloud', 'run']
+2026-03-11 12:00:53,005 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'revisions']
+2026-03-11 12:00:53,070 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'revisions', 'describe']
+2026-03-11 12:00:53,073 DEBUG    root            Loaded Command Group: ['gcloud', 'beta', 'run']
+2026-03-11 12:00:53,075 DEBUG    root            Loaded Command Group: ['gcloud', 'beta', 'run', 'revisions']
+2026-03-11 12:00:53,078 DEBUG    root            Loaded Command Group: ['gcloud', 'beta', 'run', 'revisions', 'describe']
+2026-03-11 12:00:53,080 ERROR    root            (gcloud.run.revisions.describe) unrecognized arguments: --service=earlybird-api 
+
+To search the help text of gcloud commands, run:
+  gcloud help -- SEARCH_TERMS
+2026-03-11 12:00:53,090 DEBUG    root            Metrics reporting process started...

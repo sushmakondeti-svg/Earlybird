@@ -1,0 +1,178 @@
+2026-03-11 11:57:11,710 DEBUG    root            Loaded Command Group: ['gcloud', 'run']
+2026-03-11 11:57:11,907 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'revisions']
+2026-03-11 11:57:11,975 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'revisions', 'list']
+2026-03-11 11:57:11,978 DEBUG    root            Running [gcloud.run.revisions.list] with arguments: [--format: "table(metadata.name,metadata.creationTimestamp,metadata.labels.'serving.knative.dev/configurationGeneration',metadata.annotations.'run.googleapis.com/build-source-location')", --limit: "12", --platform: "managed", --project: "earlybird-df5af", --region: "us-central1", --service: "earlybird-api", --sort-by: "['~metadata.creationTimestamp']"]
+2026-03-11 11:57:11,980 DEBUG    root            Chosen display Format:table(ready_symbol.color(red="[xX]",green="[✓✔]",yellow="[-!…]"):label="",name:label=REVISION,active.yesno(yes="yes", no=""),service_name:label=SERVICE:sort=1,creation_timestamp.date("%Y-%m-%d %H:%M:%S %Z"):label=DEPLOYED:sort=2:reverse,author:label="DEPLOYED BY"):(metadata.labels.'run.googleapis.com/satisfiesPzs':alias='satisfiesPzs') table(metadata.name,metadata.creationTimestamp,metadata.labels.'serving.knative.dev/configurationGeneration',metadata.annotations.'run.googleapis.com/build-source-location'):(metadata.creationTimestamp:sort=1:reverse)
+2026-03-11 11:57:11,981 DEBUG    root            On GCE from memory cache: False
+2026-03-11 11:57:11,982 DEBUG    root            On GCE from memory cache: False
+2026-03-11 11:57:12,025 DEBUG    root            On GCE from memory cache: False
+2026-03-11 11:57:12,065 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): us-central1-run.googleapis.com:443
+2026-03-11 11:57:13,929 DEBUG    urllib3.connectionpool https://us-central1-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/revisions?alt=json&labelSelector=serving.knative.dev%2Fservice+%3D+earlybird-api HTTP/1.1" 200 None
+2026-03-11 11:57:14,211 INFO     root            Display format: "table(ready_symbol.color(red="[xX]",green="[✓✔]",yellow="[-!…]"):label="",name:label=REVISION,active.yesno(yes="yes", no=""),service_name:label=SERVICE:sort=1,creation_timestamp.date("%Y-%m-%d %H:%M:%S %Z"):label=DEPLOYED:sort=2:reverse,author:label="DEPLOYED BY"):(metadata.labels.'run.googleapis.com/satisfiesPzs':alias='satisfiesPzs') table(metadata.name,metadata.creationTimestamp,metadata.labels.'serving.knative.dev/configurationGeneration',metadata.annotations.'run.googleapis.com/build-source-location'):(metadata.creationTimestamp:sort=1:reverse)"
+2026-03-11 11:57:14,291 INFO     ___FILE_ONLY___ NAME: earlybird-api-00065-g78
+2026-03-11 11:57:14,291 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,291 INFO     ___FILE_ONLY___ CREATION_TIMESTAMP: 2026-03-10T16:01:43.808311Z
+2026-03-11 11:57:14,291 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,291 INFO     ___FILE_ONLY___ SERVING.KNATIVE.DEV/CONFIGURATION_GENERATION: 65
+2026-03-11 11:57:14,291 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,291 INFO     ___FILE_ONLY___ RUN.GOOGLEAPIS.COM/BUILD-SOURCE-LOCATION: {"earlybird-api-1":"gs://run-sources-earlybird-df5af-us-central1/services/earlybird-api/1773158466.272358-26b68ca031084e8690680fe67a352b65.zip#1773158466983773"}
+2026-03-11 11:57:14,291 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,292 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,292 INFO     ___FILE_ONLY___ NAME: earlybird-api-00064-sz7
+2026-03-11 11:57:14,292 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,292 INFO     ___FILE_ONLY___ CREATION_TIMESTAMP: 2026-03-10T15:52:10.404388Z
+2026-03-11 11:57:14,292 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,292 INFO     ___FILE_ONLY___ SERVING.KNATIVE.DEV/CONFIGURATION_GENERATION: 64
+2026-03-11 11:57:14,292 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,292 INFO     ___FILE_ONLY___ RUN.GOOGLEAPIS.COM/BUILD-SOURCE-LOCATION: {"earlybird-api-1":"gs://run-sources-earlybird-df5af-us-central1/services/earlybird-api/1773157887.921009-46fae6c97cf84067ad42d1f482819ae9.zip#1773157888914294"}
+2026-03-11 11:57:14,292 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,292 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,292 INFO     ___FILE_ONLY___ NAME: earlybird-api-00063-7qf
+2026-03-11 11:57:14,292 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,292 INFO     ___FILE_ONLY___ CREATION_TIMESTAMP: 2026-03-10T15:47:27.769947Z
+2026-03-11 11:57:14,292 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,292 INFO     ___FILE_ONLY___ SERVING.KNATIVE.DEV/CONFIGURATION_GENERATION: 63
+2026-03-11 11:57:14,292 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,292 INFO     ___FILE_ONLY___ RUN.GOOGLEAPIS.COM/BUILD-SOURCE-LOCATION: {"earlybird-api-1":"gs://run-sources-earlybird-df5af-us-central1/services/earlybird-api/1773157605.302751-f52535802c654b2dbd3bbe0d30652ec3.zip#1773157606030230"}
+2026-03-11 11:57:14,292 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,292 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,292 INFO     ___FILE_ONLY___ NAME: earlybird-api-00062-x59
+2026-03-11 11:57:14,292 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,292 INFO     ___FILE_ONLY___ CREATION_TIMESTAMP: 2026-03-10T15:38:44.295080Z
+2026-03-11 11:57:14,292 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,292 INFO     ___FILE_ONLY___ SERVING.KNATIVE.DEV/CONFIGURATION_GENERATION: 62
+2026-03-11 11:57:14,292 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,292 INFO     ___FILE_ONLY___ RUN.GOOGLEAPIS.COM/BUILD-SOURCE-LOCATION: {"earlybird-api-1":"gs://run-sources-earlybird-df5af-us-central1/services/earlybird-api/1773157087.553449-146614f609d8425a9eb2c3681f1752dc.zip#1773157088638614"}
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ NAME: earlybird-api-00061-9dp
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ CREATION_TIMESTAMP: 2026-03-10T15:30:42.981147Z
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ SERVING.KNATIVE.DEV/CONFIGURATION_GENERATION: 61
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ RUN.GOOGLEAPIS.COM/BUILD-SOURCE-LOCATION: {"earlybird-api-1":"gs://run-sources-earlybird-df5af-us-central1/services/earlybird-api/1773156590.902987-3662e510ee32472d822fb8ad3ce96591.zip#1773156600165136"}
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ NAME: earlybird-api-00060-s7p
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ CREATION_TIMESTAMP: 2026-03-09T14:02:42.027130Z
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ SERVING.KNATIVE.DEV/CONFIGURATION_GENERATION: 60
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ RUN.GOOGLEAPIS.COM/BUILD-SOURCE-LOCATION: {"earlybird-api-1":"gs://run-sources-earlybird-df5af-us-central1/services/earlybird-api/1773064925.270764-8d3c27aab7a040ec9d7028c1fb6153e2.zip#1773064928688807"}
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ NAME: earlybird-api-00059-jsh
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ CREATION_TIMESTAMP: 2026-03-09T13:10:47.553966Z
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ SERVING.KNATIVE.DEV/CONFIGURATION_GENERATION: 59
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ RUN.GOOGLEAPIS.COM/BUILD-SOURCE-LOCATION: {"earlybird-api-1":"gs://run-sources-earlybird-df5af-us-central1/services/earlybird-api/1773061808.240361-90033aff0e53453cb0e88581e76608c9.zip#1773061810126356"}
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,293 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ NAME: earlybird-api-00058-2pw
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ CREATION_TIMESTAMP: 2026-03-09T13:06:08.337714Z
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ SERVING.KNATIVE.DEV/CONFIGURATION_GENERATION: 58
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ RUN.GOOGLEAPIS.COM/BUILD-SOURCE-LOCATION: {"earlybird-api-1":"gs://run-sources-earlybird-df5af-us-central1/services/earlybird-api/1773061523.384354-dfec8db5d8da4a258e5ef49791a7c413.zip#1773061526786789"}
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ NAME: earlybird-api-00057-l8j
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ CREATION_TIMESTAMP: 2026-03-09T12:59:19.749551Z
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ SERVING.KNATIVE.DEV/CONFIGURATION_GENERATION: 57
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ RUN.GOOGLEAPIS.COM/BUILD-SOURCE-LOCATION: {"earlybird-api-1":"gs://run-sources-earlybird-df5af-us-central1/services/earlybird-api/1773061120.690534-9bfa814254cf490f87a24b4be20159d6.zip#1773061122466890"}
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ NAME: earlybird-api-00056-9ph
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ CREATION_TIMESTAMP: 2026-03-09T12:42:49.102710Z
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ SERVING.KNATIVE.DEV/CONFIGURATION_GENERATION: 56
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ RUN.GOOGLEAPIS.COM/BUILD-SOURCE-LOCATION: {"earlybird-api-1":"gs://run-sources-earlybird-df5af-us-central1/services/earlybird-api/1773060134.371662-a68292a00fd5470db3538906a21a4558.zip#1773060136363482"}
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ NAME: earlybird-api-00055-s2q
+2026-03-11 11:57:14,294 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,295 INFO     ___FILE_ONLY___ CREATION_TIMESTAMP: 2026-03-09T08:56:26.548680Z
+2026-03-11 11:57:14,295 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,295 INFO     ___FILE_ONLY___ SERVING.KNATIVE.DEV/CONFIGURATION_GENERATION: 55
+2026-03-11 11:57:14,295 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,295 INFO     ___FILE_ONLY___ RUN.GOOGLEAPIS.COM/BUILD-SOURCE-LOCATION: {"earlybird-api-1":"gs://run-sources-earlybird-df5af-us-central1/services/earlybird-api/1773046225.100158-d0d0b4aa9d764bfbbdc6d28b764cce68.zip#1773046442465948"}
+2026-03-11 11:57:14,295 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,295 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,295 INFO     ___FILE_ONLY___ NAME: earlybird-api-00054-m8l
+2026-03-11 11:57:14,295 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,295 INFO     ___FILE_ONLY___ CREATION_TIMESTAMP: 2026-03-09T08:02:17.319531Z
+2026-03-11 11:57:14,295 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,295 INFO     ___FILE_ONLY___ SERVING.KNATIVE.DEV/CONFIGURATION_GENERATION: 54
+2026-03-11 11:57:14,295 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,295 INFO     ___FILE_ONLY___ RUN.GOOGLEAPIS.COM/BUILD-SOURCE-LOCATION: {"earlybird-api-1":"gs://run-sources-earlybird-df5af-us-central1/services/earlybird-api/1773042938.219736-ab8abe75359b422480a1adbc1e9aa4fd.zip#1773043228690842"}
+2026-03-11 11:57:14,295 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:57:14,309 DEBUG    root            Metrics reporting process started...

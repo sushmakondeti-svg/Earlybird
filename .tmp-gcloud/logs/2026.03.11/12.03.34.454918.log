@@ -1,0 +1,75 @@
+2026-03-11 12:03:34,532 DEBUG    root            Loaded Command Group: ['gcloud', 'builds']
+2026-03-11 12:03:34,543 DEBUG    root            Loaded Command Group: ['gcloud', 'builds', 'list']
+2026-03-11 12:03:34,544 DEBUG    root            Running [gcloud.builds.list] with arguments: [--limit: "3", --project: "earlybird-df5af", --region: "us-central1"]
+2026-03-11 12:03:34,547 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:03:34,549 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:03:34,606 DEBUG    root            Chosen display Format:
+        table(
+            id,
+            createTime.date('%Y-%m-%dT%H:%M:%S%Oz', undefined='-'),
+            duration(start=startTime,end=finishTime,precision=0,calendar=false,undefined="  -").slice(2:).join(""):label=DURATION,
+            build_source(undefined="-"):label=SOURCE,
+            build_images(undefined="-"):label=IMAGES,
+            status
+        )
+    
+2026-03-11 12:03:34,606 INFO     root            Display format: "
+        table(
+            id,
+            createTime.date('%Y-%m-%dT%H:%M:%S%Oz', undefined='-'),
+            duration(start=startTime,end=finishTime,precision=0,calendar=false,undefined="  -").slice(2:).join(""):label=DURATION,
+            build_source(undefined="-"):label=SOURCE,
+            build_images(undefined="-"):label=IMAGES,
+            status
+        )
+    "
+2026-03-11 12:03:34,609 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): cloudbuild.googleapis.com:443
+2026-03-11 12:03:36,239 DEBUG    urllib3.connectionpool https://cloudbuild.googleapis.com:443 "GET /v1/projects/earlybird-df5af/locations/us-central1/builds?alt=json&pageSize=20 HTTP/1.1" 403 None
+2026-03-11 12:03:36,242 DEBUG    root            (gcloud.builds.list) PERMISSION_DENIED: The caller does not have permission. This command is authenticated as firebase-adminsdk-fbsvc@earlybird-df5af.iam.gserviceaccount.com which is the active account specified by the [core/account] property
+Traceback (most recent call last):
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\cli.py", line 944, in Execute
+    resources = calliope_command.Run(cli=self, args=args)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\backend.py", line 963, in Run
+    ).Display()
+      ~~~~~~~^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\display.py", line 507, in Display
+    self._printer.Print(self._resources)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\resource\resource_printer_base.py", line 301, in Print
+    for resource in resources:
+                    ^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\util\peek_iterable.py", line 211, in __next__
+    item = self._NextItem()
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\util\peek_iterable.py", line 183, in _NextItem
+    return next(self._iterable)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\util\peek_iterable.py", line 211, in __next__
+    item = self._NextItem()
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\util\peek_iterable.py", line 183, in _NextItem
+    return next(self._iterable)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\apitools\base\py\list_pager.py", line 120, in YieldFromList
+    response = getattr(service, method)(request,
+                                        global_params=global_params)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\generated_clients\apis\cloudbuild\v1\cloudbuild_v1_client.py", line 1364, in List
+    return self._RunMethod(
+           ~~~~~~~~~~~~~~~^
+        config, request, global_params=global_params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\apitools\base\py\base_api.py", line 746, in _RunMethod
+    return self.ProcessHttpResponse(method_config, http_response, request)
+           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\apitools\base\py\base_api.py", line 752, in ProcessHttpResponse
+    self.__ProcessHttpResponse(method_config, http_response, request))
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\apitools\base\py\base_api.py", line 612, in __ProcessHttpResponse
+    raise exceptions.HttpError.FromResponse(
+        http_response, method_config=method_config, request=request)
+apitools.base.py.exceptions.HttpForbiddenError: HttpError accessing <https://cloudbuild.googleapis.com/v1/projects/earlybird-df5af/locations/us-central1/builds?alt=json&pageSize=20>: response: <{'vary': 'Origin, X-Origin, Referer', 'content-type': 'application/json; charset=UTF-8', 'content-encoding': 'gzip', 'date': 'Wed, 11 Mar 2026 06:33:35 GMT', 'server': 'ESF', 'x-xss-protection': '0', 'x-frame-options': 'SAMEORIGIN', 'x-content-type-options': 'nosniff', 'alt-svc': 'h3=":443"; ma=2592000,h3-29=":443"; ma=2592000', 'transfer-encoding': 'chunked', 'status': 403}>, content <{
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+>
+2026-03-11 12:03:36,297 ERROR    root            (gcloud.builds.list) PERMISSION_DENIED: The caller does not have permission. This command is authenticated as firebase-adminsdk-fbsvc@earlybird-df5af.iam.gserviceaccount.com which is the active account specified by the [core/account] property
+2026-03-11 12:03:36,312 DEBUG    root            Metrics reporting process started...

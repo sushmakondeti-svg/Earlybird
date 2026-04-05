@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EarlyBird Engineering Architecture Review v2.0</title>
+  <style>
+    :root {
+      --bg: #f3efe7;
+      --panel: rgba(255, 251, 245, 0.95);
+      --ink: #1b2228;
+      --muted: #5c5a56;
+      --line: #d8cfbf;
+      --accent: #0f766e;
+      --warn: #b42318;
+      --shadow: 0 20px 48px rgba(43, 31, 15, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      line-height: 1.58;
+      background:
+        radial-gradient(circle at top left, rgba(15,118,110,0.08), transparent 24%),
+        radial-gradient(circle at top right, rgba(161,98,7,0.08), transparent 28%),
+        linear-gradient(180deg, #f8f4ee 0%, var(--bg) 100%);
+    }
+    .wrap {
+      width: min(1180px, calc(100% - 28px));
+      margin: 28px auto 48px;
+    }
+    .hero, .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+    .hero {
+      padding: 28px 30px;
+      margin-bottom: 22px;
+    }
+    .card { padding: 22px 24px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    .stack { display: grid; gap: 18px; }
+    .eyebrow {
+      margin: 0 0 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    h1,h2,h3 { margin: 0 0 12px; line-height: 1.15; }
+    h1 { font-size: clamp(2rem, 4vw, 3.1rem); }
+    h2 { font-size: 1.45rem; }
+    h3 { font-size: 1rem; color: #433f39; }
+    p { margin: 0 0 12px; }
+    ul, ol { margin: 0 0 12px 20px; }
+    li { margin: 0 0 8px; }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      background: #f3eadb;
+      border: 1px solid #e4d7c1;
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 0.92em;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .chip {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #fcf8f1;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+    .toc a {
+      display: block;
+      padding: 8px 10px;
+      border-radius: 10px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .toc a:hover { background: #f2e9dc; }
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: #f7fbfa;
+      padding: 12px 14px;
+      border-radius: 10px;
+    }
+    .warn {
+      border-left-color: var(--warn);
+      background: #fff5f4;
+    }
+    @media (max-width: 920px) {
+      .grid { grid-template-columns: 1fr; }
+      .wrap { width: min(100% - 16px, 1180px); margin-top: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Architecture Review v2.0</p>
+      <h1>EarlyBird Engineering Architecture Review v2.0</h1>
+      <p>
+        This is the corrected target-state architecture for EarlyBird after all previously identified
+        prioritized fixes are treated as mandatory design constraints.
+      </p>
+      <div class="meta">
+        <span class="chip">Date: 2026-04-05</span>
+        <span class="chip">System: <code>earlybirdrealapp</code></span>
+        <span class="chip">Intent: target architecture, not current-state snapshot</span>
+      </div>
+    </section>
+
+    <div class="grid">
+      <aside class="stack">
+        <section class="card toc">
+          <h2>Contents</h2>
+          <a href="#principles">Principles</a>
+          <a href="#platform">Platform Shape</a>
+          <a href="#contexts">Bounded Contexts</a>
+          <a href="#lifecycle">Request Lifecycle</a>
+          <a href="#workflows">Workflow Design</a>
+          <a href="#security">Security Corrections</a>
+          <a href="#testing">Testing</a>
+          <a href="#migration">Migration Plan</a>
+        </section>
+        <section class="card">
+          <div class="callout warn">
+            v2.0 assumes the insecure JWT fallback, interpolated scope SQL, weak portal auth,
+            and ambiguous runtime ownership are all removed from the target design.
+          </div>
+        </section>
+      </aside>
+
+      <main class="stack">
+        <section class="card" id="principles">
+          <h2>v2.0 Principles</h2>
+          <ul>
+            <li>One runtime truth.</li>
+            <li>Verified identity only.</li>
+            <li>Explicit tenant isolation.</li>
+            <li>Parameterized persistence only.</li>
+            <li>Bootstrap composition only, no monolithic business runtime file.</li>
+            <li>Hardened customer trust boundary.</li>
+            <li>Native cloud posture with PostgreSQL as first-class production storage.</li>
+          </ul>
+        </section>
+
+        <section class="card" id="platform">
+          <h2>Canonical Platform Shape</h2>
+          <ul>
+            <li>One frontend runtime</li>
+            <li>One backend API runtime</li>
+            <li>Separate worker and scheduler processes</li>
+            <li>PostgreSQL as canonical production database</li>
+            <li>Redis for queue, cache, and rate limiting support</li>
+          </ul>
+          <p>
+            Recommended build stack: Next.js 14 on the frontend, modular TypeScript backend,
+            verified JWT auth, PostgreSQL, Redis, and strong repository boundaries.
+          </p>
+        </section>
+
+        <section class="card" id="contexts">
+          <h2>Bounded Contexts</h2>
+          <ul>
+            <li>Customers</li>
+            <li>Subscriptions</li>
+            <li>Deliveries</li>
+            <li>Billing</li>
+            <li>Requests and approvals</li>
+            <li>Self-service</li>
+            <li>Ops chat</li>
+            <li>Suppliers</li>
+            <li>Platform auth, tenancy, persistence, events, and observability</li>
+          </ul>
+        </section>
+
+        <section class="card" id="lifecycle">
+          <h2>Request Lifecycle</h2>
+          <ol>
+            <li>verify identity</li>
+            <li>resolve tenant</li>
+            <li>enforce role policy</li>
+            <li>enforce area or customer ownership policy</li>
+            <li>execute repository queries with mandatory tenant predicates</li>
+          </ol>
+          <p>Default tenant fallback is forbidden outside local development.</p>
+        </section>
+
+        <section class="card" id="workflows">
+          <h2>Workflow Design</h2>
+          <h3>Onboarding</h3>
+          <p>Validated command, customer aggregate creation, initial subscriptions, audit event, optional welcome notification.</p>
+          <h3>Deliveries</h3>
+          <p>Scheduler materializes deliveries, route planner assigns workload, delivery app updates concrete rows, ETA read model consumes route progress.</p>
+          <h3>Billing</h3>
+          <p>Monthly bill snapshot from delivery facts, idempotent payment commands, deterministic allocation, explicit approval policy, immutable financial audit trail.</p>
+          <h3>Self-service</h3>
+          <p>OTP or one-time link login, short-lived session, policy-driven direct apply or approval queue.</p>
+          <h3>Ops chat</h3>
+          <p>Intent parsing, policy evaluation, direct command execution where allowed, request queue fallback where ambiguity or approval is required.</p>
+        </section>
+
+        <section class="card" id="security">
+          <h2>Security Corrections Integrated</h2>
+          <ul>
+            <li>No decoded-but-unverified JWT payload may affect auth or role.</li>
+            <li>No raw SQL interpolation for scoped filters.</li>
+            <li>PostgreSQL uses verified TLS only.</li>
+            <li>Portal login is OTP or signed one-time link based.</li>
+            <li>Bootstrap runtime file contains no inline domain SQL.</li>
+          </ul>
+        </section>
+
+        <section class="card" id="testing">
+          <h2>Testing and Release Gates</h2>
+          <ul>
+            <li>unit tests for domain services</li>
+            <li>repository tests for tenant and scope enforcement</li>
+            <li>API contract tests</li>
+            <li>end-to-end workflow tests</li>
+            <li>security regression tests for auth, portal, scoping, and payments</li>
+          </ul>
+          <p>
+            Production release requires passing auth verification, tenant isolation, payment safety,
+            portal auth, API contract, and worker retry tests.
+          </p>
+        </section>
+
+        <section class="card" id="migration">
+          <h2>Migration Plan</h2>
+          <p>
+            Phase 1 secures the current platform. Phase 2 makes tenant enforcement systemic.
+            Phase 3 restructures frontend and backend around domain boundaries.
+            Phase 4 decommissions the legacy runtime path and ships v2.0 as the only supported model.
+          </p>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

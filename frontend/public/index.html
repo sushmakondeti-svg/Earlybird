@@ -4,9 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EarlyBird — Login</title>
+    <title>EarlyBird - Login</title>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/styles.css?v=20260313e">
     <style>
         body {
             margin: 0;
@@ -184,15 +184,75 @@
         .nav-link:hover {
             background: #e0e4ea
         }
+
+        .dev-module-picker {
+            display: none;
+            margin: 10px 0 8px;
+            padding: 10px;
+            background: #fff7ed;
+            border: 1px solid #fdba74;
+            border-radius: 8px;
+            text-align: left
+        }
+
+        .dev-module-picker.show {
+            display: block
+        }
+
+        .dev-module-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: #9a3412;
+            margin-bottom: 8px
+        }
+
+        .dev-module-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px 10px
+        }
+
+        .dev-module-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #7c2d12
+        }
+
+        .dev-module-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px
+        }
+
+        .dev-mini-btn {
+            flex: 1;
+            border: 1px solid #fdba74;
+            background: #fff;
+            color: #9a3412;
+            border-radius: 6px;
+            padding: 6px 8px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer
+        }
     </style>
 </head>
 
 <body>
 
     <div class="login-card">
-        <div class="logo">🐄</div>
+        <div class="logo">EB</div>
         <h1>EarlyBird</h1>
         <p>Milk Delivery Management</p>
+        <div id="pwaStatusRow" style="display:flex;flex-direction:column;align-items:center;gap:8px;margin:0 0 18px">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center">
+                <span id="pwaNetBadge" style="display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;background:#dcfce7;color:#166534;font-size:11px;font-weight:700">Online</span>
+                <button id="installAppBtn" class="g-btn" type="button" onclick="triggerInstallApp()" style="display:none;width:auto;padding:8px 12px;font-size:12px">Install App</button>
+            </div>
+            <div id="pwaHint" style="font-size:11px;color:#64748b">Works best when installed for daily use.</div>
+        </div>
 
         <div id="loginForm">
             <button class="g-btn" onclick="googleSignIn()">
@@ -203,25 +263,55 @@
             <div class="divider">or</div>
 
             <div class="fi"><label>Email</label><input id="email" type="email" placeholder="you@example.com"></div>
-            <div class="fi"><label>Password</label><input id="password" type="password" placeholder="••••••••"></div>
+            <div class="fi"><label>Password</label><input id="password" type="password" placeholder="********"></div>
             <button class="login-btn" onclick="emailSignIn()">Sign In</button>
+            <div style="margin-top:8px;text-align:right">
+                <button type="button" onclick="sendPasswordReset()" style="background:none;border:none;padding:0;color:#4f46e5;font:inherit;font-size:12px;font-weight:600;cursor:pointer">Forgot Password?</button>
+            </div>
             <div class="err" id="errMsg"></div>
 
-            <!-- DEV BYPASS — only shown on localhost -->
+            <!-- DEV BYPASS - only shown on localhost -->
             <div id="devLoginBox" style="display:none;margin-top:20px;padding:12px;background:#fef9c3;border:1px dashed #d97706;border-radius:8px">
-                <div style="font-size:11px;font-weight:700;color:#92400e;margin-bottom:8px">⚡ LOCAL DEV — Quick Login</div>
+                <div style="font-size:11px;font-weight:700;color:#92400e;margin-bottom:8px">LOCAL DEV - Quick Login</div>
                 <select id="devEmail" style="width:100%;padding:8px;border:1px solid #d97706;border-radius:6px;font-size:13px;margin-bottom:8px;background:#fff">
-                    <option value="kiranreddycoca@gmail.com">kiranreddycoca@gmail.com (ADMIN)</option>
-                    <option value="admin@earlybird.com">admin@earlybird.com (ADMIN)</option>
-                    <option value="marketing@earlybird.com">marketing@earlybird.com (MARKETING)</option>
-                    <option value="delivery@earlybird.com">delivery@earlybird.com (DELIVERY)</option>
+                    <option value="kiranreddycoca@gmail.com" data-role="ADMIN">kiranreddycoca@gmail.com (ADMIN)</option>
+                    <option value="admin@earlybird.com" data-role="ADMIN">admin@earlybird.com (ADMIN)</option>
+                    <option value="marketing@earlybird.com" data-role="MARKETING">marketing@earlybird.com (MARKETING)</option>
+                    <option value="delivery@earlybird.com" data-role="DELIVERY">delivery@earlybird.com (DELIVERY)</option>
+                    <option value="developer@earlybird.com" data-role="DEVELOPER">developer@earlybird.com (DEVELOPER)</option>
                 </select>
-                <button onclick="devLogin()" style="width:100%;padding:8px;background:#d97706;color:#fff;border:none;border-radius:6px;font-weight:700;font-size:13px;cursor:pointer">⚡ Dev Login (no password)</button>
+                <div id="devModulePicker" class="dev-module-picker">
+                    <div class="dev-module-title">Developer Module Access</div>
+                    <div class="dev-module-grid" id="devModuleGrid">
+                        <label class="dev-module-item"><input type="checkbox" value="mastersheet" checked> Admin Dashboard</label>
+                        <label class="dev-module-item"><input type="checkbox" value="marketing"> Marketing</label>
+                        <label class="dev-module-item"><input type="checkbox" value="delivery"> Delivery</label>
+                        <label class="dev-module-item"><input type="checkbox" value="customer"> Customer Portal</label>
+                        <label class="dev-module-item"><input type="checkbox" value="routes"> Route Planner</label>
+                        <label class="dev-module-item"><input type="checkbox" value="suppliers"> Suppliers</label>
+                        <label class="dev-module-item"><input type="checkbox" value="kirana"> Kirana</label>
+                        <label class="dev-module-item"><input type="checkbox" value="whatsapp"> WhatsApp</label>
+                        <label class="dev-module-item"><input type="checkbox" value="import-export"> Data Tools</label>
+                        <label class="dev-module-item"><input type="checkbox" value="analytics"> Analytics</label>
+                        <label class="dev-module-item"><input type="checkbox" value="alerts"> Alerts</label>
+                        <label class="dev-module-item"><input type="checkbox" value="reconciliation"> Reconciliation</label>
+                        <label class="dev-module-item"><input type="checkbox" value="qr-billing"> QR Billing</label>
+                        <label class="dev-module-item"><input type="checkbox" value="smart-import"> Smart Import</label>
+                        <label class="dev-module-item"><input type="checkbox" value="attendance"> Attendance</label>
+                        <label class="dev-module-item"><input type="checkbox" value="backup"> Backup</label>
+                        <label class="dev-module-item"><input type="checkbox" value="admin-monitor"> Admin Monitor</label>
+                    </div>
+                    <div class="dev-module-actions">
+                        <button type="button" class="dev-mini-btn" onclick="setAllDeveloperModules(true)">Select All</button>
+                        <button type="button" class="dev-mini-btn" onclick="setAllDeveloperModules(false)">Clear</button>
+                    </div>
+                </div>
+                <button onclick="devLogin()" style="width:100%;padding:8px;background:#d97706;color:#fff;border:none;border-radius:6px;font-weight:700;font-size:13px;cursor:pointer">Dev Login (no password)</button>
             </div>
         </div>
 
         <div class="loading" id="loadingScreen">
-            <div style="font-size: 32px; margin-bottom: 8px">⏳</div>
+            <div style="font-size: 32px; margin-bottom: 8px">&#8987;</div>
             <div>Signing you in...</div>
         </div>
 
@@ -231,15 +321,16 @@
                 <span style="display:block; font-size: 11px; margin-top: 2px" id="userRole"></span>
             </div>
             <div class="nav-links">
-                <a href="/mastersheet.html" class="nav-link" id="navAdmin">📊 Admin Dashboard</a>
-                <a href="/marketing.html" class="nav-link" id="navMarketing">📈 Marketing</a>
-                <a href="/suppliers.html" class="nav-link" id="navSuppliers">🏭 Suppliers</a>
-                <a href="/kirana.html" class="nav-link" id="navKirana">🛒 Kirana</a>
-                <a href="/delivery.html" class="nav-link" id="navDelivery">🚚 Delivery</a>
-                <a href="/customer.html" class="nav-link" id="navCustomer">👤 Customer Portal</a>
-                <a href="/routes.html" class="nav-link" id="navRoutes">🗺️ Route Planner</a>
-                <a href="/whatsapp.html" class="nav-link" id="navWhatsApp">💬 WhatsApp</a>
-                <a href="/import-export.html" class="nav-link" id="navTools">🔃 Data Tools</a>
+                <a href="/mastersheet.html" class="nav-link" id="navAdmin">Admin Dashboard</a>
+                <a href="/marketing.html" class="nav-link" id="navMarketing">Marketing</a>
+                <a href="/suppliers.html" class="nav-link" id="navSuppliers">Suppliers</a>
+                <a href="/kirana.html" class="nav-link" id="navKirana">Kirana</a>
+                <a href="/delivery.html" class="nav-link" id="navDelivery">Delivery</a>
+                <a href="/customer.html" class="nav-link" id="navCustomer">Customer Portal</a>
+                <a href="/routes.html" class="nav-link" id="navRoutes">Route Planner</a>
+                <a href="/whatsapp.html" class="nav-link" id="navWhatsApp">WhatsApp</a>
+                <a href="/import-export.html" class="nav-link" id="navTools">Data Tools</a>
+                <a href="/admin-monitor.html" class="nav-link" id="navAdminMonitor" style="display:none">Admin Monitor</a>
             </div>
             <button class="login-btn" style="margin-top: 16px; background: #64748b" onclick="Auth.signOut()">Sign
                 Out</button>
@@ -273,32 +364,243 @@
             } catch (_e) { }
         })();
     </script>
-    <script src="/js/api.js?v=20260221-03"></script>
-    <script src="/js/auth.js?v=20260221-03"></script>
-    <script src="/js/utils.js?v=20260221-03"></script>
+    <script src='/js/route-manifest.js?v=20260313f'></script>
+    <script src='/js/api.js?v=20260313b'></script>
+    <script src='/js/auth.js?v=20260323-01'></script>
+    <script src='/js/utils.js?v=20260313b'></script>
 
     <script>
         const ROLE_HOME = {
             ADMIN: '/mastersheet.html',
+            MARKETING: '/mastersheet.html',
             DELIVERY: '/delivery.html',
-            MARKETING: '/marketing.html',
+            DELIVERY_BOY: '/delivery.html',
             SUPPLIER: '/suppliers.html',
-            CUSTOMER: '/customer.html'
+            CUSTOMER: '/customer.html',
+            KIRANA: '/kirana.html',
+            DEVELOPER: '',
+            GUEST: '/'
         };
+
+        const DEVELOPER_DEFAULT_MODULES = ['mastersheet'];
+
+        function getCachedRole() {
+            try {
+                return String(window.localStorage.getItem('EARLYBIRD_LAST_ROLE') || '').trim().toUpperCase();
+            } catch (_e) {
+                return '';
+            }
+        }
+
+        async function resolveRole(user, options) {
+            const opts = options || {};
+            const hasAuthenticatedUser = Boolean(user && user.email);
+
+            if (hasAuthenticatedUser && typeof Auth.syncApiToken === 'function') {
+                try {
+                    await Auth.syncApiToken(user, { forceRefresh: !API.token || !String(API.token).trim() });
+                } catch (_e) {
+                }
+            }
+
+            try {
+                if (typeof API.getSessionInfo === 'function') {
+                    const session = await API.getSessionInfo();
+                    const sessionRole = String(session?.role || '').trim().toUpperCase();
+                    if (sessionRole && sessionRole !== 'GUEST') return sessionRole;
+                }
+            } catch (_e) {
+            }
+
+            try {
+                const me = typeof API.getMe === 'function' ? await API.getMe() : null;
+                const meRole = String(me?.role || '').trim().toUpperCase();
+                if (meRole && meRole !== 'GUEST') return meRole;
+            } catch (_e) {
+            }
+
+            try {
+                const role = String(await API.getMyRole({ force: true, cacheTtlMs: 0 }) || '').trim().toUpperCase();
+                if (role && role !== 'GUEST') return role;
+            } catch (_e) {
+            }
+
+            const cachedRole = getCachedRole();
+            if (cachedRole && cachedRole !== 'GUEST') return cachedRole;
+            if (opts.allowGuestFallback && !hasAuthenticatedUser) return 'GUEST';
+            throw new Error('Signed in, but this account does not have an active app role yet.');
+        }
+
+        function getSelectedDeveloperModules() {
+            const nodes = Array.from(document.querySelectorAll('#devModuleGrid input[type="checkbox"]'));
+            return nodes.filter((node) => node.checked).map((node) => String(node.value || '').trim().toLowerCase()).filter(Boolean);
+        }
+
+        function setAllDeveloperModules(checked) {
+            Array.from(document.querySelectorAll('#devModuleGrid input[type="checkbox"]')).forEach((node) => {
+                node.checked = !!checked;
+            });
+        }
+
+        function syncDeveloperPickerVisibility() {
+            const devSelect = document.getElementById('devEmail');
+            const picker = document.getElementById('devModulePicker');
+            if (!devSelect || !picker) return;
+            const role = devSelect.options[devSelect.selectedIndex]?.dataset?.role || '';
+            picker.classList.toggle('show', String(role).toUpperCase() === 'DEVELOPER');
+        }
+
+        function configureNavForRole(role) {
+            const normalizedRole = String(role || '').trim().toUpperCase();
+            const links = Array.from(document.querySelectorAll('#navPanel .nav-link[data-page-id]'));
+            const developerModules = window.EarlyBirdRoutes && typeof window.EarlyBirdRoutes.getDeveloperModules === 'function'
+                ? window.EarlyBirdRoutes.getDeveloperModules()
+                : [];
+            links.forEach((link) => {
+                const pageId = String(link.dataset.pageId || '').trim().toLowerCase();
+                let show = true;
+                if (normalizedRole === 'DEVELOPER') {
+                    show = developerModules.includes(pageId);
+                } else if (window.EarlyBirdRoutes && typeof window.EarlyBirdRoutes.isRoleAllowed === 'function') {
+                    show = window.EarlyBirdRoutes.isRoleAllowed(pageId, normalizedRole);
+                }
+                link.style.display = show ? 'block' : 'none';
+            });
+            const adminMonitorLink = $('navAdminMonitor');
+            if (adminMonitorLink && normalizedRole !== 'DEVELOPER') {
+                adminMonitorLink.style.display = normalizedRole === 'ADMIN' ? 'block' : 'none';
+            }
+        }
+
+        async function redirectToRoleHome(role) {
+            const normalizedRole = String(role || '').trim().toUpperCase();
+            configureNavForRole(normalizedRole);
+            const target = window.EarlyBirdRoutes && typeof window.EarlyBirdRoutes.getHomeForRole === 'function'
+                ? window.EarlyBirdRoutes.getHomeForRole(normalizedRole)
+                : (ROLE_HOME[normalizedRole] || '');
+            $('userRole').textContent = 'Role: ' + (normalizedRole || 'UNKNOWN');
+
+            if (!target) {
+                $('loadingScreen').classList.remove('show');
+                $('navPanel').style.display = 'block';
+                return;
+            }
+
+            $('loadingScreen').innerHTML = `<div style='font-size: 32px; margin-bottom: 8px'>...</div><div>Please wait...</div>`;
+            $('loadingScreen').classList.add('show');
+            setTimeout(() => { window.location.href = target; }, 120);
+        }
 
         async function init() {
             $('loadingScreen').classList.add('show');
             $('loginForm').classList.add('hide');
 
-            const user = await Auth.init();
-            $('loadingScreen').classList.remove('show');
+            try {
+                const user = await Auth.init();
+                $('loadingScreen').classList.remove('show');
 
-            if (user) {
-                // User is already logged in
-                showNav(user);
-            } else {
+                if (user) {
+                    await showNav(user);
+                } else {
+                    $('loginForm').classList.remove('hide');
+                }
+            } catch (e) {
+                $('loadingScreen').classList.remove('show');
                 $('loginForm').classList.remove('hide');
+                $('errMsg').textContent = e && e.message ? e.message : 'Login bootstrap failed';
             }
+        }
+
+        async function applyLoginBranding() {
+            try {
+                if (!window.EarlyBirdNav || typeof window.EarlyBirdNav.getBranding !== 'function') return;
+                const branding = await window.EarlyBirdNav.getBranding();
+                const logoNode = document.querySelector('.login-card .logo');
+                const titleNode = document.querySelector('.login-card h1');
+                if (titleNode) titleNode.textContent = branding.brandName || 'EarlyBird';
+                if (logoNode) {
+                    const logoUrl = String(branding.logoUrl || '').trim();
+                    const brandName = String(branding.brandName || 'EarlyBird').trim() || 'EarlyBird';
+                    if (logoUrl) {
+                        logoNode.innerHTML = '<img src="' + esc(logoUrl) + '" alt="' + esc(brandName) + '" style="width:56px;height:56px;object-fit:contain">';
+                    } else {
+                        logoNode.textContent = brandName.slice(0, 2).toUpperCase();
+                    }
+                }
+                const iconHref = String(branding.iconUrl || branding.logoUrl || '').trim();
+                if (iconHref) {
+                    let link = document.querySelector('link[rel="apple-touch-icon"]');
+                    if (!link) {
+                        link = document.createElement('link');
+                        link.rel = 'apple-touch-icon';
+                        document.head.appendChild(link);
+                    }
+                    link.href = iconHref;
+                }
+            } catch (_e) {
+            }
+        }
+
+        function updateLoginNetworkUi() {
+            const badge = $('pwaNetBadge');
+            const hint = $('pwaHint');
+            if (!badge) return;
+            const online = navigator.onLine !== false;
+            badge.textContent = online ? 'Online' : 'Offline';
+            badge.style.background = online ? '#dcfce7' : '#fee2e2';
+            badge.style.color = online ? '#166534' : '#991b1b';
+            if (hint) hint.textContent = online ? 'Works best when installed for daily use.' : 'You are offline. Cached pages can still open.';
+        }
+
+        async function triggerInstallApp() {
+            const hint = $('pwaHint');
+            try {
+                if (!window.EarlyBirdPwa || typeof window.EarlyBirdPwa.promptInstall !== 'function') {
+                    if (hint) hint.textContent = 'Install is not supported on this browser.';
+                    return;
+                }
+                const result = await window.EarlyBirdPwa.promptInstall();
+                if (result && result.ok) {
+                    if (hint) hint.textContent = 'App installed successfully.';
+                    if ($('installAppBtn')) $('installAppBtn').style.display = 'none';
+                    return;
+                }
+                if (hint) hint.textContent = result && result.outcome === 'dismissed' ? 'Install was dismissed.' : 'Install is not available right now.';
+            } catch (_e) {
+                if (hint) hint.textContent = 'Install failed on this browser.';
+            }
+        }
+
+        function bindLoginPwaUi() {
+            updateLoginNetworkUi();
+            window.addEventListener('online', updateLoginNetworkUi);
+            window.addEventListener('offline', updateLoginNetworkUi);
+            window.addEventListener('earlybird:pwa-install-available', () => {
+                const btn = $('installAppBtn');
+                const hint = $('pwaHint');
+                if (btn) btn.style.display = 'inline-flex';
+                if (hint) hint.textContent = 'Install the app for faster daily access.';
+            });
+            window.addEventListener('earlybird:pwa-installed', () => {
+                const btn = $('installAppBtn');
+                const hint = $('pwaHint');
+                if (btn) btn.style.display = 'none';
+                if (hint) hint.textContent = 'App installed successfully.';
+            });
+        }
+
+        function formatLoginError(error, fallbackMessage) {
+            const fallback = String(fallbackMessage || 'Login failed');
+            if (!error) return fallback;
+            const code = String(error.code || '').trim().toLowerCase();
+            if (code === 'auth/wrong-password') return 'Incorrect password';
+            if (code === 'auth/user-not-found') return 'No account found for this email';
+            if (code === 'auth/invalid-login-credentials') return 'Incorrect email or password';
+            if (code === 'auth/popup-closed-by-user') return 'Google sign-in was closed before completion';
+            if (code === 'auth/popup-blocked') return 'Google sign-in popup was blocked by the browser';
+            if (code === 'auth/account-exists-with-different-credential') return 'This email already exists with a different sign-in method';
+            if (code === 'auth/unauthorized-domain') return 'This website domain is not authorized for Google sign-in';
+            return String(error.message || fallback);
         }
 
         async function googleSignIn() {
@@ -307,11 +609,11 @@
                 $('loadingScreen').classList.add('show');
                 $('loginForm').classList.add('hide');
                 const user = await Auth.signInWithGoogle();
-                showNav(user);
+                await showNav(user);
             } catch (e) {
                 $('loadingScreen').classList.remove('show');
                 $('loginForm').classList.remove('hide');
-                $('errMsg').textContent = e.message;
+                $('errMsg').textContent = formatLoginError(e, 'Google sign-in failed');
             }
         }
 
@@ -321,60 +623,99 @@
                 const password = $('password').value;
                 if (!email || !password) { $('errMsg').textContent = 'Enter email and password'; return; }
                 $('errMsg').textContent = '';
+                $('loadingScreen').classList.add('show');
+                $('loginForm').classList.add('hide');
                 const user = await Auth.signIn(email, password);
-                showNav(user);
+                await showNav(user);
             } catch (e) {
-                $('errMsg').textContent = e.message;
+                $('loadingScreen').classList.remove('show');
+                $('loginForm').classList.remove('hide');
+                $('errMsg').textContent = formatLoginError(e, 'Email sign-in failed');
+            }
+        }
+
+        async function sendPasswordReset() {
+            try {
+                const email = $('email').value.trim();
+                $('errMsg').textContent = '';
+                await Auth.sendPasswordReset(email);
+                $('errMsg').textContent = 'Password reset email sent to ' + email;
+            } catch (e) {
+                $('errMsg').textContent = formatLoginError(e, 'Unable to send password reset email');
             }
         }
 
         async function showNav(user) {
             $('loginForm').classList.add('hide');
+            $('navPanel').style.display = 'none';
             $('loadingScreen').classList.remove('show');
-            $('userName').textContent = user.displayName || user.email;
+            $('userName').textContent = user.displayName || user.email || 'User';
 
             try {
-                const role = String(await API.getMyRole() || '').toUpperCase();
-                $('userRole').textContent = 'Role: ' + (role || 'UNKNOWN');
-                const target = ROLE_HOME[role] || '/mastersheet.html';
-
-                $('loadingScreen').innerHTML = '<div style="font-size: 32px; margin-bottom: 8px">🚀</div><div>Redirecting...</div>';
-                $('loadingScreen').classList.add('show');
-                setTimeout(() => { window.location.href = target; }, 120);
+                const role = String(await resolveRole(user, { allowGuestFallback: false }) || '').trim().toUpperCase();
+                if (!role || role === 'GUEST') {
+                    throw new Error('Signed in, but this account is not enabled for app access.');
+                }
+                if (window.EarlyBirdRoutes && typeof window.EarlyBirdRoutes.setDeveloperModules === 'function' && role !== 'DEVELOPER') {
+                    window.EarlyBirdRoutes.setDeveloperModules([]);
+                }
+                await redirectToRoleHome(role);
             } catch (e) {
                 $('userRole').textContent = 'Error: ' + e.message;
-                // Fallback view only if role fetch fails.
                 $('navPanel').style.display = 'block';
             }
         }
 
-        // Show dev login box only on localhost
+        applyLoginBranding();
+        bindLoginPwaUi();
+
         if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
             document.getElementById('devLoginBox').style.display = 'block';
+            const devSelect = document.getElementById('devEmail');
+            if (devSelect) devSelect.addEventListener('change', syncDeveloperPickerVisibility);
+            syncDeveloperPickerVisibility();
         }
 
-        function makeFakeJwt(email, name) {
+        function makeFakeJwt(email, name, role, extraPayload) {
             const b64 = s => btoa(unescape(encodeURIComponent(JSON.stringify(s))))
-                .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+                .replace(/\+/g, '-')
+                .replace(/\//g, '_')
+                .replace(/=+$/, '');
             const header = b64({ alg: 'none', typ: 'JWT' });
-            const payload = b64({ email, name: name || email.split('@')[0], sub: 'dev-' + email, iat: Math.floor(Date.now() / 1000) });
+            const payload = b64(Object.assign({
+                email,
+                name: name || email.split('@')[0],
+                role: String(role || 'ADMIN').toUpperCase(),
+                sub: 'dev-' + email,
+                iat: Math.floor(Date.now() / 1000)
+            }, extraPayload || {}));
             return header + '.' + payload + '.dev';
         }
 
         async function devLogin() {
-            const email = document.getElementById('devEmail').value;
-            const token = makeFakeJwt(email);
+            const devSelect = document.getElementById('devEmail');
+            const email = devSelect.value;
+            const role = devSelect.options[devSelect.selectedIndex]?.dataset?.role || 'ADMIN';
+            const developerModules = role === 'DEVELOPER'
+                ? (getSelectedDeveloperModules().length ? getSelectedDeveloperModules() : DEVELOPER_DEFAULT_MODULES.slice())
+                : [];
+            if (role === 'DEVELOPER' && !developerModules.length) {
+                document.getElementById('errMsg').textContent = 'Select at least one module for developer access';
+                return;
+            }
+            if (window.EarlyBirdRoutes && typeof window.EarlyBirdRoutes.setDeveloperModules === 'function') {
+                window.EarlyBirdRoutes.setDeveloperModules(developerModules);
+            }
+            const token = makeFakeJwt(email, '', role, role === 'DEVELOPER' ? { developerModules } : {});
             API.setToken(token);
-            // Persist dev token so protected pages can restore it after Firebase returns null
             sessionStorage.setItem('eb:devToken', token);
             document.getElementById('errMsg').textContent = '';
-            document.getElementById('loadingScreen').innerHTML = '<div style="font-size:32px;margin-bottom:8px">⚡</div><div>Dev login as ' + email + '...</div>';
+            document.getElementById('loadingScreen').innerHTML = `<div style='font-size:32px;margin-bottom:8px'>Dev login</div><div>${email}</div>`;
             document.getElementById('loadingScreen').classList.add('show');
             document.getElementById('loginForm').classList.add('hide');
             try {
-                const role = String(await API.getMyRole() || '').toUpperCase();
-                const target = ROLE_HOME[role] || '/mastersheet.html';
-                setTimeout(() => { window.location.href = target; }, 300);
+                const resolvedRole = await resolveRole({ email }, { allowGuestFallback: false });
+                await redirectToRoleHome(resolvedRole);
             } catch (e) {
                 document.getElementById('errMsg').textContent = 'Dev login failed: ' + e.message;
                 document.getElementById('loadingScreen').classList.remove('show');
@@ -383,7 +724,6 @@
         }
 
         init();
-    </script>
-</body>
+    </script></body>
 
 </html>

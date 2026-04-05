@@ -1,0 +1,10 @@
+2026-03-20 16:01:59,391 DEBUG    root            Loaded Command Group: ['gcloud', 'auth']
+2026-03-20 16:01:59,403 DEBUG    root            Loaded Command Group: ['gcloud', 'auth', 'print_access_token']
+2026-03-20 16:01:59,410 DEBUG    root            Running [gcloud.auth.print-access-token] with arguments: []
+2026-03-20 16:01:59,643 DEBUG    root            Failed to check metadata server: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-03-20 16:01:59,643 DEBUG    root            On GCE from server: False
+2026-03-20 16:01:59,752 DEBUG    root            Chosen display Format:value(token)
+2026-03-20 16:01:59,754 INFO     root            Display format: "value(token)"
+2026-03-20 16:01:59,938 INFO     ___FILE_ONLY___ ya29.c.c0AZ4bNpZWogSmCVhQVh1TgtQMHlX_NOAow9vgnPRLkhtHEhiDQJ_YscbLrJUwTZySOdcviV1dyj2r_J12iwRQAAIh-QI4mrofvnCV9Pl-0QIeyGSlcfhA1iE0duBffmIzG5klChcSy0sxUm2hNgz-DkxTHzZ4B4WGTi-e8rsBOVCeC9Uk54Pmt0QXPLGtg5EEQvi76j3Ihv9Htz2u_4FKvftaGyDA3lgjWqhOo_R7QzZ6axtCBsDf3wuUcLZleJMzB3mi0VdhIf2JB_G20hMRfnFce5e-aBqrNxQhxBiSRh8shX2sij_UXR3XxYODFT0Hj4jQLRIaIpM-JBX5PO-Woe278sc63AzmYkMPo_P75W6NPbQC1GFkRVR-et5pD4Rv4GKiCQT399A6ozzrMFWgkFspRQlg6phyI6SaIMcOScr5e2pnIS0kQ2pdMjkhYS-qO7cUik876pkcQIUsI9M9XUXybF-fJOIM_bvQZ-hZ685-Bipj6fVmjexJRQrBj8Mw71YwrOcBI_9WXlRQBqomxzuF2yFhXjnwyOOqJ9ujJ80s4x2VJc8l2cbren4rmJ0bx1-gZ4uiibz1JVdu5Jz2h2vpZzozjmXWdivmI2iI2QY7J6667ijfJt7cdQsws5eQviQSsjQZSgcSxQk-BwjvU7eYaW10gRSn4W7_lq_dQOvW9kun83eJmen1Sf9MoeOMzfQ4y4RR0U20ZYJu1fVzo5204v72QztzgdMqzjfZigalkQJbttJzwqv9SQJmXvv3v1zuhiUkJdpSiu-cQmu-9FsvX81XzgiR9715BYtiOs71Ztv2uhfMoz3udR8mSJ3kta6Z0UqaymvB4ey1gYY3db53sy3oa-W8c84JpeOuzkgeuYQO3dJYzMiSdsv7upRf7km30Y9ikhf6i4gjJrjg80vWYlW4mQfc4X9UpY-ykv8oMj4d-3906ukFZendbOXOs-9sryM68yVxoW2chpatpwj0pvt8XfhalBg4aXoc3Mr2I9_b8YhZFIB
+
+2026-03-20 16:02:00,061 DEBUG    root            Metrics reporting process started...

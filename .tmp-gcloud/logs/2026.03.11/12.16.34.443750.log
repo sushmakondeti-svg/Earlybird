@@ -1,0 +1,53 @@
+2026-03-11 12:16:34,447 DEBUG    root            Loaded Command Group: ['gcloud', 'logging']
+2026-03-11 12:16:34,478 DEBUG    root            Loaded Command Group: ['gcloud', 'logging', 'read']
+2026-03-11 12:16:34,481 DEBUG    root            Running [gcloud.logging.read] with arguments: [--format: "table(timestamp,severity,textPayload)", --limit: "20", --project: "earlybird-df5af", LOG_FILTER: "resource.type=cloud_run_revision AND resource.labels.service_name=earlybird-api AND resource.labels.location=us-central1"]
+2026-03-11 12:16:34,484 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:16:34,488 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:16:34,550 DEBUG    root            Chosen display Format:default table(timestamp,severity,textPayload)
+2026-03-11 12:16:34,551 INFO     root            Display format: "default table(timestamp,severity,textPayload)"
+2026-03-11 12:16:34,553 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): logging.googleapis.com:443
+2026-03-11 12:16:35,647 DEBUG    urllib3.connectionpool https://logging.googleapis.com:443 "POST /v2/entries:list?alt=json HTTP/1.1" 403 None
+2026-03-11 12:16:35,653 DEBUG    root            (gcloud.logging.read) PERMISSION_DENIED: Permission denied for all log views. This command is authenticated as firebase-adminsdk-fbsvc@earlybird-df5af.iam.gserviceaccount.com which is the active account specified by the [core/account] property
+Traceback (most recent call last):
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\cli.py", line 944, in Execute
+    resources = calliope_command.Run(cli=self, args=args)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\backend.py", line 963, in Run
+    ).Display()
+      ~~~~~~~^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\display.py", line 507, in Display
+    self._printer.Print(self._resources)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\resource\resource_printer_base.py", line 301, in Print
+    for resource in resources:
+                    ^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\util\peek_iterable.py", line 211, in __next__
+    item = self._NextItem()
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\util\peek_iterable.py", line 183, in _NextItem
+    return next(self._iterable)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\apitools\base\py\list_pager.py", line 120, in YieldFromList
+    response = getattr(service, method)(request,
+                                        global_params=global_params)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\generated_clients\apis\logging\v2\logging_v2_client.py", line 1630, in List
+    return self._RunMethod(
+           ~~~~~~~~~~~~~~~^
+        config, request, global_params=global_params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\apitools\base\py\base_api.py", line 746, in _RunMethod
+    return self.ProcessHttpResponse(method_config, http_response, request)
+           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\apitools\base\py\base_api.py", line 752, in ProcessHttpResponse
+    self.__ProcessHttpResponse(method_config, http_response, request))
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\apitools\base\py\base_api.py", line 612, in __ProcessHttpResponse
+    raise exceptions.HttpError.FromResponse(
+        http_response, method_config=method_config, request=request)
+apitools.base.py.exceptions.HttpForbiddenError: HttpError accessing <https://logging.googleapis.com/v2/entries:list?alt=json>: response: <{'vary': 'Origin, X-Origin, Referer', 'content-type': 'application/json; charset=UTF-8', 'content-encoding': 'gzip', 'date': 'Wed, 11 Mar 2026 06:46:35 GMT', 'server': 'ESF', 'x-xss-protection': '0', 'x-frame-options': 'SAMEORIGIN', 'x-content-type-options': 'nosniff', 'server-timing': 'gfet4t7; dur=860', 'alt-svc': 'h3=":443"; ma=2592000,h3-29=":443"; ma=2592000', 'transfer-encoding': 'chunked', 'status': 403}>, content <{
+  "error": {
+    "code": 403,
+    "message": "Permission denied for all log views",
+    "status": "PERMISSION_DENIED"
+  }
+}
+>
+2026-03-11 12:16:35,684 ERROR    root            (gcloud.logging.read) PERMISSION_DENIED: Permission denied for all log views. This command is authenticated as firebase-adminsdk-fbsvc@earlybird-df5af.iam.gserviceaccount.com which is the active account specified by the [core/account] property
+2026-03-11 12:16:35,700 DEBUG    root            Metrics reporting process started...

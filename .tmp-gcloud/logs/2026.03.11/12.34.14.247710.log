@@ -1,0 +1,59 @@
+2026-03-11 12:34:14,270 DEBUG    root            Loaded Command Group: ['gcloud', 'projects']
+2026-03-11 12:34:14,321 DEBUG    root            Loaded Command Group: ['gcloud', 'projects', 'add_iam_policy_binding']
+2026-03-11 12:34:14,330 DEBUG    root            Running [gcloud.projects.add-iam-policy-binding] with arguments: [--member: "serviceAccount:firebase-adminsdk-fbsvc@earlybird-df5af.iam.gserviceaccount.com", --role: "roles/artifactregistry.reader", PROJECT_ID: "earlybird-df5af"]
+2026-03-11 12:34:14,333 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:34:14,337 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:34:14,384 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): cloudresourcemanager.googleapis.com:443
+2026-03-11 12:34:16,007 DEBUG    urllib3.connectionpool https://cloudresourcemanager.googleapis.com:443 "POST /v1/projects/earlybird-df5af:getIamPolicy?alt=json HTTP/1.1" 403 None
+2026-03-11 12:34:16,012 DEBUG    root            (gcloud.projects.add-iam-policy-binding) [firebase-adminsdk-fbsvc@earlybird-df5af.iam.gserviceaccount.com] does not have permission to access projects instance [earlybird-df5af:getIamPolicy] (or it may not exist): The caller does not have permission. This command is authenticated as firebase-adminsdk-fbsvc@earlybird-df5af.iam.gserviceaccount.com which is the active account specified by the [core/account] property
+Traceback (most recent call last):
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\cli.py", line 944, in Execute
+    resources = calliope_command.Run(cli=self, args=args)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\backend.py", line 960, in Run
+    resources = command_instance.Run(args)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\command_lib\util\apis\yaml_command_translator.py", line 1464, in Run
+    policy = self._GetModifiedIamPolicyAddIamBinding(
+        args, add_condition=self._add_condition)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\command_lib\util\apis\yaml_command_translator.py", line 1411, in _GetModifiedIamPolicyAddIamBinding
+    policy = self._GetIamPolicy(args)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\command_lib\util\apis\yaml_command_translator.py", line 1377, in _GetIamPolicy
+    policy = _CallMethod(
+        get_iam_method,
+    ...<3 lines>...
+        ),
+    )
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\command_lib\util\apis\yaml_command_translator.py", line 172, in _CallMethod
+    return method.Call(
+           ~~~~~~~~~~~^
+        request, location=location, limit=limit, page_size=page_size
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\command_lib\util\apis\registry.py", line 361, in Call
+    return request_func(global_params=global_params)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\command_lib\util\apis\registry.py", line 424, in RequestFunc
+    return method(request, global_params=global_params)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\generated_clients\apis\cloudresourcemanager\v1\cloudresourcemanager_v1_client.py", line 836, in GetIamPolicy
+    return self._RunMethod(
+           ~~~~~~~~~~~~~~~^
+        config, request, global_params=global_params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\apitools\base\py\base_api.py", line 746, in _RunMethod
+    return self.ProcessHttpResponse(method_config, http_response, request)
+           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\apitools\base\py\base_api.py", line 752, in ProcessHttpResponse
+    self.__ProcessHttpResponse(method_config, http_response, request))
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\apitools\base\py\base_api.py", line 612, in __ProcessHttpResponse
+    raise exceptions.HttpError.FromResponse(
+        http_response, method_config=method_config, request=request)
+apitools.base.py.exceptions.HttpForbiddenError: HttpError accessing <https://cloudresourcemanager.googleapis.com/v1/projects/earlybird-df5af:getIamPolicy?alt=json>: response: <{'vary': 'Origin, X-Origin, Referer', 'content-type': 'application/json; charset=UTF-8', 'content-encoding': 'gzip', 'date': 'Wed, 11 Mar 2026 07:04:15 GMT', 'server': 'ESF', 'x-xss-protection': '0', 'x-frame-options': 'SAMEORIGIN', 'x-content-type-options': 'nosniff', 'server-timing': 'gfet4t7; dur=1449', 'alt-svc': 'h3=":443"; ma=2592000,h3-29=":443"; ma=2592000', 'transfer-encoding': 'chunked', 'status': 403}>, content <{
+  "error": {
+    "code": 403,
+    "message": "The caller does not have permission",
+    "status": "PERMISSION_DENIED"
+  }
+}
+>
+2026-03-11 12:34:16,057 ERROR    root            (gcloud.projects.add-iam-policy-binding) [firebase-adminsdk-fbsvc@earlybird-df5af.iam.gserviceaccount.com] does not have permission to access projects instance [earlybird-df5af:getIamPolicy] (or it may not exist): The caller does not have permission. This command is authenticated as firebase-adminsdk-fbsvc@earlybird-df5af.iam.gserviceaccount.com which is the active account specified by the [core/account] property
+2026-03-11 12:34:16,073 DEBUG    root            Metrics reporting process started...

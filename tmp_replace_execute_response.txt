@@ -1,0 +1,52 @@
+    function buildExecuteResponse(preview, results, actionPlan, skippedActions) {
+        const primary = Array.isArray(results) && results.find((row) => row && row.isPrimary) || (Array.isArray(results) && results.length ? results[0] : {});
+        const mode = String(primary && primary.intent || preview && preview.intent || '').toUpperCase();
+        const response = {
+            success: true,
+            mode,
+            results,
+            preview,
+            partial: Boolean(Array.isArray(skippedActions) && skippedActions.length),
+            executedCount: Array.isArray(results) ? results.length : 0,
+            skippedCount: Array.isArray(skippedActions) ? skippedActions.length : 0,
+            skippedActions: Array.isArray(skippedActions) ? skippedActions : [],
+            actionPlan: actionPlan || null
+        };
+        if (mode === 'PAYMENT_UPDATE') {
+            response.customerId = primary.customerId || preview.selectedCustomerId;
+            response.paymentId = primary.paymentId || null;
+            response.month = primary.month || '';
+            return response;
+        }
+        if (mode === 'ORDER_CREATE' || mode === 'ORDER_UPDATE') {
+            response.orderId = primary.orderId || null;
+            response.status = primary.status || null;
+            response.customerId = primary.customerId || preview.selectedCustomerId;
+            response.result = primary.result || null;
+            return response;
+        }
+        if (mode === 'CUSTOMER_UPDATE') {
+            response.customerId = primary.customerId || preview.selectedCustomerId;
+            response.updatedFields = primary.updatedFields || [];
+            response.customer = primary.customer || null;
+            return response;
+        }
+        if (mode === 'ONBOARD_CUSTOMER' || mode === 'TRIAL_ONBOARD') {
+            response.customerId = primary.customerId || null;
+            response.subId = primary.subId || null;
+            response.customer = primary.customer || null;
+            return response;
+        }
+        if (mode === 'ADD_PRODUCT') {
+            response.customerId = primary.customerId || preview.selectedCustomerId;
+            response.subId = primary.subId || null;
+            return response;
+        }
+        if (['PAUSE', 'START', 'STOP', 'SKIP_DAY', 'QTY_CHANGE', 'DAY_BY_DAY', 'DELETE_SUBSCRIPTION', 'RESTORE_SUBSCRIPTION', 'SHIFT_CHANGE', 'PRODUCT_REPLACE', 'MODE_CHANGE'].includes(mode)) {
+            response.customerId = primary.customerId || preview.selectedCustomerId;
+            response.subId = primary.subId || null;
+            response.result = primary.result || null;
+            return response;
+        }
+        return response;
+    }

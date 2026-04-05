@@ -84,6 +84,22 @@ const Auth = {
         return cred.user;
     },
 
+    async syncApiToken(user, options) {
+        const authUser = (user && typeof user.getIdToken === 'function') ? user : this.currentUser;
+        if (!authUser || typeof authUser.getIdToken !== 'function') return '';
+        const forceRefresh = Boolean(options && options.forceRefresh);
+        const token = await authUser.getIdToken(forceRefresh);
+        API.setToken(token || null);
+        return token || '';
+    },
+
+    async sendPasswordReset(email) {
+        const targetEmail = String(email || '').trim();
+        if (!targetEmail) throw new Error('Enter your email address first');
+        await auth.sendPasswordResetEmail(targetEmail);
+        return { ok: true, email: targetEmail };
+    },
+
     async signInWithGoogle() {
         try {
             const provider = new firebase.auth.GoogleAuthProvider();

@@ -1,0 +1,36 @@
+2026-03-11 11:49:31,461 DEBUG    root            Loaded Command Group: ['gcloud', 'auth']
+2026-03-11 11:49:31,466 DEBUG    root            Loaded Command Group: ['gcloud', 'auth', 'activate_service_account']
+2026-03-11 11:49:31,468 DEBUG    root            Running [gcloud.auth.activate-service-account] with arguments: [--key-file: "D:\google", --project: "earlybird-df5af", ACCOUNT: "script\EarlyBird_GoogleScript_AllFilesV1\earlybirdrealapp\artifacts\legacy-20260220-071501\platform\service-account.json"]
+2026-03-11 11:49:31,469 DEBUG    root            (gcloud.auth.activate-service-account) Unable to read file [D:\google]: [Errno 2] No such file or directory: 'D:\\google'
+Traceback (most recent call last):
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\util\files.py", line 1310, in _FileOpener
+    return io.open(path, mode, encoding=encoding, newline=newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\google'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\cli.py", line 944, in Execute
+    resources = calliope_command.Run(cli=self, args=args)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\backend.py", line 960, in Run
+    resources = command_instance.Run(args)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\surface\auth\activate_service_account.py", line 100, in Run
+    file_content, is_json = _IsJsonFile(args.key_file)
+                            ~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\surface\auth\activate_service_account.py", line 147, in _IsJsonFile
+    content = console_io.ReadFromFileOrStdin(filename, binary=True)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\console\console_io.py", line 140, in ReadFromFileOrStdin
+    return files.ReadBinaryFileContents(path)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\util\files.py", line 1108, in ReadBinaryFileContents
+    with BinaryFileReader(path) as f:
+         ~~~~~~~~~~~~~~~~^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\util\files.py", line 1223, in BinaryFileReader
+    return _FileOpener(encoding_util.Encode(path, encoding='utf-8'), 'rb', 'read')
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\util\files.py", line 1317, in _FileOpener
+    raise exc_type('Unable to {0} file [{1}]: {2}'.format(verb, path, e))
+googlecloudsdk.core.util.files.MissingFileError: Unable to read file [D:\google]: [Errno 2] No such file or directory: 'D:\\google'
+2026-03-11 11:49:31,492 ERROR    root            (gcloud.auth.activate-service-account) Unable to read file [D:\google]: [Errno 2] No such file or directory: 'D:\\google'
+2026-03-11 11:49:31,492 DEBUG    root            On GCE from memory cache: False
+2026-03-11 11:49:31,507 DEBUG    root            Metrics reporting process started...

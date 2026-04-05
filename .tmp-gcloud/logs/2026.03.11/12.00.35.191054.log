@@ -1,0 +1,17 @@
+2026-03-11 12:00:35,194 DEBUG    root            Loaded Command Group: ['gcloud', 'auth']
+2026-03-11 12:00:35,196 DEBUG    root            Loaded Command Group: ['gcloud', 'auth', 'activate_service_account']
+2026-03-11 12:00:35,198 DEBUG    root            Running [gcloud.auth.activate-service-account] with arguments: [--key-file: "artifacts\legacy-20260220-071501\platform\service-account.json", --project: "earlybird-df5af"]
+2026-03-11 12:00:35,233 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:00:35,236 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:00:35,244 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:00:35,245 DEBUG    google.auth.transport.requests Making request: POST https://oauth2.googleapis.com/token
+2026-03-11 12:00:35,247 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): oauth2.googleapis.com:443
+2026-03-11 12:00:35,651 DEBUG    urllib3.connectionpool https://oauth2.googleapis.com:443 "POST /token HTTP/1.1" 200 None
+2026-03-11 12:00:35,654 DEBUG    google.auth.transport.requests Making request: POST https://oauth2.googleapis.com/token
+2026-03-11 12:00:35,655 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): oauth2.googleapis.com:443
+2026-03-11 12:00:35,889 DEBUG    urllib3.connectionpool https://oauth2.googleapis.com:443 "POST /token HTTP/1.1" 200 None
+2026-03-11 12:00:35,917 INFO     ___FILE_ONLY___ Activated service account credentials for: [firebase-adminsdk-fbsvc@earlybird-df5af.iam.gserviceaccount.com]
+
+2026-03-11 12:00:35,919 DEBUG    root            Chosen display Format:none
+2026-03-11 12:00:35,920 INFO     root            Display format: "none"
+2026-03-11 12:00:35,984 DEBUG    root            Metrics reporting process started...

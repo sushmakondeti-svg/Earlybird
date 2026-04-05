@@ -1,0 +1,34 @@
+2026-03-11 11:58:22,547 DEBUG    root            Loaded Command Group: ['gcloud', 'auth']
+2026-03-11 11:58:22,551 DEBUG    root            Loaded Command Group: ['gcloud', 'auth', 'activate_service_account']
+2026-03-11 11:58:22,552 DEBUG    root            Running [gcloud.auth.activate-service-account] with arguments: [--key-file: "D:\google script\EarlyBird_GoogleScript_AllFilesV1\earlybirdrealapp\artifacts\legacy-20260220-071501\platform\service-account.json", --project: "earlybird-df5af"]
+2026-03-11 11:58:22,588 DEBUG    root            On GCE from memory cache: False
+2026-03-11 11:58:22,589 DEBUG    root            On GCE from memory cache: False
+2026-03-11 11:58:22,600 DEBUG    root            On GCE from memory cache: False
+2026-03-11 11:58:22,602 DEBUG    google.auth.transport.requests Making request: POST https://oauth2.googleapis.com/token
+2026-03-11 11:58:22,604 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): oauth2.googleapis.com:443
+2026-03-11 11:58:22,868 DEBUG    urllib3.connectionpool https://oauth2.googleapis.com:443 "POST /token HTTP/1.1" 200 None
+2026-03-11 11:58:22,872 DEBUG    google.auth.transport.requests Making request: POST https://oauth2.googleapis.com/token
+2026-03-11 11:58:22,874 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): oauth2.googleapis.com:443
+2026-03-11 11:58:23,099 DEBUG    urllib3.connectionpool https://oauth2.googleapis.com:443 "POST /token HTTP/1.1" 200 None
+2026-03-11 11:58:23,117 DEBUG    root            (gcloud.auth.activate-service-account) Cannot set property in configuration [default], it does not exist.
+Traceback (most recent call last):
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\cli.py", line 944, in Execute
+    resources = calliope_command.Run(cli=self, args=args)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\backend.py", line 960, in Run
+    resources = command_instance.Run(args)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\surface\auth\activate_service_account.py", line 132, in Run
+    c_store.ActivateCredentials(account, cred)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\credentials\store.py", line 1396, in ActivateCredentials
+    properties.PersistProperty(properties.VALUES.core.account, account)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\properties.py", line 4629, in PersistProperty
+    active_config.PersistProperty(prop.section, prop.name, value)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\configurations\named_configs.py", line 415, in PersistProperty
+    raise NamedConfigError(
+        'Cannot set property in configuration [{0}], it does not exist.'
+        .format(self.name))
+googlecloudsdk.core.configurations.named_configs.NamedConfigError: Cannot set property in configuration [default], it does not exist.
+2026-03-11 11:58:23,158 ERROR    root            (gcloud.auth.activate-service-account) Cannot set property in configuration [default], it does not exist.
+2026-03-11 11:58:23,178 DEBUG    root            Metrics reporting process started...

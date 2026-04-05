@@ -1,12 +1,12 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EarlyBird â€” Route Planner</title>
-    <link rel="stylesheet" href="/css/styles.css">
-    <link rel="stylesheet" href="/css/admin-unified-theme.css?v=admin-20260218-01">
+    <link rel="stylesheet" href="/css/styles.css?v=20260313e">
+    <link rel="stylesheet" href="/css/admin-unified-theme.css?v=admin-20260313e">
     <style>
         .drag-item {
             padding: 10px;
@@ -156,16 +156,21 @@
     <script src="/vendor/firebase-app-compat.js"></script>
     <script src="/vendor/firebase-auth-compat.js"></script>
     <script src="/vendor/firebase-messaging-compat.js"></script>
-    <script src="/js/api.js?v=3"></script>
-    <script src="/js/auth.js"></script>
-    <script src="/js/utils.js"></script>
-    <script src="/js/route-manifest.js"></script>
-    <script src="/js/route-guard.js"></script>
-    <script src="/js/ui/page-actions.js"></script>
-    <script src="/js/ui/header-shell.js"></script>
-    <script src="/js/page-bootstrap.js"></script>
+    <script src="/js/api.js?v=20260313b"></script>
+    <script src="/js/auth.js?v=20260221-03"></script>
+    <script src="/js/utils.js?v=20260313b"></script>
+    <script src="/js/route-manifest.js?v=20260313c"></script>
+    <script src="/js/route-guard.js?v=20260313c"></script>
+    <script src="/js/ui/page-actions.js?v=20260313c"></script>
+    <script src="/js/ui/header-shell.js?v=20260313c"></script>
+    <script src="/js/page-bootstrap.js?v=20260313c"></script>
     <script>
         let _areas = [], _users = [], _currentCusts = [], _routeModel = null;
+
+        function isDeliveryRoleUi(role) {
+            const normalized = String(role || '').trim().toUpperCase();
+            return normalized === 'DELIVERY' || normalized === 'DELIVERY_BOY';
+        }
 
         async function init() {
             const boot = await EarlyBirdPageBootstrap.bootstrapPage({ pageId: 'routes' });
@@ -185,7 +190,7 @@
                 _areas = await API.getAreas();
                 _users = await API.getUsers();
                 $('rArea').innerHTML = '<option value="">Select Area...</option>' + _areas.map(a => `<option value="${a.areaId}">${esc(a.name)}</option>`).join('');
-                const boys = _users.filter(u => u.role === 'DELIVERY');
+                const boys = _users.filter(u => isDeliveryRoleUi(u && u.role));
                 $('rUser').innerHTML = '<option value="">-- Unassigned --</option>' + boys.map(u => `<option value="${u.email}">${esc(u.name)}</option>`).join('');
             } catch (e) { alert(e.message); }
         }
@@ -259,7 +264,7 @@
 
         async function loadAreaAssignments() {
             try {
-                const boys = _users.filter(u => u.role === 'DELIVERY');
+                const boys = _users.filter(u => isDeliveryRoleUi(u && u.role));
                 let h = '<table><thead><tr><th>Area</th><th>Customers</th><th>Assigned To</th><th>Action</th></tr></thead><tbody>';
                 _areas.forEach(a => {
                     h += `<tr><td><b>${esc(a.name)}</b></td><td>${a.customerCount || 'â€”'}</td>

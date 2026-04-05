@@ -1,0 +1,337 @@
+2026-03-11 12:31:44,834 DEBUG    root            Loaded Command Group: ['gcloud', 'run']
+2026-03-11 12:31:45,032 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'revisions']
+2026-03-11 12:31:45,097 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'revisions', 'list']
+2026-03-11 12:31:45,101 DEBUG    root            Running [gcloud.run.revisions.list] with arguments: [--format: "table(NAME, DEPLOY_TIME, TRAFFIC, READY, IMAGE)", --project: "earlybird-df5af", --region: "us-central1", --service: "earlybird-api"]
+2026-03-11 12:31:45,101 DEBUG    root            Chosen display Format:table(ready_symbol.color(red="[xX]",green="[✓✔]",yellow="[-!…]"):label="",name:label=REVISION,active.yesno(yes="yes", no=""),service_name:label=SERVICE:sort=1,creation_timestamp.date("%Y-%m-%d %H:%M:%S %Z"):label=DEPLOYED:sort=2:reverse,author:label="DEPLOYED BY"):(metadata.labels.'run.googleapis.com/satisfiesPzs':alias='satisfiesPzs') table(NAME, DEPLOY_TIME, TRAFFIC, READY, IMAGE)
+2026-03-11 12:31:45,103 INFO     root            Display format: "table(ready_symbol.color(red="[xX]",green="[✓✔]",yellow="[-!…]"):label="",name:label=REVISION,active.yesno(yes="yes", no=""),service_name:label=SERVICE:sort=1,creation_timestamp.date("%Y-%m-%d %H:%M:%S %Z"):label=DEPLOYED:sort=2:reverse,author:label="DEPLOYED BY"):(metadata.labels.'run.googleapis.com/satisfiesPzs':alias='satisfiesPzs') table(NAME, DEPLOY_TIME, TRAFFIC, READY, IMAGE)"
+2026-03-11 12:31:45,168 DEBUG    root            Failed to check metadata server: <urlopen error [Errno 11001] getaddrinfo failed>
+2026-03-11 12:31:45,168 DEBUG    root            On GCE from server: False
+2026-03-11 12:31:45,171 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:31:45,211 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:31:45,249 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): us-central1-run.googleapis.com:443
+2026-03-11 12:31:45,458 DEBUG    root            Caught socket error, retrying: HTTPSConnectionPool(host='us-central1-run.googleapis.com', port=443): Max retries exceeded with url: /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/revisions?alt=json&labelSelector=serving.knative.dev%2Fservice+%3D+earlybird-api (Caused by NewConnectionError("HTTPSConnection(host='us-central1-run.googleapis.com', port=443): Failed to establish a new connection: [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions"))
+2026-03-11 12:31:45,459 DEBUG    root            Retrying request to url https://us-central1-run.googleapis.com/apis/serving.knative.dev/v1/namespaces/earlybird-df5af/revisions?alt=json&labelSelector=serving.knative.dev%2Fservice+%3D+earlybird-api after exception HTTPSConnectionPool(host='us-central1-run.googleapis.com', port=443): Max retries exceeded with url: /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/revisions?alt=json&labelSelector=serving.knative.dev%2Fservice+%3D+earlybird-api (Caused by NewConnectionError("HTTPSConnection(host='us-central1-run.googleapis.com', port=443): Failed to establish a new connection: [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions"))
+2026-03-11 12:31:47,107 DEBUG    urllib3.connectionpool Starting new HTTPS connection (2): us-central1-run.googleapis.com:443
+2026-03-11 12:31:47,232 DEBUG    root            Caught socket error, retrying: HTTPSConnectionPool(host='us-central1-run.googleapis.com', port=443): Max retries exceeded with url: /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/revisions?alt=json&labelSelector=serving.knative.dev%2Fservice+%3D+earlybird-api (Caused by NewConnectionError("HTTPSConnection(host='us-central1-run.googleapis.com', port=443): Failed to establish a new connection: [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions"))
+2026-03-11 12:31:47,232 DEBUG    root            Retrying request to url https://us-central1-run.googleapis.com/apis/serving.knative.dev/v1/namespaces/earlybird-df5af/revisions?alt=json&labelSelector=serving.knative.dev%2Fservice+%3D+earlybird-api after exception HTTPSConnectionPool(host='us-central1-run.googleapis.com', port=443): Max retries exceeded with url: /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/revisions?alt=json&labelSelector=serving.knative.dev%2Fservice+%3D+earlybird-api (Caused by NewConnectionError("HTTPSConnection(host='us-central1-run.googleapis.com', port=443): Failed to establish a new connection: [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions"))
+2026-03-11 12:31:51,980 DEBUG    urllib3.connectionpool Starting new HTTPS connection (3): us-central1-run.googleapis.com:443
+2026-03-11 12:31:52,097 DEBUG    root            Caught socket error, retrying: HTTPSConnectionPool(host='us-central1-run.googleapis.com', port=443): Max retries exceeded with url: /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/revisions?alt=json&labelSelector=serving.knative.dev%2Fservice+%3D+earlybird-api (Caused by NewConnectionError("HTTPSConnection(host='us-central1-run.googleapis.com', port=443): Failed to establish a new connection: [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions"))
+2026-03-11 12:31:52,097 DEBUG    root            Retrying request to url https://us-central1-run.googleapis.com/apis/serving.knative.dev/v1/namespaces/earlybird-df5af/revisions?alt=json&labelSelector=serving.knative.dev%2Fservice+%3D+earlybird-api after exception HTTPSConnectionPool(host='us-central1-run.googleapis.com', port=443): Max retries exceeded with url: /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/revisions?alt=json&labelSelector=serving.knative.dev%2Fservice+%3D+earlybird-api (Caused by NewConnectionError("HTTPSConnection(host='us-central1-run.googleapis.com', port=443): Failed to establish a new connection: [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions"))
+2026-03-11 12:32:00,180 DEBUG    urllib3.connectionpool Starting new HTTPS connection (4): us-central1-run.googleapis.com:443
+2026-03-11 12:32:00,294 DEBUG    root            Caught socket error, retrying: HTTPSConnectionPool(host='us-central1-run.googleapis.com', port=443): Max retries exceeded with url: /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/revisions?alt=json&labelSelector=serving.knative.dev%2Fservice+%3D+earlybird-api (Caused by NewConnectionError("HTTPSConnection(host='us-central1-run.googleapis.com', port=443): Failed to establish a new connection: [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions"))
+2026-03-11 12:32:00,294 DEBUG    root            Retrying request to url https://us-central1-run.googleapis.com/apis/serving.knative.dev/v1/namespaces/earlybird-df5af/revisions?alt=json&labelSelector=serving.knative.dev%2Fservice+%3D+earlybird-api after exception HTTPSConnectionPool(host='us-central1-run.googleapis.com', port=443): Max retries exceeded with url: /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/revisions?alt=json&labelSelector=serving.knative.dev%2Fservice+%3D+earlybird-api (Caused by NewConnectionError("HTTPSConnection(host='us-central1-run.googleapis.com', port=443): Failed to establish a new connection: [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions"))
+2026-03-11 12:32:19,869 DEBUG    urllib3.connectionpool Starting new HTTPS connection (5): us-central1-run.googleapis.com:443
+2026-03-11 12:32:19,971 DEBUG    root            HTTPSConnectionPool(host='us-central1-run.googleapis.com', port=443): Max retries exceeded with url: /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/revisions?alt=json&labelSelector=serving.knative.dev%2Fservice+%3D+earlybird-api (Caused by NewConnectionError("HTTPSConnection(host='us-central1-run.googleapis.com', port=443): Failed to establish a new connection: [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions"))
+Traceback (most recent call last):
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\urllib3\connection.py", line 206, in _new_conn
+    sock = connection.create_connection(
+        (self._dns_host, self.port),
+    ...<3 lines>...
+        google_protocol_id=self.google_protocol_id,
+    )
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\urllib3\util\connection.py", line 101, in create_connection
+    raise err
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\urllib3\util\connection.py", line 89, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+PermissionError: [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\urllib3\connectionpool.py", line 787, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\urllib3\connectionpool.py", line 488, in _make_request
+    raise new_e
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\urllib3\connectionpool.py", line 464, in _make_request
+    self._validate_conn(conn)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\urllib3\connectionpool.py", line 1096, in _validate_conn
+    conn.connect()
+    ~~~~~~~~~~~~^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\urllib3\connection.py", line 764, in connect
+    self.sock = sock = self._new_conn()
+                       ~~~~~~~~~~~~~~^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\urllib3\connection.py", line 222, in _new_conn
+    raise NewConnectionError(
+        self, f"Failed to establish a new connection: {e}"
+    ) from e
+urllib3.exceptions.NewConnectionError: HTTPSConnection(host='us-central1-run.googleapis.com', port=443): Failed to establish a new connection: [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\requests\adapters.py", line 667, in send
+    resp = conn.urlopen(
+        method=request.method,
+    ...<9 lines>...
+        chunked=chunked,
+    )
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\urllib3\connectionpool.py", line 841, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\urllib3\util\retry.py", line 536, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='us-central1-run.googleapis.com', port=443): Max retries exceeded with url: /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/revisions?alt=json&labelSelector=serving.knative.dev%2Fservice+%3D+earlybird-api (Caused by NewConnectionError("HTTPSConnection(host='us-central1-run.googleapis.com', port=443): Failed to establish a new connection: [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions"))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\cli.py", line 944, in Execute
+    resources = calliope_command.Run(cli=self, args=args)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\backend.py", line 963, in Run
+    ).Display()
+      ~~~~~~~^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\display.py", line 507, in Display
+    self._printer.Print(self._resources)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\resource\resource_printer_base.py", line 301, in Print
+    for resource in resources:
+                    ^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\surface\run\revisions\list.py", line 120, in Run
+    for rev in self._FilterWorkerPoolRevisions(
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        client.ListRevisions(
+        ^^^^^^^^^^^^^^^^^^^^^
+            namespace_ref, label_selector, args.limit, args.page_size
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+        ^
+    ):
+    ^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\surface\run\revisions\list.py", line 98, in _FilterWorkerPoolRevisions
+    return list(filter(lambda rev: rev.worker_pool_name is None, revisions))
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\command_lib\run\serverless_operations.py", line 1614, in ListRevisions
+    for result in list_pager.YieldFromList(
+                  ~~~~~~~~~~~~~~~~~~~~~~~~^
+        service=self._client.namespaces_revisions,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        batch_size_attribute='limit',
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ):
+    ^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\apitools\base\py\list_pager.py", line 120, in YieldFromList
+    response = getattr(service, method)(request,
+                                        global_params=global_params)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\generated_clients\apis\run\v1\run_v1_client.py", line 823, in List
+    return self._RunMethod(
+           ~~~~~~~~~~~~~~~^
+        config, request, global_params=global_params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\apitools\base\py\base_api.py", line 743, in _RunMethod
+    http_response = http_wrapper.MakeRequest(
+        http, http_request, **opts)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\apitools\base\py\http_wrapper.py", line 348, in MakeRequest
+    return _MakeRequestNoRetry(
+        http, http_request, redirections=redirections,
+        check_response_func=check_response_func)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\apitools\base\py\http_wrapper.py", line 397, in _MakeRequestNoRetry
+    info, content = http.request(
+                    ~~~~~~~~~~~~^
+        str(http_request.url), method=str(http_request.http_method),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        body=http_request.body, headers=http_request.headers,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        redirections=redirections, connection_type=connection_type)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\requests.py", line 863, in HttpRequest
+    return orig_request_method(*args, **kwargs)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\requests.py", line 947, in request
+    response = self.session.request(
+        method, uri, data=body, headers=headers, stream=use_stream, hooks=hooks)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\transport.py", line 281, in WrappedRequest
+    response = orig_request(*modified_args, **modified_kwargs)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\credentials\requests.py", line 120, in WrappedRequest
+    response = orig_request(
+        method, url, data=data, headers=headers or {}, **kwargs)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\transport.py", line 281, in WrappedRequest
+    response = orig_request(*modified_args, **modified_kwargs)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\requests.py", line 658, in WrappedRequest
+    return orig_request_method(*args, **kwargs)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\requests\sessions.py", line 589, in request
+    resp = self.send(prep, **send_kwargs)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\requests\sessions.py", line 703, in send
+    r = adapter.send(request, **kwargs)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\requests\adapters.py", line 700, in send
+    raise ConnectionError(e, request=request)
+requests.exceptions.ConnectionError: HTTPSConnectionPool(host='us-central1-run.googleapis.com', port=443): Max retries exceeded with url: /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/revisions?alt=json&labelSelector=serving.knative.dev%2Fservice+%3D+earlybird-api (Caused by NewConnectionError("HTTPSConnection(host='us-central1-run.googleapis.com', port=443): Failed to establish a new connection: [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions"))
+2026-03-11 12:32:19,998 ERROR    ___FILE_ONLY___ BEGIN CRASH STACKTRACE
+Traceback (most recent call last):
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\urllib3\connection.py", line 206, in _new_conn
+    sock = connection.create_connection(
+        (self._dns_host, self.port),
+    ...<3 lines>...
+        google_protocol_id=self.google_protocol_id,
+    )
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\urllib3\util\connection.py", line 101, in create_connection
+    raise err
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\urllib3\util\connection.py", line 89, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+PermissionError: [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\urllib3\connectionpool.py", line 787, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\urllib3\connectionpool.py", line 488, in _make_request
+    raise new_e
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\urllib3\connectionpool.py", line 464, in _make_request
+    self._validate_conn(conn)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\urllib3\connectionpool.py", line 1096, in _validate_conn
+    conn.connect()
+    ~~~~~~~~~~~~^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\urllib3\connection.py", line 764, in connect
+    self.sock = sock = self._new_conn()
+                       ~~~~~~~~~~~~~~^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\urllib3\connection.py", line 222, in _new_conn
+    raise NewConnectionError(
+        self, f"Failed to establish a new connection: {e}"
+    ) from e
+urllib3.exceptions.NewConnectionError: HTTPSConnection(host='us-central1-run.googleapis.com', port=443): Failed to establish a new connection: [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\requests\adapters.py", line 667, in send
+    resp = conn.urlopen(
+        method=request.method,
+    ...<9 lines>...
+        chunked=chunked,
+    )
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\urllib3\connectionpool.py", line 841, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\urllib3\util\retry.py", line 536, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='us-central1-run.googleapis.com', port=443): Max retries exceeded with url: /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/revisions?alt=json&labelSelector=serving.knative.dev%2Fservice+%3D+earlybird-api (Caused by NewConnectionError("HTTPSConnection(host='us-central1-run.googleapis.com', port=443): Failed to establish a new connection: [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions"))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\command_lib\crash_handling.py", line 199, in Wrapper
+    target_function(*args, **kwargs)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\gcloud_main.py", line 191, in main
+    gcloud_cli.Execute()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\cli.py", line 973, in Execute
+    self._HandleAllErrors(exc, command_path_string, specified_arg_names)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\cli.py", line 1017, in _HandleAllErrors
+    exceptions.HandleError(exc, command_path_string, self.__known_error_handler)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\exceptions.py", line 591, in HandleError
+    core_exceptions.reraise(exc)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\exceptions.py", line 149, in reraise
+    six.reraise(type(exc_value), exc_value, tb)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\six\__init__.py", line 719, in reraise
+    raise value
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\cli.py", line 944, in Execute
+    resources = calliope_command.Run(cli=self, args=args)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\backend.py", line 963, in Run
+    ).Display()
+      ~~~~~~~^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\display.py", line 507, in Display
+    self._printer.Print(self._resources)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\resource\resource_printer_base.py", line 301, in Print
+    for resource in resources:
+                    ^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\surface\run\revisions\list.py", line 120, in Run
+    for rev in self._FilterWorkerPoolRevisions(
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        client.ListRevisions(
+        ^^^^^^^^^^^^^^^^^^^^^
+            namespace_ref, label_selector, args.limit, args.page_size
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+        ^
+    ):
+    ^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\surface\run\revisions\list.py", line 98, in _FilterWorkerPoolRevisions
+    return list(filter(lambda rev: rev.worker_pool_name is None, revisions))
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\command_lib\run\serverless_operations.py", line 1614, in ListRevisions
+    for result in list_pager.YieldFromList(
+                  ~~~~~~~~~~~~~~~~~~~~~~~~^
+        service=self._client.namespaces_revisions,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        batch_size_attribute='limit',
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ):
+    ^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\apitools\base\py\list_pager.py", line 120, in YieldFromList
+    response = getattr(service, method)(request,
+                                        global_params=global_params)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\generated_clients\apis\run\v1\run_v1_client.py", line 823, in List
+    return self._RunMethod(
+           ~~~~~~~~~~~~~~~^
+        config, request, global_params=global_params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\apitools\base\py\base_api.py", line 743, in _RunMethod
+    http_response = http_wrapper.MakeRequest(
+        http, http_request, **opts)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\apitools\base\py\http_wrapper.py", line 348, in MakeRequest
+    return _MakeRequestNoRetry(
+        http, http_request, redirections=redirections,
+        check_response_func=check_response_func)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\apitools\base\py\http_wrapper.py", line 397, in _MakeRequestNoRetry
+    info, content = http.request(
+                    ~~~~~~~~~~~~^
+        str(http_request.url), method=str(http_request.http_method),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        body=http_request.body, headers=http_request.headers,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        redirections=redirections, connection_type=connection_type)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\requests.py", line 863, in HttpRequest
+    return orig_request_method(*args, **kwargs)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\requests.py", line 947, in request
+    response = self.session.request(
+        method, uri, data=body, headers=headers, stream=use_stream, hooks=hooks)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\transport.py", line 281, in WrappedRequest
+    response = orig_request(*modified_args, **modified_kwargs)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\credentials\requests.py", line 120, in WrappedRequest
+    response = orig_request(
+        method, url, data=data, headers=headers or {}, **kwargs)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\transport.py", line 281, in WrappedRequest
+    response = orig_request(*modified_args, **modified_kwargs)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\requests.py", line 658, in WrappedRequest
+    return orig_request_method(*args, **kwargs)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\requests\sessions.py", line 589, in request
+    resp = self.send(prep, **send_kwargs)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\requests\sessions.py", line 703, in send
+    r = adapter.send(request, **kwargs)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\third_party\requests\adapters.py", line 700, in send
+    raise ConnectionError(e, request=request)
+requests.exceptions.ConnectionError: HTTPSConnectionPool(host='us-central1-run.googleapis.com', port=443): Max retries exceeded with url: /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/revisions?alt=json&labelSelector=serving.knative.dev%2Fservice+%3D+earlybird-api (Caused by NewConnectionError("HTTPSConnection(host='us-central1-run.googleapis.com', port=443): Failed to establish a new connection: [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions"))
+2026-03-11 12:32:20,016 ERROR    root            gcloud crashed (ConnectionError): HTTPSConnectionPool(host='us-central1-run.googleapis.com', port=443): Max retries exceeded with url: /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/revisions?alt=json&labelSelector=serving.knative.dev%2Fservice+%3D+earlybird-api (Caused by NewConnectionError("HTTPSConnection(host='us-central1-run.googleapis.com', port=443): Failed to establish a new connection: [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions"))
+2026-03-11 12:32:20,047 INFO     ___FILE_ONLY___ 
+If you would like to report this issue, please run the following command:
+
+2026-03-11 12:32:20,048 INFO     ___FILE_ONLY___   gcloud feedback
+
+2026-03-11 12:32:20,048 INFO     ___FILE_ONLY___ 
+To check gcloud for common problems, please run the following command:
+
+2026-03-11 12:32:20,048 INFO     ___FILE_ONLY___   gcloud info --run-diagnostics
+
+2026-03-11 12:32:20,056 DEBUG    root            Metrics reporting process started...

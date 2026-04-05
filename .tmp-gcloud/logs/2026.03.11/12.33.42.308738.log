@@ -1,0 +1,112 @@
+2026-03-11 12:33:42,309 DEBUG    root            Loaded Command Group: ['gcloud', 'run']
+2026-03-11 12:33:42,500 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'services']
+2026-03-11 12:33:42,573 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'services', 'describe']
+2026-03-11 12:33:42,576 DEBUG    root            Running [gcloud.run.services.describe] with arguments: [--project: "earlybird-df5af", --region: "us-central1", SERVICE: "earlybird-api"]
+2026-03-11 12:33:42,577 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:33:42,578 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:33:42,621 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:33:42,664 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): us-central1-run.googleapis.com:443
+2026-03-11 12:33:44,281 DEBUG    urllib3.connectionpool https://us-central1-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/services/earlybird-api?alt=json HTTP/1.1" 200 None
+2026-03-11 12:33:44,288 DEBUG    root            Chosen display Format:service
+2026-03-11 12:33:44,289 INFO     root            Display format: "service"
+2026-03-11 12:33:44,367 INFO     ___FILE_ONLY___ + Service earlybird-api in region us-central1
+
+2026-03-11 12:33:44,367 INFO     ___FILE_ONLY___  
+
+2026-03-11 12:33:44,371 INFO     ___FILE_ONLY___ URL:     https://earlybird-api-687935982247.us-central1.run.app
+
+2026-03-11 12:33:44,376 INFO     ___FILE_ONLY___ Ingress: all
+
+2026-03-11 12:33:44,379 INFO     ___FILE_ONLY___ Traffic:
+
+2026-03-11 12:33:44,385 INFO     ___FILE_ONLY___   100% LATEST (currently earlybird-api-00066-k7v)
+
+2026-03-11 12:33:44,385 INFO     ___FILE_ONLY___  
+
+2026-03-11 12:33:44,389 INFO     ___FILE_ONLY___ Scaling: Auto (Min: 0, Max: 20)
+
+2026-03-11 12:33:44,389 INFO     ___FILE_ONLY___  
+
+2026-03-11 12:33:44,391 INFO     ___FILE_ONLY___ Last updated on 2026-03-11T06:36:51.403348Z by kiranreddycoca@gmail.com:
+
+2026-03-11 12:33:44,391 INFO     ___FILE_ONLY___   Revision earlybird-api-00066-k7v
+
+2026-03-11 12:33:44,393 INFO     ___FILE_ONLY___   Container None
+
+2026-03-11 12:33:44,397 INFO     ___FILE_ONLY___     Image:           us-central1-docker.pkg.dev/earlybird-df5af/cloud-run-source-deploy/earlybird-api@sha256:13f69e3a27bcfc3219c9994ec60279e76f012581650739c0f824ac327d0fb3d1
+
+2026-03-11 12:33:44,401 INFO     ___FILE_ONLY___     Port:            8080
+
+2026-03-11 12:33:44,404 INFO     ___FILE_ONLY___     Memory:          1Gi
+
+2026-03-11 12:33:44,408 INFO     ___FILE_ONLY___     CPU:             1
+
+2026-03-11 12:33:44,411 INFO     ___FILE_ONLY___     Env vars:
+
+2026-03-11 12:33:44,415 INFO     ___FILE_ONLY___       ADMIN_DB_IMPORT_MAX_ROWS 400
+
+2026-03-11 12:33:44,420 INFO     ___FILE_ONLY___       ADMIN_DB_RESET_CONFIRMATION RESET_ALL_DATA
+
+2026-03-11 12:33:44,427 INFO     ___FILE_ONLY___       EARLYBIRD_DB_TIMEOUT_ROLLOUT 2026-03-06T19:10:00+05:30
+
+2026-03-11 12:33:44,431 INFO     ___FILE_ONLY___       EARLYBIRD_FORCE_ADMIN_ALL_AUTH 1
+
+2026-03-11 12:33:44,434 INFO     ___FILE_ONLY___       EARLYBIRD_FORCE_ADMIN_ALL_REQUESTS 1
+
+2026-03-11 12:33:44,438 INFO     ___FILE_ONLY___       EARLYBIRD_PG_CONNECT_TIMEOUT_MS 8000
+
+2026-03-11 12:33:44,442 INFO     ___FILE_ONLY___       EARLYBIRD_PG_IDLE_TIMEOUT_MS 90000
+
+2026-03-11 12:33:44,445 INFO     ___FILE_ONLY___       EARLYBIRD_PG_POOL_MAX 3
+
+2026-03-11 12:33:44,449 INFO     ___FILE_ONLY___       EARLYBIRD_PG_POOL_MIN 0
+
+2026-03-11 12:33:44,453 INFO     ___FILE_ONLY___       EARLYBIRD_PG_WARM_CONNECTIONS 0
+
+2026-03-11 12:33:44,456 INFO     ___FILE_ONLY___       EARLYBIRD_SUPER_ADMIN_EMAILS kiranreddycoca@gmail.com
+
+2026-03-11 12:33:44,463 INFO     ___FILE_ONLY___       ENABLE_ADMIN_DB_MAINTENANCE 1
+
+2026-03-11 12:33:44,467 INFO     ___FILE_ONLY___       ENABLE_AUTH_ROLE_DB_LOOKUP 0
+
+2026-03-11 12:33:44,471 INFO     ___FILE_ONLY___       ENABLE_FAST_AUTH_BOOTSTRAP 1
+
+2026-03-11 12:33:44,475 INFO     ___FILE_ONLY___       ENABLE_STARTUP_DB_BOOTSTRAP 1
+
+2026-03-11 12:33:44,479 INFO     ___FILE_ONLY___       NODE_ENV       production
+
+2026-03-11 12:33:44,482 INFO     ___FILE_ONLY___       USE_POSTGRES   true
+
+2026-03-11 12:33:44,486 INFO     ___FILE_ONLY___       WHATSAPP_AUTOMATION_API_KEY b01855651b4821ab2c3b7e589cd0c3cf5f0999304c8ddcaa52f73c5c2f68f768
+
+2026-03-11 12:33:44,490 INFO     ___FILE_ONLY___       WHATSAPP_AUTOMATION_URL https://asia-south1-ebauto.cloudfunctions.net/api
+
+2026-03-11 12:33:44,492 INFO     ___FILE_ONLY___     Secrets:
+
+2026-03-11 12:33:44,495 INFO     ___FILE_ONLY___       DATABASE_URL   DATABASE_URL:latest
+
+2026-03-11 12:33:44,497 INFO     ___FILE_ONLY___     Startup Probe:
+
+2026-03-11 12:33:44,497 INFO     ___FILE_ONLY___       TCP every 240s
+
+2026-03-11 12:33:44,500 INFO     ___FILE_ONLY___       Port:          8080
+
+2026-03-11 12:33:44,504 INFO     ___FILE_ONLY___       Initial delay: 0s
+
+2026-03-11 12:33:44,509 INFO     ___FILE_ONLY___       Timeout:       240s
+
+2026-03-11 12:33:44,514 INFO     ___FILE_ONLY___       Failure threshold: 1
+
+2026-03-11 12:33:44,517 INFO     ___FILE_ONLY___       Type:          Default
+
+2026-03-11 12:33:44,520 INFO     ___FILE_ONLY___   Service account:   687935982247-compute@developer.gserviceaccount.com
+
+2026-03-11 12:33:44,523 INFO     ___FILE_ONLY___   Concurrency:       40
+
+2026-03-11 12:33:44,527 INFO     ___FILE_ONLY___   Min instances:     1
+
+2026-03-11 12:33:44,530 INFO     ___FILE_ONLY___   Max instances:     20
+
+2026-03-11 12:33:44,533 INFO     ___FILE_ONLY___   Timeout:           3600s
+
+2026-03-11 12:33:44,546 DEBUG    root            Metrics reporting process started...

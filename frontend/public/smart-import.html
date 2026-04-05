@@ -1,11 +1,11 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EarlyBird - Smart Import</title>
-<link rel="stylesheet" href="/css/styles.css">
+<link rel="stylesheet" href="/css/styles.css?v=20260313e">
     <style>
         .tg {
             display: inline-block;
@@ -97,12 +97,81 @@
             align-items: center;
             background: var(--card, #ffffff)
         }
+
+        .import-meta-row {
+            display: flex;
+            gap: 12px;
+            align-items: end;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .import-meta-row .fi {
+            flex: 1 1 320px;
+            margin-top: 0 !important;
+        }
+
+        .import-meta-actions {
+            display: flex;
+            align-items: end;
+            gap: 8px;
+            flex: 0 0 auto;
+        }
+
+        .import-meta-actions .btn {
+            min-height: 40px;
+            white-space: nowrap;
+        }
+
+        .import-guide-card {
+            margin-top: 10px;
+            padding: 12px 14px;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .import-guide-card b {
+            color: var(--text);
+        }
+
+        body.smart-import-page {
+            min-height: 100dvh;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        body.smart-import-page .app-shell {
+            height: auto;
+            min-height: 100dvh;
+            overflow: visible;
+        }
+
+        body.smart-import-page .panel,
+        body.smart-import-page .panel.show {
+            flex: 0 0 auto;
+            min-height: 0;
+            overflow: visible;
+        }
+
+        body.smart-import-page #pImport.panel.show {
+            overflow: visible;
+        }
+
+        @media (max-width: 720px) {
+            .import-meta-actions {
+                width: 100%;
+            }
+
+            .import-meta-actions .btn {
+                width: 100%;
+            }
+        }
     </style>
-    <link rel="stylesheet" href="/css/admin-unified-theme.css?v=admin-20260217-02">
+    <link rel="stylesheet" href="/css/admin-unified-theme.css?v=admin-20260313e">
     <link rel="stylesheet" href="/css/mastersheet-neural-local.css?v=neural-live-20260218-02">
 </head>
 
-<body class="eb-admin-theme theme-neural-local" data-theme="ocean" data-mode="dark">
+<body class="eb-admin-theme theme-neural-local smart-import-page" data-theme="ocean" data-mode="dark">
     <div class="app-shell">
         <div class="app-header">
             <div class="logo" style="cursor:pointer" title="Go to Home" onclick="window.location.href='/mastersheet.html'">&#x1F9E0; EarlyBird <span>Smart Import</span></div>
@@ -150,18 +219,24 @@
             </div>
             <div class="upload-zone" onclick="$('fileInput').click()">
                 <div style="font-size:36px">&#x1F4C4;</div>
-                <p style="color:var(--muted);font-size:13px;margin:6px 0 0">Upload CSV/Excel - Auto-detects entity type
+                <p style="color:var(--muted);font-size:13px;margin:6px 0 0">Upload CSV - use the downloaded template for exact headers
                 </p>
             </div>
-            <input type="file" id="fileInput" accept=".csv,.xlsx" style="display:none" onchange="handleFile(event)">
-            <div class="fi" style="margin-top:12px"><label>Entity Type</label>
-                <select id="entityType">
-                    <option value="customer">Customers</option>
-                    <option value="product">Products</option>
-                    <option value="subscription">Subscriptions</option>
-                </select>
+            <input type="file" id="fileInput" accept=".csv" style="display:none" onchange="handleFile(event)">
+            <div class="import-meta-row">
+                <div class="fi import-entity-field"><label>Entity Type</label>
+                    <select id="entityType">
+                        <option value="customer">Customers</option>
+                        <option value="product">Products</option>
+                        <option value="subscription">Subscriptions</option>
+                        <option value="monthly_grid">Monthly Grid</option>
+                    </select>
+                </div>
+                <div class="import-meta-actions">
+                    <button type="button" class="btn bm" id="downloadTemplateBtn" onclick="downloadImportTemplateForType()">Download Template</button>
+                </div>
             </div>
-            <div id="importGuide" class="C" style="margin-top:10px;padding:10px"></div>
+            <div id="importGuide" class="C import-guide-card"></div>
             <div id="previewArea" style="margin-top:16px"></div>
             <div id="validationArea" style="margin-top:12px"></div>
             <div id="newEntitiesArea" style="margin-top:12px"></div>
@@ -192,14 +267,14 @@
     <div class="ta" id="toasts"></div>
     <script src="/vendor/firebase-app-compat.js"></script>
     <script src="/vendor/firebase-auth-compat.js"></script>
-    <script src="/js/api.js?v=3"></script>
-    <script src="/js/auth.js"></script>
-    <script src="/js/utils.js"></script>
-<script src="/js/route-manifest.js"></script>
-<script src="/js/route-guard.js"></script>
-<script src="/js/ui/page-actions.js"></script>
-<script src="/js/ui/header-shell.js"></script>
-<script src="/js/page-bootstrap.js"></script>
+    <script src="/js/api.js?v=20260313b"></script>
+    <script src="/js/auth.js?v=20260221-03"></script>
+    <script src="/js/utils.js?v=20260313b"></script>
+<script src="/js/route-manifest.js?v=20260313c"></script>
+<script src="/js/route-guard.js?v=20260313c"></script>
+<script src="/js/ui/page-actions.js?v=20260313c"></script>
+<script src="/js/ui/header-shell.js?v=20260313c"></script>
+<script src="/js/page-bootstrap.js?v=20260313c"></script>
     <script>
         (function applyNeuralTheme() {
             const KEY_THEME = 'EB_NEURAL_LOCAL_THEME';
@@ -217,12 +292,39 @@
         let _newEntities = [];
 
         const normalizedType = (value) => {
-            const t = String(value || '').toLowerCase();
+            const t = String(value || '').toLowerCase().replace(/[-\s]+/g, '_');
+            if (t.startsWith('monthly_grid') || t.startsWith('monthly')) return 'monthly_grid';
             if (t.startsWith('product')) return 'product';
             if (t.startsWith('subscription')) return 'subscription';
             if (t.startsWith('payment')) return 'payment';
             return 'customer';
         };
+
+        function detectImportTypeFromRows(rows) {
+            const sample = Array.isArray(rows) && rows.length ? rows[0] : null;
+            if (!sample || typeof sample !== 'object') return 'customer';
+            const headers = new Set(Object.keys(sample).map((key) => String(key || '').trim().toLowerCase()));
+            const hasDayColumns = Array.from({ length: 31 }, (_, idx) => String(idx + 1)).some((day) => headers.has(day));
+            const hasMonthlyKeys =
+                headers.has('month') &&
+                (headers.has('actualtillday') || headers.has('actual_till_day')) &&
+                hasDayColumns;
+            if (hasMonthlyKeys) return 'monthly_grid';
+            if (
+                (headers.has('subid') || headers.has('sub_id')) &&
+                (headers.has('productid') || headers.has('product_id')) &&
+                (headers.has('defaultqty') || headers.has('default_qty'))
+            ) {
+                return 'subscription';
+            }
+            if (
+                (headers.has('productid') || headers.has('product_id')) &&
+                (headers.has('price') || headers.has('unit'))
+            ) {
+                return 'product';
+            }
+            return 'customer';
+        }
 
         const fmtDateTime = (value) => {
             const raw = String(value || '');
@@ -248,26 +350,56 @@
             return [];
         };
 
+        function getTemplateButtonLabel(type) {
+            if (type === 'monthly_grid') return 'Download Monthly Grid Template';
+            if (type === 'subscription') return 'Download Subscriptions Template';
+            if (type === 'product') return 'Download Products Template';
+            return 'Download Customer Onboarding Template';
+        }
+
         function renderImportGuide() {
             const type = normalizedType($('entityType')?.value || _type);
-            if (type !== 'customer') {
-                $('importGuide').innerHTML = '<span class="muted">Tip: use "Download Template" before upload for correct headers.</span>';
+            const downloadBtn = $('downloadTemplateBtn');
+            if (downloadBtn) downloadBtn.textContent = getTemplateButtonLabel(type);
+            if (type === 'monthly_grid') {
+                $('importGuide').innerHTML =
+                    '<b>Monthly Grid Import</b><br>' +
+                    'Required: month, productName, actualTillDay, defaultQty, 1..31<br>' +
+                    'Customer match: customerId or mobile or name; auto-create if needed<br>' +
+                    'Optional: serialNo, shift, address, areaName, subArea/routeName, routeNumber, deliveryBy, marketedBy, price, balances<br>' +
+                    'Day cell values: number, 0, SKIP, PAUSE, or blank';
+                return;
+            }
+            if (type === 'subscription') {
+                $('importGuide').innerHTML =
+                    '<b>Subscriptions Import</b><br>' +
+                    'Use the template headers exactly. Download the current template before upload to avoid mapping errors.';
+                return;
+            }
+            if (type === 'product') {
+                $('importGuide').innerHTML =
+                    '<b>Products Import</b><br>' +
+                    'Use the template headers exactly. Download the current template before upload to avoid mapping errors.';
                 return;
             }
             $('importGuide').innerHTML =
-                '<div style="font-size:12px;line-height:1.5">' +
                 '<b>Customer Import (Onboarding fields)</b><br>' +
-                'Required: name, mobile, areaId<br>' +
-                'Supported: subArea, deliveryUserId, marketingBy, paymentMode, status, initialBalance, balance, email, lat, lng, housePhotoUrl, contactNumbers, familySize, dietType, allergies, tasteNotes, preferredShift, preferredProducts' +
-                '</div>' +
-                '<button class="btn bm" style="margin-top:8px" onclick="downloadCustomerImportTemplate()">Download Customer Onboarding Template</button>';
+                'Required: name, mobile, areaId or areaName<br>' +
+                'Supported: subArea or routeName, routeNumber, deliveryBy, marketedBy, paymentMode, status, previousBalance, currentBalance, email, lat, lng, housePhotoUrl, familySize, dietType, allergies, tasteNotes, preferredShift, preferredProducts, contactNumbers';
         }
 
-        async function downloadCustomerImportTemplate() {
+        async function downloadImportTemplateForType() {
+            const type = normalizedType($('entityType')?.value || _type);
+            const entity = type === 'monthly_grid'
+                ? 'monthly_grid'
+                : (type === 'subscription' ? 'subscriptions' : (type === 'product' ? 'products' : 'customers'));
+            const filename = type === 'monthly_grid'
+                ? 'monthly_grid_template.csv'
+                : (type === 'subscription' ? 'subscriptions_template.csv' : (type === 'product' ? 'products_template.csv' : 'customers_onboarding_template.csv'));
             try {
-                const csv = await API.getImportTemplate('customers');
-                downloadTextAsFileLocal(csv, 'customers_onboarding_template.csv', 'text/csv');
-                toast('Template downloaded: customers_onboarding_template.csv', 'ok');
+                const csv = await API.getImportTemplate(entity);
+                downloadTextAsFileLocal(csv, filename, 'text/csv');
+                toast('Template downloaded: ' + filename, 'ok');
             } catch (e) {
                 toast(e.message || 'Unable to download template', 'er');
             }
@@ -286,6 +418,101 @@
             a.download = fileName || 'download.txt';
             a.click();
             URL.revokeObjectURL(url);
+        }
+
+        function parseCsvTextLocal(csvText) {
+            const text = String(csvText || '').replace(/\r/g, '').trim();
+            if (!text) return [];
+            const parseLine = (line) => {
+                const values = [];
+                let current = '';
+                let inQuotes = false;
+                for (let i = 0; i < line.length; i++) {
+                    const ch = line[i];
+                    const next = line[i + 1];
+                    if (ch === '"' && inQuotes && next === '"') {
+                        current += '"';
+                        i++;
+                        continue;
+                    }
+                    if (ch === '"') {
+                        inQuotes = !inQuotes;
+                        continue;
+                    }
+                    if (ch === ',' && !inQuotes) {
+                        values.push(current);
+                        current = '';
+                        continue;
+                    }
+                    current += ch;
+                }
+                values.push(current);
+                return values;
+            };
+            const lines = text.split('\n').filter((line) => line.trim().length > 0);
+            if (lines.length < 2) return [];
+            const headers = parseLine(lines[0]).map((h) => String(h || '').trim());
+            const rows = [];
+            for (let i = 1; i < lines.length; i++) {
+                const values = parseLine(lines[i]);
+                const row = {};
+                headers.forEach((h, idx) => {
+                    if (h) row[h] = String(values[idx] ?? '').trim();
+                });
+                if (Object.keys(row).length) rows.push(row);
+            }
+            return rows;
+        }
+
+        function validateMonthlyGridRows(rows) {
+            const errors = [];
+            const validRows = [];
+            const months = new Set();
+            const allowedWords = new Set(['', '-', '--', 'NA', 'N/A', 'SKIP', 'S', 'X', 'PAUSE', 'P', 'HOLD']);
+            (rows || []).forEach((row, idx) => {
+                const rowNumber = idx + 1;
+                const month = String(row.month || '').trim();
+                const customerId = String(row.customerId || row.customer_id || row.mobile || row.phone || row.phoneNumber || row.name || row.customerName || '').trim();
+                const productId = String(row.productName || row.product_name || row.product || row.productId || row.product_id || '').trim();
+                const actualTillDayRaw = String(row.actualTillDay ?? row.actual_till_day ?? '').trim();
+                const localErrors = [];
+                if (!/^\d{4}-\d{2}$/.test(month)) localErrors.push('month must be YYYY-MM');
+                if (!customerId) localErrors.push('Missing customer reference (customerId/mobile/name)');
+                if (!productId) localErrors.push('Missing product reference (productName/productId)');
+                const actualTillDay = Number(actualTillDayRaw);
+                if (!actualTillDayRaw || !Number.isFinite(actualTillDay) || actualTillDay < 0 || actualTillDay > 31) localErrors.push('actualTillDay must be between 0 and 31');
+                for (let day = 1; day <= 31; day++) {
+                    const raw = String(row[String(day)] ?? '').trim();
+                    if (!raw || allowedWords.has(raw.toUpperCase())) continue;
+                    const qty = Number(raw);
+                    if (!Number.isFinite(qty)) {
+                        localErrors.push('Day ' + day + ' has invalid value');
+                        break;
+                    }
+                }
+                if (localErrors.length) {
+                    errors.push({ row: idx, rowNumber, message: localErrors.join('; '), data: row });
+                    return;
+                }
+                months.add(month);
+                validRows.push(row);
+            });
+            if (months.size > 1) {
+                errors.push({ row: -1, rowNumber: 0, message: 'All rows must use the same month', data: null });
+            }
+            return {
+                valid: errors.length ? 0 : validRows.length,
+                errors: errors.length,
+                errorDetails: errors,
+                validRows: errors.length ? [] : validRows,
+                warningCount: 0,
+                warnings: []
+            };
+        }
+
+        function renderCommitButton(rowsForCommit) {
+            $('commitArea').innerHTML = '<div class="C" style="padding:14px;text-align:center">' +
+                '<button class="btn bg" style="font-size:15px;padding:12px 32px" onclick="doCommit()">Commit Import (' + rowsForCommit.length + ' rows)</button></div>';
         }
 
         async function init() {
@@ -317,27 +544,31 @@
         async function handleFile(e) {
             const file = e.target.files[0];
             if (!file) return;
-            _type = $('entityType').value;
-            const text = await file.text();
+            _type = normalizedType($('entityType').value);
             markStep(1, 'Parsing...', 'active');
             try {
-                const result = await API.parseImport(text, file.name);
-                _rows = result.rows || [];
+                if (!String(file.name || '').toLowerCase().endsWith('.csv')) {
+                    throw new Error('Use CSV format for import. Save the sheet as CSV and upload again.');
+                }
+                const text = await file.text();
+                _rows = parseCsvTextLocal(text);
+                const detectedType = detectImportTypeFromRows(_rows);
+                if (detectedType !== _type && $('entityType')) {
+                    $('entityType').value = detectedType;
+                    _type = detectedType;
+                }
                 _validation = null;
                 _newEntities = [];
-                if (result?.detected?.entityType) {
-                    _type = normalizedType(result.detected.entityType);
-                    $('entityType').value = _type;
-                }
                 markStep(1, _rows.length + ' rows', 'done');
-                const headers = Array.isArray(result.headers) ? result.headers : [];
+                const headers = _rows.length ? Object.keys(_rows[0]) : [];
                 $('previewArea').innerHTML = '<div class="C" style="padding:14px"><b>' + _rows.length + '</b> rows parsed from <b>' + esc(file.name) + '</b>.' +
-                    '<div style="font-size:12px;color:var(--muted);margin-top:6px">Detected type: <b>' + esc(result?.detected?.entityType || _type) + '</b>, columns: ' + headers.length + '</div>' +
+                    '<div style="font-size:12px;color:var(--muted);margin-top:6px">Selected type: <b>' + esc(_type) + '</b>, columns: ' + headers.length + '</div>' +
                     '<button class="btn bp" style="margin-top:10px" onclick="runValidate()">Validate -></button></div>';
                 $('validationArea').innerHTML = '';
                 $('newEntitiesArea').innerHTML = '';
                 $('duplicatesArea').innerHTML = '';
                 $('commitArea').innerHTML = '';
+                renderImportGuide();
             } catch (err) {
                 markStep(1, 'Error', '');
                 $('previewArea').innerHTML = '<div style="color:var(--err)">' + esc(err.message) + '</div>';
@@ -347,7 +578,10 @@
         async function runValidate() {
             markStep(2, 'Validating...', 'active');
             try {
-                const result = await API.validateImportRows(_rows, _type);
+                const type = normalizedType(_type);
+                const result = type === 'monthly_grid'
+                    ? validateMonthlyGridRows(_rows)
+                    : await API.validateImportRows(_rows, _type);
                 _validation = result;
                 const errs = getErrors(result);
                 const warns = getWarnings(result);
@@ -361,7 +595,6 @@
                 if (errCount > 0) {
                     h += '<h4 style="color:var(--err);margin:12px 0 8px">Errors (' + errCount + ')</h4>';
                     h += errs.slice(0, 12).map((e) => '<div style="font-size:12px;padding:4px 0;border-bottom:1px solid var(--bd)">Row ' + Number((e?.rowNumber || 0)) + ': ' + esc(e?.message || 'Validation error') + '</div>').join('');
-                    h += '<button class="btn bp" style="margin-top:10px" onclick="bulkResolve()">Auto-Resolve Errors</button>';
                 }
                 if (warnCount > 0) {
                     h += '<h4 style="color:var(--warn);margin:12px 0 8px">Warnings (' + warnCount + ')</h4>';
@@ -371,6 +604,14 @@
                 $('validationArea').innerHTML = h;
 
                 if (!errCount) {
+                    if (type === 'monthly_grid') {
+                        markStep(3, 'Skipped', 'done');
+                        markStep(4, 'Skipped', 'done');
+                        $('newEntitiesArea').innerHTML = '<div class="muted">Monthly grid import skips duplicate/new-entity checks.</div>';
+                        $('duplicatesArea').innerHTML = '<div class="muted">Monthly grid import will write deliveries and tentative overrides directly.</div>';
+                        renderCommitButton(getRowsForOps());
+                        return;
+                    }
                     await runDetectNew();
                 }
             } catch (err) {
@@ -482,8 +723,16 @@
 
             markStep(5, 'Committing...', 'active');
             try {
-                await API.commitImport(rowsForCommit, _type, options);
+                const type = normalizedType(_type);
+                const result = type === 'monthly_grid'
+                    ? await API.importSheet({ sheetName: 'monthly_grid', data: rowsForCommit })
+                    : await API.commitImport(rowsForCommit, _type, options);
                 markStep(5, 'Done', 'done');
+                if (type === 'monthly_grid') {
+                    $('commitArea').innerHTML = '<div class="C" style="padding:20px;text-align:center;color:var(--ok);font-size:16px;font-weight:700">Monthly grid imported for ' + esc(result.month || '-') + '<div style="font-size:12px;font-weight:500;margin-top:8px">Rows: ' + Number(result.inserted || 0) + ', deliveries: ' + Number(result.deliveryCount || 0) + ', overrides: ' + Number(result.overrideCount || 0) + '</div></div>';
+                    toast('Monthly grid imported!', 'ok');
+                    return;
+                }
                 $('commitArea').innerHTML = '<div class="C" style="padding:20px;text-align:center;color:var(--ok);font-size:16px;font-weight:700">Import Successful</div>';
                 toast('Import committed!', 'ok');
             } catch (e) {

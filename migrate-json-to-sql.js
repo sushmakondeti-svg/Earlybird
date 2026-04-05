@@ -78,7 +78,7 @@ function loadDbContext(dbPath) {
     process.env.EARLYBIRD_DB_PATH = dbPath;
     process.env.EARLYBIRD_DB_VERBOSE = process.env.EARLYBIRD_DB_VERBOSE || '0';
 
-    const dbModulePath = require.resolve('./database');
+    const dbModulePath = require.resolve('./backend/database');
     delete require.cache[dbModulePath];
     const { db, initDb } = require('./backend/database');
     initDb();

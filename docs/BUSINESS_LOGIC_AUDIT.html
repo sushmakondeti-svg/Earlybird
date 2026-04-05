@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EarlyBird Business Logic Audit</title>
+  <style>
+    :root {
+      --bg: #f5efe6;
+      --panel: rgba(255, 250, 243, 0.96);
+      --ink: #1f2328;
+      --muted: #625e57;
+      --line: #d9cfbe;
+      --critical: #b42318;
+      --high: #b45309;
+      --medium: #0f766e;
+      --shadow: 0 18px 46px rgba(48, 36, 19, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.58;
+      background:
+        radial-gradient(circle at top left, rgba(15,118,110,0.08), transparent 24%),
+        radial-gradient(circle at top right, rgba(180,83,9,0.08), transparent 28%),
+        linear-gradient(180deg, #f8f4ed 0%, var(--bg) 100%);
+    }
+    .wrap {
+      width: min(1180px, calc(100% - 28px));
+      margin: 28px auto 48px;
+    }
+    .hero, .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+    .hero {
+      padding: 28px 30px;
+      margin-bottom: 22px;
+    }
+    .card { padding: 22px 24px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    .stack { display: grid; gap: 18px; }
+    .eyebrow {
+      margin: 0 0 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--medium);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    h1,h2,h3 { margin: 0 0 12px; line-height: 1.15; }
+    h1 { font-size: clamp(2rem, 4vw, 3rem); }
+    h2 { font-size: 1.45rem; }
+    h3 { font-size: 1rem; color: #403a33; }
+    p { margin: 0 0 12px; }
+    ul, ol { margin: 0 0 12px 20px; }
+    li { margin: 0 0 8px; }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      background: #f2e8d8;
+      border: 1px solid #e3d6c0;
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 0.92em;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .chip {
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fdf8f1;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+    .toc a {
+      display: block;
+      padding: 8px 10px;
+      color: var(--ink);
+      text-decoration: none;
+      border-radius: 10px;
+    }
+    .toc a:hover { background: #f1e8dc; }
+    .finding {
+      border-left: 5px solid var(--line);
+      padding-left: 14px;
+    }
+    .critical { border-left-color: var(--critical); }
+    .high { border-left-color: var(--high); }
+    .medium { border-left-color: var(--medium); }
+    .sev {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .sev-critical { background: #fee4e2; color: #912018; }
+    .sev-high { background: #fff0c2; color: #8a5a00; }
+    .sev-medium { background: #d9f1ee; color: #0b5e58; }
+    pre {
+      margin: 10px 0 14px;
+      overflow: auto;
+      background: #faf5ee;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.9rem;
+    }
+    @media (max-width: 920px) {
+      .grid { grid-template-columns: 1fr; }
+      .wrap { width: min(100% - 16px, 1180px); margin-top: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Business Logic Audit</p>
+      <h1>EarlyBird Business Logic Audit</h1>
+      <p>
+        Review focus: business flow correctness, workflow integrity, validation gaps, state transitions,
+        financial consistency, and behavioral regressions.
+      </p>
+      <div class="meta">
+        <span class="chip">Date: 2026-04-05</span>
+        <span class="chip">Scope: active runtime and linked modules</span>
+        <span class="chip">Review lens: business logic, not style</span>
+      </div>
+    </section>
+
+    <div class="grid">
+      <aside class="stack">
+        <section class="card toc">
+          <h2>Contents</h2>
+          <a href="#summary">Business Flow Summary</a>
+          <a href="#findings">Findings</a>
+          <a href="#unknowns">Unknowns / Assumptions</a>
+          <a href="#priority">Fix Priority Order</a>
+        </section>
+      </aside>
+
+      <main class="stack">
+        <section class="card" id="summary">
+          <h2>Business Flow Summary</h2>
+          <p>
+            EarlyBird manages customer onboarding, recurring subscriptions, daily delivery execution,
+            monthly billing, payment posting, request approvals, supplier workflows, customer self-service,
+            and ops-chat initiated actions.
+          </p>
+          <p>
+            The key business invariants appear to be:
+          </p>
+          <ul>
+            <li>subscription schedules and overrides define delivery expectations</li>
+            <li>completed deliveries define billable quantities</li>
+            <li>payments must reconcile safely against outstanding dues</li>
+            <li>approval workflows must not silently re-open or rewrite terminal states</li>
+            <li>read paths should not create operational records unless explicitly intended</li>
+          </ul>
+        </section>
+
+        <section class="card" id="findings">
+          <h2>Findings ordered by severity</h2>
+
+          <article class="finding critical">
+            <span class="sev sev-critical">Critical</span>
+            <h3>Bill regeneration can delete valid month records</h3>
+            <p><strong>Where:</strong> <code>backend/services/billing-service.js</code>, <code>generateMonthlyBillsForMonth</code></p>
+            <p><strong>Problem:</strong> regeneration deletes all bills for a month when no completed deliveries are found, and also deletes untouched bills not present in the latest aggregation set.</p>
+            <p><strong>Why it is wrong:</strong> a routine recomputation can erase valid financial records when source deliveries are temporarily missing or incomplete.</p>
+            <p><strong>Example failure case:</strong> March bills were partially paid. A later regeneration sees zero <code>DONE</code> deliveries for March and deletes all March bills.</p>
+            <p><strong>Fix:</strong> make regeneration non-destructive by default. Only update or insert billing rows unless an explicit destructive rebuild mode is requested.</p>
+          </article>
+
+          <article class="finding high">
+            <span class="sev sev-high">High</span>
+            <h3>Late payments are allocated inconsistently after rebuild</h3>
+            <p><strong>Where:</strong> <code>backend/services/billing-service.js</code>, <code>rebuildCustomerBillAllocations</code></p>
+            <p><strong>Problem:</strong> rebuild skips bills older than the payment month, while the direct allocation path allocates against oldest open bills.</p>
+            <p><strong>Why it is wrong:</strong> the same payment can produce different bill balances depending on whether allocations are rebuilt later.</p>
+            <p><strong>Example failure case:</strong> a payment posted in April no longer settles an overdue March bill after a rebuild.</p>
+            <p><strong>Fix:</strong> unify both paths around one allocation rule. The safest default is oldest-open-dues-first.</p>
+          </article>
+
+          <article class="finding high">
+            <span class="sev sev-high">High</span>
+            <h3>Request terminal states can be overwritten</h3>
+            <p><strong>Where:</strong> <code>backend/routes/requests-routes.js</code>, reject and resolve-payment handlers</p>
+            <p><strong>Problem:</strong> the reject path does not require <code>PENDING</code>, and resolve-payment marks requests approved even when the request is no longer pending.</p>
+            <p><strong>Why it is wrong:</strong> approved or rejected items become mutable by unrelated endpoints, breaking auditability and business workflow integrity.</p>
+            <p><strong>Example failure case:</strong> a rejected payment update is later marked approved without actually recording a payment.</p>
+            <p><strong>Fix:</strong> require <code>status = 'PENDING'</code> on all approve/reject/resolve mutations and introduce explicit reversal flows if needed.</p>
+          </article>
+
+          <article class="finding high">
+            <span class="sev sev-high">High</span>
+            <h3><code>skipDay</code> can create duplicate overrides for one subscription/date</h3>
+            <p><strong>Where:</strong> <code>backend/services/subscription-service.js</code>, <code>skipDay</code></p>
+            <p><strong>Problem:</strong> it inserts a row without removing an existing same-date override, unlike other override functions.</p>
+            <p><strong>Why it is wrong:</strong> one business date can end up with multiple conflicting override rows, and later reads become order-dependent.</p>
+            <p><strong>Example failure case:</strong> pause, skip, and qty-change are all applied for the same date; the projected delivery depends on whichever row is returned last.</p>
+            <p><strong>Fix:</strong> delete existing override first and add a unique database constraint on <code>(sub_id, date)</code>.</p>
+          </article>
+
+          <article class="finding high">
+            <span class="sev sev-high">High</span>
+            <h3>Delivery read endpoints mutate operational state</h3>
+            <p><strong>Where:</strong> <code>backend/services/delivery-service.js</code>, <code>ensureConcreteDeliveriesForDate</code>, list and summary flows</p>
+            <p><strong>Problem:</strong> GET-driven reads can materialize future deliveries if rows do not already exist.</p>
+            <p><strong>Why it is wrong:</strong> reading tomorrow’s schedule can become a hidden generation command and change live business state.</p>
+            <p><strong>Example failure case:</strong> a marketing preview page creates tomorrow’s deliveries before the official scheduler or admin action runs.</p>
+            <p><strong>Fix:</strong> move generation to an explicit command endpoint or scheduler; reads should return projected rows without persisting them.</p>
+          </article>
+
+          <article class="finding medium">
+            <span class="sev sev-medium">Medium</span>
+            <h3>Inactive customers can still receive active portal sessions</h3>
+            <p><strong>Where:</strong> <code>backend/serve-local-v7.js</code>, <code>/api/portal/login</code></p>
+            <p><strong>Problem:</strong> customer status is loaded but not enforced before issuing a portal token.</p>
+            <p><strong>Why it is wrong:</strong> suspended or discontinued customers can still enter active customer flows.</p>
+            <p><strong>Example failure case:</strong> a deactivated customer still logs in, creates requests, and generates payment intents.</p>
+            <p><strong>Fix:</strong> allow portal login only for business-approved statuses, typically <code>ACTIVE</code>.</p>
+          </article>
+
+          <article class="finding medium">
+            <span class="sev sev-medium">Medium</span>
+            <h3>Delivery mutations accept invalid quantity ranges</h3>
+            <p><strong>Where:</strong> manual delivery create, delivery done update, and day-qty overrides</p>
+            <p><strong>Problem:</strong> quantities are coerced to numbers but not constrained to valid positive or non-negative ranges.</p>
+            <p><strong>Why it is wrong:</strong> a delivery can be saved as <code>DONE</code> with zero or negative quantity, which corrupts billing and reporting.</p>
+            <p><strong>Example failure case:</strong> mobile client submits <code>qty = -2</code>, creating a negative delivered quantity and lowering monthly billed amount.</p>
+            <p><strong>Fix:</strong> require <code>qty &gt; 0</code> for completed deliveries and <code>qty &gt;= 0</code> for override mutations.</p>
+          </article>
+        </section>
+
+        <section class="card" id="unknowns">
+          <h2>Unknowns / Assumptions</h2>
+          <ul>
+            <li>I am assuming payments should settle oldest outstanding dues first unless the product explicitly supports prepaid month-bound credits.</li>
+            <li>I am assuming bill regeneration is intended to be non-destructive unless an operator explicitly requests a destructive rebuild.</li>
+            <li>I am assuming approval states are terminal unless reopened through a dedicated reversal flow.</li>
+            <li>I am assuming each subscription/date should have one effective override state.</li>
+            <li>I am assuming customer portal access should be restricted to active customers unless a read-only inactive state is formally defined.</li>
+          </ul>
+        </section>
+
+        <section class="card" id="priority">
+          <h2>Recommended Fix Priority Order</h2>
+          <ol>
+            <li>Stop destructive bill deletion in monthly regeneration.</li>
+            <li>Unify payment allocation logic between direct posting and rebuild.</li>
+            <li>Lock request approval, rejection, and payment resolution to pending-state transitions only.</li>
+            <li>Make override writes idempotent and enforce one override per subscription/date.</li>
+            <li>Remove business mutations from delivery read endpoints.</li>
+            <li>Block portal sessions for invalid customer statuses.</li>
+            <li>Validate quantity ranges consistently across deliveries and overrides.</li>
+          </ol>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

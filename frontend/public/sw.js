@@ -1,4 +1,4 @@
-const SW_VERSION = 'earlybird-pwa-v1-20260221-01';
+const SW_VERSION = 'earlybird-pwa-v1-20260321-02';
 const STATIC_CACHE = `${SW_VERSION}-static`;
 const RUNTIME_CACHE = `${SW_VERSION}-runtime`;
 const OFFLINE_URL = '/offline.html';
@@ -82,17 +82,18 @@ self.addEventListener('fetch', (event) => {
     event.respondWith((async () => {
         const staticCache = await caches.open(STATIC_CACHE);
         const runtimeCache = await caches.open(RUNTIME_CACHE);
-        const cached = (await staticCache.match(request, { ignoreSearch: true }))
-            || (await runtimeCache.match(request, { ignoreSearch: true }));
-        if (cached) return cached;
-
         try {
             const networkResponse = await fetch(request);
-            const normalizedRequest = normalizeCacheRequest(request);
-            runtimeCache.put(normalizedRequest, networkResponse.clone()).catch(() => {});
+            runtimeCache.put(request, networkResponse.clone()).catch(() => {});
             return networkResponse;
         } catch (_error) {
-            return Response.error();
+            const normalizedRequest = normalizeCacheRequest(request);
+            const cached = (await runtimeCache.match(request))
+                || (await staticCache.match(request))
+                || (await runtimeCache.match(normalizedRequest))
+                || (await staticCache.match(normalizedRequest));
+            return cached || Response.error();
         }
     })());
 });
+

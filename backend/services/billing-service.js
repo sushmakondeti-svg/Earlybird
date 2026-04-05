@@ -12,6 +12,93 @@ function createBillingService({ db, monthLockService = null, ledgerService = nul
         return `${yyyy}-${mm}`;
     }
 
+    function resolveBillStatus({ amount = 0, paidAmount = 0, balance = null } = {}) {
+        const totalAmount = Math.max(0, Number(amount || 0));
+        const totalPaid = Math.max(0, Number(paidAmount || 0));
+        const totalBalance = balance === null || balance === undefined
+            ? Math.max(totalAmount - totalPaid, 0)
+            : Math.max(0, Number(balance || 0));
+        if (totalBalance <= 0) return 'PAID';
+        if (totalPaid > 0) return 'PARTIAL';
+        return 'UNPAID';
+    }
+
+    function normalizePaymentId(paymentId) {
+        const numericId = Number(String(paymentId || '').replace(/\D/g, ''));
+        if (!Number.isInteger(numericId) || numericId <= 0) {
+            const err = new Error('Invalid payment id');
+            err.statusCode = 400;
+            err.code = 'INVALID_PAYMENT_ID';
+            throw err;
+        }
+        return numericId;
+    }
+
+    function rebuildCustomerBillAllocations(customerPk) {
+        const numericCustomerPk = Number(customerPk || 0);
+        if (!Number.isInteger(numericCustomerPk) || numericCustomerPk <= 0) {
+            return { customerPk: null, billCount: 0, paymentCount: 0 };
+        }
+
+        const bills = db.prepare(`
+            SELECT id, month, amount
+            FROM bills
+            WHERE customer_id = ?
+            ORDER BY month ASC, id ASC
+        `).all(numericCustomerPk).map((row) => ({
+            id: Number(row.id || 0),
+            month: String(row.month || ''),
+            amount: Math.max(0, Number(row.amount || 0)),
+            paidAmount: 0,
+            balance: Math.max(0, Number(row.amount || 0))
+        }));
+
+        const payments = db.prepare(`
+            SELECT id, amount, date
+            FROM payments
+            WHERE customer_id = ?
+            ORDER BY datetime(date) ASC, id ASC
+        `).all(numericCustomerPk).map((row) => ({
+            id: Number(row.id || 0),
+            amount: Math.max(0, Number(row.amount || 0)),
+            date: String(row.date || '')
+        }));
+
+        payments.forEach((payment) => {
+            let remaining = Math.max(0, Number(payment.amount || 0));
+            if (!(remaining > 0)) return;
+            for (const bill of bills) {
+                if (remaining <= 0) break;
+                const openBalance = Math.max(0, Number(bill.amount || 0) - Number(bill.paidAmount || 0));
+                if (!(openBalance > 0)) continue;
+                const deduct = Math.min(openBalance, remaining);
+                bill.paidAmount = Math.max(0, Number(bill.paidAmount || 0)) + deduct;
+                bill.balance = Math.max(0, Number(bill.amount || 0) - Number(bill.paidAmount || 0));
+                remaining -= deduct;
+            }
+        });
+
+        const updateBill = db.prepare(`
+            UPDATE bills
+            SET paid_amount = ?,
+                balance = ?,
+                status = ?
+            WHERE id = ?
+        `);
+        bills.forEach((bill) => {
+            const paidAmount = Math.max(0, Number(bill.paidAmount || 0));
+            const balance = Math.max(0, Number(bill.balance !== undefined ? bill.balance : (bill.amount - paidAmount) || 0));
+            const status = resolveBillStatus({ amount: bill.amount, paidAmount, balance });
+            updateBill.run(paidAmount, balance, status, bill.id);
+        });
+
+        return {
+            customerPk: numericCustomerPk,
+            billCount: bills.length,
+            paymentCount: payments.length
+        };
+    }
+
     function generateMonthlyBillsForMonth(monthInput) {
         const month = String(monthInput || '').trim();
         if (!isValidBillingMonth(month)) {
@@ -29,8 +116,8 @@ function createBillingService({ db, monthLockService = null, ledgerService = nul
 
         const totals = db.prepare(`
             SELECT
-                s.customer_id as customerPk,
-                c.customer_id as customerId,
+                s.customer_id as "customerPk",
+                c.customer_id as "customerId",
                 COUNT(*) as deliveries,
                 COALESCE(SUM(d.qty), 0) as totalQty,
                 COALESCE(SUM(d.qty * COALESCE(s.price, p.price, 0)), 0) as amount
@@ -45,8 +132,6 @@ function createBillingService({ db, monthLockService = null, ledgerService = nul
         `).all(monthStart, monthEnd);
 
         const syncBills = db.transaction((rows) => {
-            const kept = new Set();
-
             rows.forEach(row => {
                 const amount = Number(row.amount || 0);
                 const qty = Number(row.totalQty || 0);
@@ -56,7 +141,7 @@ function createBillingService({ db, monthLockService = null, ledgerService = nul
                 if (existing) {
                     const paid = Number(existing.paid_amount || 0);
                     const balance = Math.max(amount - paid, 0);
-                    const status = balance <= 0 ? 'PAID' : 'UNPAID';
+                    const status = resolveBillStatus({ amount, paidAmount: paid, balance });
                     db.prepare(`
                         UPDATE bills
                         SET total_qty = ?, amount = ?, balance = ?, status = ?, generated_at = CURRENT_TIMESTAMP
@@ -64,26 +149,13 @@ function createBillingService({ db, monthLockService = null, ledgerService = nul
                     `).run(qty, amount, balance, status, existing.id);
                     kept.add(existing.id);
                 } else {
-                    const status = amount <= 0 ? 'PAID' : 'UNPAID';
+                    const status = resolveBillStatus({ amount, paidAmount: 0, balance: amount });
                     const info = db.prepare(`
                         INSERT INTO bills (customer_id, month, total_qty, amount, paid_amount, balance, status)
                         VALUES (?, ?, ?, ?, 0, ?, ?)
                     `).run(row.customerPk, month, qty, amount, amount, status);
-                    kept.add(Number(info.lastInsertRowid));
                 }
             });
-
-            if (rows.length === 0) {
-                db.prepare('DELETE FROM bills WHERE month = ?').run(month);
-            } else {
-                const keepList = Array.from(kept);
-                const placeholders = keepList.map(() => '?').join(',');
-                db.prepare(`
-                    DELETE FROM bills
-                    WHERE month = ?
-                      AND id NOT IN (${placeholders})
-                `).run(month, ...keepList);
-            }
         });
 
         syncBills(totals);
@@ -150,8 +222,8 @@ function createBillingService({ db, monthLockService = null, ledgerService = nul
                 b.balance,
                 b.status,
                 b.generated_at,
-                c.customer_id as customerId,
-                c.name as customerName
+                c.customer_id as "customerId",
+                c.name as "customerName"
             FROM bills b
             JOIN customers c ON b.customer_id = c.id
             ${where}
@@ -167,7 +239,7 @@ function createBillingService({ db, monthLockService = null, ledgerService = nul
             amount: Number(r.amount || 0),
             paidAmount: Number(r.paid_amount || 0),
             balance: Number(r.balance || 0),
-            status: Number(r.balance || 0) <= 0 ? 'PAID' : 'PENDING',
+            status: resolveBillStatus({ amount: r.amount, paidAmount: r.paid_amount, balance: r.balance }),
             generatedAt: r.generated_at
         }));
     }
@@ -177,6 +249,7 @@ function createBillingService({ db, monthLockService = null, ledgerService = nul
         if (isValidBillingMonth(explicitMonth)) return explicitMonth;
         const rawDate = String(paymentDate || '').trim();
         if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) return rawDate.slice(0, 7);
+        if (/^\d{4}-\d{2}-\d{2}T/.test(rawDate)) return rawDate.slice(0, 7);
         return new Date().toISOString().slice(0, 7);
     }
 
@@ -192,6 +265,7 @@ function createBillingService({ db, monthLockService = null, ledgerService = nul
         createdBy,
         tenantId = 'CITY_DEFAULT'
     }) {
+        console.log(`[BillingService] Recording payment for ${customerId}: Rs ${amount} (${mode || 'CASH'})`);
         const parsedAmount = parseFloat(amount);
         if (!customerId || Number.isNaN(parsedAmount) || parsedAmount <= 0) {
             const err = new Error('Invalid payment payload');
@@ -237,16 +311,16 @@ function createBillingService({ db, monthLockService = null, ledgerService = nul
                 FROM bills
                 WHERE customer_id = ?
                   AND status != 'PAID'
-                  AND month >= ?
                 ORDER BY month ASC
-            `).all(cust.id, paymentMonth);
+            `).all(cust.id);
             let remaining = parsedAmount;
             for (const b of unpaidBills) {
                 if (remaining <= 0) break;
-                const balance = b.amount - b.paid_amount;
+                const balance = Math.max(Number(b.amount || 0) - Number(b.paid_amount || 0), 0);
                 const deduct = Math.min(balance, remaining);
-                const newBalance = balance - deduct;
-                const newStatus = newBalance <= 0 ? 'PAID' : b.status;
+                const newPaidAmount = Math.max(0, Number(b.paid_amount || 0)) + deduct;
+                const newBalance = Math.max(balance - deduct, 0);
+                const newStatus = resolveBillStatus({ amount: b.amount, paidAmount: newPaidAmount, balance: newBalance });
                 db.prepare(
                     'UPDATE bills SET paid_amount = paid_amount + ?, balance = ?, status = ? WHERE id = ?'
                 ).run(deduct, newBalance, newStatus, b.id);
@@ -260,6 +334,93 @@ function createBillingService({ db, monthLockService = null, ledgerService = nul
         };
     }
 
+    function deletePaymentById({ scopedDb, paymentId, actor = null, tenantId = 'CITY_DEFAULT' } = {}) {
+        const numericId = normalizePaymentId(paymentId);
+        const payment = db.prepare(`
+            SELECT
+                p.id,
+                p.customer_id as "customerPk",
+                p.amount,
+                p.date,
+                p.method,
+                p.notes,
+                p.reference,
+                p.approved,
+                c.customer_id as "customerId",
+                c.name as "customerName"
+            FROM payments p
+            JOIN customers c ON p.customer_id = c.id
+            WHERE p.id = ?
+            LIMIT 1
+        `).get(numericId);
+        if (!payment) {
+            const err = new Error('Payment not found');
+            err.statusCode = 404;
+            err.code = 'PAYMENT_NOT_FOUND';
+            throw err;
+        }
+
+        if (scopedDb && typeof scopedDb.getScopedCustomerByCustomerId === 'function') {
+            const resolvedPaymentCustomerId = payment.customerId || payment.customerid || payment.customer_id || '';
+            const resolvedPaymentCustomerPk = payment.customerPk || payment.customerpk || payment.customer_pk || 0;
+            const scopedCustomer = scopedDb.getScopedCustomerByCustomerId(resolvedPaymentCustomerId);
+            if (!scopedCustomer || Number(scopedCustomer.id || 0) !== Number(resolvedPaymentCustomerPk || 0)) {
+                const err = new Error('Customer not found or access denied');
+                err.statusCode = 403;
+                err.code = 'PAYMENT_SCOPE_DENIED';
+                throw err;
+            }
+        }
+
+        const paymentMonth = resolvePaymentMonth({ paymentDate: payment.date });
+        if (monthLockService) {
+            const affectedMonths = db.prepare(`
+                SELECT DISTINCT month
+                FROM bills
+                WHERE customer_id = ?
+                  AND month >= ?
+                ORDER BY month ASC
+            `).all(payment.customerPk, paymentMonth).map((row) => String(row.month || '').trim()).filter(Boolean);
+            const monthsToCheck = affectedMonths.length ? affectedMonths : [paymentMonth];
+            monthsToCheck.forEach((monthValue) => {
+                monthLockService.assertMonthWritable(monthValue, 'Payment delete blocked for locked month');
+            });
+        }
+
+        const tx = db.transaction(() => {
+            db.prepare(`
+                DELETE FROM journal_lines
+                WHERE entry_pk IN (
+                    SELECT id FROM journal_entries WHERE reference = ?
+                )
+            `).run(`PAYMENT:${numericId}`);
+            db.prepare('DELETE FROM journal_entries WHERE reference = ?').run(`PAYMENT:${numericId}`);
+            const info = db.prepare('DELETE FROM payments WHERE id = ?').run(numericId);
+            if (!Number(info.changes || 0)) {
+                const err = new Error('Payment not found');
+                err.statusCode = 404;
+                err.code = 'PAYMENT_NOT_FOUND';
+                throw err;
+            }
+            rebuildCustomerBillAllocations(payment.customerPk);
+        });
+        tx();
+
+        return {
+            success: true,
+            paymentId: `PAY${payment.id}`,
+            customerId: payment.customerId,
+            customerName: payment.customerName || '',
+            amount: Number(payment.amount || 0),
+            date: payment.date,
+            mode: payment.method || null,
+            reference: payment.reference || payment.notes || '',
+            deletedBy: actor || null,
+            tenantId: tenantId || 'CITY_DEFAULT',
+            month: paymentMonth
+        };
+    }
+
     function listPayments({ customerId, month, search, mode, reference, applyScope }) {
         const conditions = [];
         const values = [];
@@ -269,8 +430,14 @@ function createBillingService({ db, monthLockService = null, ledgerService = nul
             values.push(customerId);
         }
         if (month) {
-            conditions.push('substr(p.date, 1, 7) = ?');
-            values.push(month);
+            const start = `${month}-01`;
+            const [year, monthIndex] = String(month).split('-').map(Number);
+            if (Number.isFinite(year) && Number.isFinite(monthIndex)) {
+                const end = new Date(Date.UTC(year, monthIndex, 1)).toISOString().slice(0, 10);
+                conditions.push('p.date >= ?');
+                conditions.push('p.date < ?');
+                values.push(start, end);
+            }
         }
         if (mode) {
             conditions.push('upper(COALESCE(p.method, "")) = ?');
@@ -297,10 +464,13 @@ function createBillingService({ db, monthLockService = null, ledgerService = nul
                 p.date,
                 p.method,
                 p.notes,
-                c.customer_id as customerId,
-                c.name as customerName
+                c.customer_id as "customerId",
+                c.name as "customerName",
+                a.area_id as "areaId",
+                c.marketing_by as "marketingBy"
             FROM payments p
             JOIN customers c ON p.customer_id = c.id
+            LEFT JOIN areas a ON c.area_id = a.id
             ${where}
             ORDER BY datetime(p.date) DESC, p.id DESC
         `).all(...values);
@@ -332,8 +502,8 @@ function createBillingService({ db, monthLockService = null, ledgerService = nul
         `).get().v || 0;
         const rows = db.prepare(`
             SELECT
-                c.customer_id as customerId,
-                c.name as customerName,
+                c.customer_id as "customerId",
+                c.name as "customerName",
                 COALESCE(SUM(b.balance), 0) as totalDue,
                 COUNT(*) as months
             FROM bills b
@@ -361,6 +531,8 @@ function createBillingService({ db, monthLockService = null, ledgerService = nul
         generateMonthlyBillsForMonth,
         listBilling,
         recordPaymentAndAllocate,
+        deletePaymentById,
+        rebuildCustomerBillAllocations,
         listPayments,
         getBillingDues
     };

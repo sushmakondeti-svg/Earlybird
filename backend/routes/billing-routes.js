@@ -1,4 +1,5 @@
 'use strict';
+const { isDeliveryRole } = require('../services/auth-runtime-utils');
 
 /**
  * Billing Routes
@@ -32,6 +33,34 @@ function registerBillingRoutes({
     sendError,
     defaultTenantId
 }) {
+    async function loadScopedCustomerContext(req, externalCustomerId) {
+        const customerId = String(externalCustomerId || '').trim();
+        if (!customerId) return null;
+        const role = String(req.user?.role || '').toUpperCase();
+        const actorEmail = String(req.user?.email || '').toLowerCase();
+        const conditions = ['c.customer_id = ?'];
+        const values = [customerId];
+        appendScopedAreaCondition(req, conditions, 'c.area_id');
+        if (isDeliveryRole(role) && actorEmail) {
+            conditions.push("lower(COALESCE(du.email, '')) = ?");
+            values.push(actorEmail);
+        }
+        if (role === 'MARKETING' && actorEmail) {
+            conditions.push("lower(COALESCE(c.marketing_by, '')) = ?");
+            values.push(actorEmail);
+        }
+        return await db.getAsync(`
+            SELECT
+                c.id as "customerPk",
+                c.customer_id as "customerId",
+                lower(COALESCE(c.marketing_by, '')) as "marketingBy",
+                lower(COALESCE(du.email, '')) as "deliveryEmail"
+            FROM customers c
+            LEFT JOIN users du ON c.delivery_user_id = du.id
+            WHERE ${conditions.join(' AND ')}
+            LIMIT 1
+        `, values);
+    }
     if (!app || !db) {
         throw new Error('registerBillingRoutes requires app and db');
     }
@@ -106,6 +135,24 @@ function registerBillingRoutes({
         }
     });
 
+    app.delete('/api/billing/payments/:id', requireRoles(['ADMIN', 'MARKETING']), async (req, res) => {
+        try {
+            const result = await billingService.deletePaymentById({
+                scopedDb: req.db,
+                paymentId: req.params.id,
+                actor: req.user?.email || null,
+                tenantId: req.tenantId || defaultTenantId
+            });
+            res.json(result);
+        } catch (e) {
+            if (e.statusCode) {
+                return res.status(e.statusCode).json({ error: e.message });
+            }
+            console.error('Payment Delete Error:', e);
+            res.status(500).json({ error: 'Failed to delete payment: ' + e.message });
+        }
+    });
+
     // ── GET OUTSTANDING DUES ──────────────────────────────────────
 
     app.get('/api/billing/dues', async (req, res) => {
@@ -137,7 +184,7 @@ function registerBillingRoutes({
                     p.method,
                     p.notes,
                     p.approved,
-                    c.customer_id as customerId
+                    c.customer_id as "customerId"
                 FROM payments p
                 JOIN customers c ON p.customer_id = c.id
                 WHERE p.id = ?
@@ -213,7 +260,11 @@ function registerBillingRoutes({
             }
             const info = await db.runAsync(`
                 UPDATE bills
-                SET status = CASE WHEN COALESCE(balance, 0) <= 0 THEN 'PAID' ELSE 'UNPAID' END
+                SET status = CASE
+                    WHEN COALESCE(balance, 0) <= 0 THEN 'PAID'
+                    WHEN COALESCE(paid_amount, 0) > 0 THEN 'PARTIAL'
+                    ELSE 'UNPAID'
+                END
                 WHERE month = ?
             `, [String(month)]);
             await monthLockService.setMonthLock(String(month), false, {
@@ -248,8 +299,8 @@ function registerBillingRoutes({
 
             const rows = await db.allAsync(`
                 SELECT
-                    c.id as customerPk,
-                    c.customer_id as customerId,
+                    c.id as "customerPk",
+                    c.customer_id as "customerId",
                     p.product_id as productId,
                     p.name as productName,
                     COALESCE(s.price, p.price, 0) as rate,
@@ -314,7 +365,7 @@ function registerBillingRoutes({
 
     // ── DELIVERY: COLLECT PAYMENT ─────────────────────────────────
 
-    app.post('/api/delivery/collect-payment', requireRoles(['ADMIN', 'DELIVERY', 'MARKETING']), async (req, res) => {
+    app.post('/api/delivery/collect-payment', requireRoles(['ADMIN', 'DELIVERY', 'DELIVERY_BOY', 'MARKETING']), async (req, res) => {
         try {
             const {
                 customerId,
@@ -341,19 +392,19 @@ function registerBillingRoutes({
             const actorEmail = String(req.user?.email || '').toLowerCase();
             const customerRow = await db.getAsync(`
                 SELECT
-                    c.id as customerPk,
-                    c.customer_id as customerId,
-                    lower(COALESCE(c.marketing_by, '')) as marketingBy,
-                    lower(COALESCE(du.email, '')) as deliveryEmail
+                    c.id as "customerPk",
+                    c.customer_id as "customerId",
+                    lower(COALESCE(c.marketing_by, '')) as "marketingBy",
+                    lower(COALESCE(du.email, '')) as "deliveryEmail"
                 FROM customers c
                 LEFT JOIN users du ON c.delivery_user_id = du.id
                 WHERE c.customer_id = ?
                 LIMIT 1
             `, [resolvedCustomerId]);
-            if (!customerRow || Number(customerRow.customerPk) !== Number(scopedCustomer.id)) {
+            if (!customerRow || Number(customerRow.customerPk || customerRow.customerpk) !== Number(scopedCustomer.id)) {
                 return res.status(404).json({ error: 'Customer not found' });
             }
-            if (role === 'DELIVERY' && actorEmail && customerRow.deliveryEmail !== actorEmail) {
+            if (isDeliveryRole(role) && actorEmail && customerRow.deliveryEmail !== actorEmail) {
                 return res.status(403).json({ error: 'Unauthorized: customer is not assigned to this delivery user' });
             }
             if (role === 'MARKETING' && actorEmail && customerRow.marketingBy && customerRow.marketingBy !== actorEmail) {
@@ -390,7 +441,7 @@ function registerBillingRoutes({
             `, [
                 `NTF${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
                 String(req.tenantId || defaultTenantId),
-                Number(customerRow.customerPk),
+                Number(customerRow.customerPk || customerRow.customerpk),
                 'PAYMENT_COLLECTED',
                 'Payment received',
                 `Received payment of ${parsedAmount.toFixed(2)} via ${resolvedMode}.`,
@@ -412,7 +463,7 @@ function registerBillingRoutes({
                 aggregateId: String(result?.paymentId || resolvedIdempotencyKey),
                 payload: {
                     customerId: resolvedCustomerId,
-                    customerPk: Number(customerRow.customerPk),
+                    customerPk: Number(customerRow.customerPk || customerRow.customerpk),
                     amount: parsedAmount,
                     mode: resolvedMode,
                     reference: resolvedReference,
@@ -436,38 +487,15 @@ function registerBillingRoutes({
 
     // ── DELIVERY: RAISE REQUEST ───────────────────────────────────
 
-    app.post('/api/delivery/raise-request', requireRoles(['ADMIN', 'DELIVERY', 'MARKETING']), async (req, res) => {
+    app.post('/api/delivery/raise-request', requireRoles(['ADMIN', 'DELIVERY', 'DELIVERY_BOY', 'MARKETING']), async (req, res) => {
         try {
             const body = req.body || {};
             const customerId = String(body.customerId || '').trim();
             if (!customerId) {
                 return res.status(400).json({ error: 'customerId is required' });
             }
-            const scopedCustomer = await resolveScopedCustomer(req, customerId);
-            if (!scopedCustomer) return res.status(404).json({ error: 'Customer not found' });
-
-            const role = String(req.user?.role || '').toUpperCase();
-            const actorEmail = String(req.user?.email || '').toLowerCase();
-            const customerRow = await db.getAsync(`
-                SELECT
-                    c.id as customerPk,
-                    c.customer_id as customerId,
-                    lower(COALESCE(c.marketing_by, '')) as marketingBy,
-                    lower(COALESCE(du.email, '')) as deliveryEmail
-                FROM customers c
-                LEFT JOIN users du ON c.delivery_user_id = du.id
-                WHERE c.customer_id = ?
-                LIMIT 1
-            `, [customerId]);
-            if (!customerRow || Number(customerRow.customerPk) !== Number(scopedCustomer.id)) {
-                return res.status(404).json({ error: 'Customer not found' });
-            }
-            if (role === 'DELIVERY' && actorEmail && customerRow.deliveryEmail !== actorEmail) {
-                return res.status(403).json({ error: 'Unauthorized: customer is not assigned to this delivery user' });
-            }
-            if (role === 'MARKETING' && actorEmail && customerRow.marketingBy && customerRow.marketingBy !== actorEmail) {
-                return res.status(403).json({ error: 'Unauthorized: customer is not assigned to this marketing user' });
-            }
+            const customerRow = await loadScopedCustomerContext(req, customerId);
+            if (!customerRow) return res.status(404).json({ error: 'Customer not found' });
 
             const requestId = String(body.requestId || `REQ${Date.now()}`);
             const type = String(body.type || 'GENERAL').toUpperCase();
@@ -481,7 +509,7 @@ function registerBillingRoutes({
                 ) VALUES (?, ?, ?, ?, 'PENDING', ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
             `, [
                 requestId,
-                Number(customerRow.customerPk),
+                Number(customerRow.customerPk || customerRow.customerpk),
                 type,
                 details,
                 createdBy,
@@ -502,7 +530,7 @@ function registerBillingRoutes({
                 payload: {
                     requestId,
                     customerId,
-                    customerPk: Number(customerRow.customerPk),
+                    customerPk: Number(customerRow.customerPk || customerRow.customerpk),
                     type,
                     note,
                     actor: createdBy,

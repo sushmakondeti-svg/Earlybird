@@ -1,0 +1,46 @@
+    function buildQueuedActionDetails(action, preview, linkedRequestId) {
+        const details = {
+            source: 'OPS_CHAT',
+            rawText: preview.rawText,
+            summary: action.summary,
+            targetText: action.targetText || preview.targetText,
+            customerId: String(action.selectedCustomerId || preview.selectedCustomerId || '').trim(),
+            quantity: action.quantity,
+            quantityMode: action.quantityMode || 'SET',
+            startDate: action.startDate || '',
+            endDate: action.endDate || '',
+            durationDays: action.durationDays || 0,
+            scheduleType: action.scheduleType || '',
+            shift: action.shift || '',
+            scheduleEntries: action.scheduleEntries || [],
+            orderId: action.orderId || (action.selectedOrder ? action.selectedOrder.orderId : ''),
+            orderStatus: action.orderStatus || '',
+            orderItems: action.orderItems || [],
+            product: action.product || null,
+            replacementProduct: action.replacementProduct || null,
+            selectedCustomer: preview.selectedCustomer || null,
+            selectedOrder: action.selectedOrder || preview.selectedOrder || null,
+            selectedSubscription: action.selectedSubscription || preview.selectedSubscription || null,
+            linkedRequestId,
+            handoff: preview.handoff || null,
+            actionRule: action.actionRule || null,
+            effectTargets: getActionEffectTargets(action)
+        };
+        if (action.payment) {
+            details.payment = {
+                customerId: String(action.selectedCustomerId || '').trim(),
+                amount: Number(action.payment.amount || 0) || 0,
+                method: normalizePaymentMethod(action.payment.method || 'CASH'),
+                paymentDate: String(action.payment.paymentDate || ''),
+                month: String(action.payment.month || ''),
+                notes: String(action.payment.notes || action.rawText || preview.rawText || '').trim()
+            };
+        }
+        if (action.customerUpdate) {
+            details.customerUpdate = action.customerUpdate || null;
+        }
+        if (action.onboarding) {
+            details.onboarding = action.onboarding || null;
+        }
+        return details;
+    }

@@ -1,6 +1,15 @@
 const { spawnSync } = require('child_process');
+const { Pool, types } = require('pg');
 const path = require('path');
 const fs = require('fs');
+
+// Align pg value types with better-sqlite3 ergonomics used by existing code.
+types.setTypeParser(20, (v) => Number(v));
+types.setTypeParser(21, (v) => Number(v));
+types.setTypeParser(23, (v) => Number(v));
+types.setTypeParser(700, (v) => Number(v));
+types.setTypeParser(701, (v) => Number(v));
+types.setTypeParser(1700, (v) => Number(v));
 
 const USE_POSTGRES = process.env.USE_POSTGRES === 'true';
 const POSTGRES_CONNECTION_STRING = process.env.DATABASE_URL;
@@ -8,14 +17,31 @@ const POSTGRES_CONNECTION_STRING = process.env.DATABASE_URL;
 let db; // SQLite instance
 let Database; // Lazy-loaded better-sqlite3
 let currentPgTxId = null; // Compatibility marker only, tx is a no-op in sync PG shim.
+let pgPool = null;
 
 if (USE_POSTGRES) {
     console.log('[DB] Using PostgreSQL (Supabase)');
     if (!POSTGRES_CONNECTION_STRING) {
         throw new Error('[DB] USE_POSTGRES=true but DATABASE_URL is missing');
     }
+    pgPool = new Pool({
+        connectionString: POSTGRES_CONNECTION_STRING,
+        ssl: { rejectUnauthorized: false },
+        family: Math.max(0, Number(process.env.PG_FAMILY || 4)),
+        keepAlive: true,
+        max: Math.max(1, Number(process.env.PG_POOL_MAX || 12)),
+        idleTimeoutMillis: Math.max(1000, Number(process.env.PG_IDLE_TIMEOUT_MS || 30000)),
+        connectionTimeoutMillis: Math.max(1000, Number(process.env.PG_CONNECT_TIMEOUT_MS || 10000))
+    });
+    pgPool.on('error', (error) => {
+        console.error('[DB] PostgreSQL pool error:', error && error.message ? error.message : error);
+    });
 } else {
-    Database = require('better-sqlite3');
+    try {
+        Database = require('better-sqlite3');
+    } catch (_error) {
+        throw new Error('[DB] better-sqlite3 is unavailable; set USE_POSTGRES=true for Cloud Run or install better-sqlite3 in production dependencies');
+    }
     const resolvedDbPath = process.env.EARLYBIRD_DB_PATH
         ? path.resolve(process.env.EARLYBIRD_DB_PATH)
         : path.join(__dirname, '..', 'data', 'earlybird.db');
@@ -84,6 +110,9 @@ function translateSqliteDateFns(sql) {
 
     out = out.replace(/\bdatetime\(\s*([^)]+?)\s*\)/ig, '(($1)::timestamp)');
     out = out.replace(/\bdate\(\s*([^)]+?)\s*\)/ig, '(($1)::date)');
+    out = out.replace(/\bstrftime\(\s*'%Y-%m'\s*,\s*([^)]+?)\s*\)/ig, "TO_CHAR(($1)::timestamp, 'YYYY-MM')");
+    out = out.replace(/\bstrftime\(\s*'%Y-%m-%d'\s*,\s*([^)]+?)\s*\)/ig, "TO_CHAR(($1)::timestamp, 'YYYY-MM-DD')");
+    out = out.replace(/\bstrftime\(\s*'%H:%M'\s*,\s*([^)]+?)\s*\)/ig, "TO_CHAR(($1)::timestamp, 'HH24:MI')");
 
     // SQLite tolerates "", PostgreSQL treats it as an identifier. Convert empty-string literal safely.
     out = out.replace(/""/g, "''");
@@ -126,7 +155,9 @@ function callPgSync(message) {
     const payload = {
         ...message,
         connectionString: POSTGRES_CONNECTION_STRING,
-        sslRejectUnauthorized: false
+        sslRejectUnauthorized: false,
+        family: Math.max(0, Number(process.env.PG_FAMILY || 4)),
+        connectionTimeoutMillis: Math.max(1000, Number(process.env.PG_CONNECT_TIMEOUT_MS || 10000))
     };
     const scriptPath = path.join(__dirname, 'pg-sync-query.js');
     const result = spawnSync(process.execPath, [scriptPath], {
@@ -140,6 +171,21 @@ function callPgSync(message) {
         throw result.error;
     }
     if (result.status !== 0) {
+        let parsedError = null;
+        try {
+            const response = JSON.parse(String(result.stdout || '{}'));
+            if (response && response.error && response.error.message) {
+                parsedError = new Error(String(response.error.message));
+                if (response.error.stack) {
+                    parsedError.stack = String(response.error.stack);
+                }
+            }
+        } catch (_e) {
+            // Fall back to stderr/generic message below.
+        }
+        if (parsedError) {
+            throw parsedError;
+        }
         const stderr = String(result.stderr || '').trim();
         throw new Error(stderr || '[DB] PostgreSQL sync query process failed');
     }
@@ -163,6 +209,70 @@ function parsePgResponse(response) {
     }
 
     return response;
+}
+
+function getPgQueryExecutor(tx = null) {
+    if (tx && tx.__pgClient) return tx.__pgClient;
+    if (!pgPool) {
+        throw new Error('[DB] PostgreSQL pool is not initialized');
+    }
+    return pgPool;
+}
+
+function parseTableInfoTarget(raw) {
+    const value = String(raw || '').trim();
+    if (!value) return null;
+    if (!value.includes('.')) return { schema: 'public', table: value };
+    const [schema, table] = value.split('.', 2);
+    return {
+        schema: String(schema || 'public').replace(/^['"`]|['"`]$/g, ''),
+        table: String(table || '').replace(/^['"`]|['"`]$/g, '')
+    };
+}
+
+async function queryPgTableInfo(table, tx = null) {
+    const parsed = parseTableInfoTarget(table);
+    if (!parsed || parsed.unsupportedSchema) return [];
+    const executor = getPgQueryExecutor(tx);
+    const res = await executor.query(`SELECT
+            c.column_name as name,
+            c.data_type as type,
+            CASE WHEN c.is_nullable = 'NO' THEN 1 ELSE 0 END as notnull,
+            c.column_default as dflt_value,
+            CASE WHEN tc.constraint_type = 'PRIMARY KEY' THEN 1 ELSE 0 END as pk
+        FROM information_schema.columns c
+        LEFT JOIN information_schema.key_column_usage kcu
+          ON c.table_schema = kcu.table_schema
+         AND c.table_name = kcu.table_name
+         AND c.column_name = kcu.column_name
+        LEFT JOIN information_schema.table_constraints tc
+          ON kcu.constraint_name = tc.constraint_name
+         AND kcu.table_schema = tc.table_schema
+         AND kcu.table_name = tc.table_name
+        WHERE c.table_schema = $1
+          AND c.table_name = $2
+        ORDER BY c.ordinal_position`,
+        [parsed.schema, parsed.table]
+    );
+    return res.rows || [];
+}
+
+async function queryPgAsync({ sql, params = [], mode = 'all', tx = null }) {
+    const sqlText = String(sql || '');
+    const pragmaTableInfo = parsePragmaTableInfo(sqlText);
+    if (pragmaTableInfo) {
+        return { rows: await queryPgTableInfo(pragmaTableInfo.table, tx), rowCount: 0 };
+    }
+
+    const normalizedSql = normalizePgSql(sqlText);
+    if (/^PRAGMA\s+/i.test(normalizedSql)) {
+        return { rows: [], rowCount: 0 };
+    }
+
+    const executor = getPgQueryExecutor(tx);
+    const queryText = mode === 'run' ? ensureRunSqlReturningId(normalizedSql) : normalizedSql;
+    const res = await executor.query(queryText, Array.isArray(params) ? params : [params]);
+    return { rows: res.rows || [], rowCount: Number(res.rowCount || 0) };
 }
 
 function ensureRunSqlReturningId(sql) {
@@ -284,22 +394,53 @@ const DB = {
         }
         return db.transaction(fn);
     },
-    getAsync(sql, params = [], tx = null) {
+    async getAsync(sql, params = [], tx = null) {
+        if (USE_POSTGRES) {
+            const result = await queryPgAsync({ sql, params, mode: 'get', tx });
+            return result.rows[0];
+        }
         const executor = tx && typeof tx.prepare === 'function' ? tx : this;
         const values = Array.isArray(params) ? params : [params];
         return Promise.resolve(executor.prepare(sql).get(...values));
     },
-    allAsync(sql, params = [], tx = null) {
+    async allAsync(sql, params = [], tx = null) {
+        if (USE_POSTGRES) {
+            const result = await queryPgAsync({ sql, params, mode: 'all', tx });
+            const rows = result.rows;
+            if (Array.isArray(rows)) return rows;
+            if (rows === null || rows === undefined) return [];
+            if (typeof rows !== 'string' && rows && typeof rows[Symbol.iterator] === 'function') {
+                return Array.from(rows);
+            }
+            return [rows];
+        }
         const executor = tx && typeof tx.prepare === 'function' ? tx : this;
         const values = Array.isArray(params) ? params : [params];
-        return Promise.resolve(executor.prepare(sql).all(...values));
+        const result = executor.prepare(sql).all(...values);
+        if (Array.isArray(result)) return result;
+        if (result === null || result === undefined) return [];
+        if (typeof result !== 'string' && result && typeof result[Symbol.iterator] === 'function') {
+            return Array.from(result);
+        }
+        return [result];
     },
-    runAsync(sql, params = [], tx = null) {
+    async runAsync(sql, params = [], tx = null) {
+        if (USE_POSTGRES) {
+            const result = await queryPgAsync({ sql, params, mode: 'run', tx });
+            const lastInsertRowid = result.rows && result.rows[0] && typeof result.rows[0].id !== 'undefined'
+                ? result.rows[0].id
+                : null;
+            return { changes: Number(result.rowCount || 0), lastInsertRowid };
+        }
         const executor = tx && typeof tx.prepare === 'function' ? tx : this;
         const values = Array.isArray(params) ? params : [params];
         return Promise.resolve(executor.prepare(sql).run(...values));
     },
-    execAsync(sql, tx = null) {
+    async execAsync(sql, tx = null) {
+        if (USE_POSTGRES) {
+            await queryPgAsync({ sql, params: [], mode: 'run', tx });
+            return;
+        }
         const executor = tx && typeof tx.exec === 'function' ? tx : this;
         return Promise.resolve(executor.exec(sql));
     },
@@ -307,8 +448,21 @@ const DB = {
         if (typeof work !== 'function') {
             throw new Error('transactionAsync requires a callback');
         }
-        // Async callbacks cannot be wrapped safely with better-sqlite3 transactions.
-        // Keep route-level API contract stable and execute against the shared DB context.
+        if (USE_POSTGRES) {
+            const client = await pgPool.connect();
+            try {
+                await client.query('BEGIN');
+                const tx = { __pgClient: client };
+                const result = await work(tx);
+                await client.query('COMMIT');
+                return result;
+            } catch (error) {
+                try { await client.query('ROLLBACK'); } catch (_rollbackError) { }
+                throw error;
+            } finally {
+                client.release();
+            }
+        }
         return Promise.resolve(work(this));
     }
 };
@@ -1061,6 +1215,11 @@ function initDb() {
     ensureColumn('customers', 'balance', 'REAL DEFAULT 0');
     ensureColumn('customers', 'updated_at', 'DATETIME');
     ensureColumn('customers', 'house_photo_id', 'TEXT');
+    ensureColumn('customers', 'import_sequence_index', 'INTEGER');
+    ensureColumn('customers', 'import_sequence_label', 'TEXT');
+    ensureColumn('subscriptions', 'import_sequence_index', 'INTEGER');
+    ensureColumn('subscriptions', 'import_sequence_label', 'TEXT');
+    ensureColumn('customer_preferences', 'contact_numbers_json', "TEXT DEFAULT '[]'");
     ensureColumn('payments', 'approved', 'BOOLEAN DEFAULT 0');
     ensureColumn('payments', 'approved_by', 'TEXT');
     ensureColumn('payments', 'approved_at', 'DATETIME');
@@ -1188,3 +1347,5 @@ module.exports = {
     db: DB,
     initDb
 };
+
+

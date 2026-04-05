@@ -1,0 +1,26 @@
+2026-03-11 12:34:07,384 DEBUG    root            Loaded Command Group: ['gcloud', 'config']
+2026-03-11 12:34:07,409 DEBUG    root            Loaded Command Group: ['gcloud', 'config', 'list']
+2026-03-11 12:34:07,410 DEBUG    root            Running [gcloud.config.list] with arguments: [SECTION/PROPERTY: "account"]
+2026-03-11 12:34:07,418 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:34:07,421 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:34:07,467 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): cloudresourcemanager.googleapis.com:443
+2026-03-11 12:34:09,401 DEBUG    urllib3.connectionpool https://cloudresourcemanager.googleapis.com:443 "GET /v3/effectiveTags?alt=json&pageSize=100&parent=%2F%2Fcloudresourcemanager.googleapis.com%2Fprojects%2Fearlybird-df5af HTTP/1.1" 403 None
+2026-03-11 12:34:09,406 INFO     root            Unable to get environment tag for project [earlybird-df5af]: HttpError accessing <https://cloudresourcemanager.googleapis.com/v3/effectiveTags?alt=json&pageSize=100&parent=%2F%2Fcloudresourcemanager.googleapis.com%2Fprojects%2Fearlybird-df5af>: response: <{'vary': 'Origin, X-Origin, Referer', 'content-type': 'application/json; charset=UTF-8', 'content-encoding': 'gzip', 'date': 'Wed, 11 Mar 2026 07:04:08 GMT', 'server': 'ESF', 'x-xss-protection': '0', 'x-frame-options': 'SAMEORIGIN', 'x-content-type-options': 'nosniff', 'alt-svc': 'h3=":443"; ma=2592000,h3-29=":443"; ma=2592000', 'transfer-encoding': 'chunked', 'status': 403}>, content <{
+  "error": {
+    "code": 403,
+    "message": "Permission 'resourcemanager.hierarchyNodes.listEffectiveTags' denied on resource 'projects/687935982247' (or resource may not exist).",
+    "status": "PERMISSION_DENIED"
+  }
+}
+>
+2026-03-11 12:34:09,406 INFO     ___FILE_ONLY___ Project 'earlybird-df5af' lacks an 'environment' tag. Please create or add a tag with key 'environment' and a value like 'Production', 'Development', 'Test', or 'Staging'. Add an 'environment' tag using `gcloud resource-manager tags bindings create`. See https://cloud.google.com/resource-manager/docs/creating-managing-projects#designate_project_environments_with_tags for details.
+
+2026-03-11 12:34:09,407 DEBUG    root            Chosen display Format:config
+2026-03-11 12:34:09,407 INFO     root            Display format: "config"
+2026-03-11 12:34:09,468 INFO     ___FILE_ONLY___ [core]
+account = firebase-adminsdk-fbsvc@earlybird-df5af.iam.gserviceaccount.com
+
+2026-03-11 12:34:09,468 INFO     ___FILE_ONLY___ 
+Your active configuration is: [default]
+
+2026-03-11 12:34:09,490 DEBUG    root            Metrics reporting process started...

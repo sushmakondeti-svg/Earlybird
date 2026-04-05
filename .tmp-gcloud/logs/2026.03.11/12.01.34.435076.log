@@ -1,0 +1,28 @@
+2026-03-11 12:01:34,436 DEBUG    root            Loaded Command Group: ['gcloud', 'auth']
+2026-03-11 12:01:34,437 DEBUG    root            Loaded Command Group: ['gcloud', 'auth', 'list']
+2026-03-11 12:01:34,438 DEBUG    root            Running [gcloud.auth.list] with arguments: []
+2026-03-11 12:01:34,440 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:01:34,440 DEBUG    root            Chosen display Format:    table[title='Credentialed Accounts'](
+        status.yesno(yes='*', no=''):label=ACTIVE,
+        account
+    )
+2026-03-11 12:01:34,441 INFO     root            Display format: "    table[title='Credentialed Accounts'](
+        status.yesno(yes='*', no=''):label=ACTIVE,
+        account
+    )"
+2026-03-11 12:01:34,496 INFO     ___FILE_ONLY___ Credentialed Accounts
+2026-03-11 12:01:34,496 INFO     ___FILE_ONLY___ 
+
+
+2026-03-11 12:01:34,496 INFO     ___FILE_ONLY___ ACTIVE: *
+2026-03-11 12:01:34,496 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:01:34,497 INFO     ___FILE_ONLY___ ACCOUNT: firebase-adminsdk-fbsvc@earlybird-df5af.iam.gserviceaccount.com
+2026-03-11 12:01:34,497 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:01:34,497 INFO     ___FILE_ONLY___ 
+To set the active account, run:
+    $ gcloud config set account `ACCOUNT`
+
+
+2026-03-11 12:01:34,522 DEBUG    root            Metrics reporting process started...

@@ -89,24 +89,50 @@ function registerImportExportRoutes({
     });
 
     app.get('/api/import-export/template/:entity', requireAdmin, (req, res) => {
+        const monthlyHeaders = ['month', 'serialNo', 'customerId', 'name', 'mobile', 'address', 'areaName', 'subArea', 'routeName', 'routeNumber', 'landmark', 'deliveryBy', 'marketedBy', 'paymentMode', 'status', 'previousBalance', 'currentBalance', 'email', 'lat', 'lng', 'housePhotoUrl', 'productName', 'price', 'shift', 'actualTillDay', 'defaultQty'];
+        for (let day = 1; day <= 31; day++) monthlyHeaders.push(String(day));
+        const monthlyExample = ['2026-03', '1.1', '', 'Sample Customer', '9876543210', '12 Lake View Street', 'Area 243', 'Temple Road', 'Temple Road', 'R1', 'Near Temple', 'driver@earlybird.com', 'marketing@earlybird.com', 'CASH', 'ACTIVE', '120', '120', 'sample@earlybird.com', '17.385', '78.486', '', 'Buff Milk', '75', 'MORNING', '9', '0.5'];
+        for (let day = 1; day <= 31; day++) monthlyExample.push(day <= 9 ? '0.5' : '0.5');
+        const customerHeaders = [
+            'customerId', 'name', 'mobile', 'address',
+            'areaId', 'areaName',
+            'subArea', 'routeName', 'routeNumber', 'landmark',
+            'deliveryBy', 'marketedBy',
+            'paymentMode', 'status',
+            'previousBalance', 'currentBalance',
+            'email', 'lat', 'lng', 'housePhotoUrl',
+            'familySize', 'dietType', 'allergies', 'tasteNotes',
+            'preferredShift', 'preferredProducts', 'contactNumbers'
+        ];
+        const customerExample = [
+            'CUST001', 'Sample Customer', '9876543210', '12 Lake View Street',
+            '243', 'Area 243',
+            'Temple Road', 'Temple Road', 'R1', 'Temple Road',
+            'driver@earlybird.com', 'marketing@earlybird.com',
+            'CASH', 'ACTIVE',
+            '120', '120',
+            'sample@earlybird.com', '17.385', '78.486', '',
+            '4', 'VEG', '[]', 'Less cream',
+            'MORNING', 'BUFF_MILK', '9876543210|9123456780'
+        ];
         const templates = {
-            customers: 'customerId,name,mobile,address,areaId,subArea,lat,lng,status',
+            customers: customerHeaders.join(',') + "\n" + customerExample.join(','),
             subscriptions: 'subId,customerId,productId,defaultQty,scheduleType,shift,status,startDate,price',
             products: 'productId,name,price,unit,status,category',
             areas: 'areaId,name,shifts',
             users: 'email,name,role,active',
             suppliers: 'supplierId,name,mobile,address,products,paymentTerms,status',
             payments: 'customerId,amount,date,mode,reference,notes',
-            bills: 'customerId,month,totalQty,amount,paidAmount,balance,status'
+            bills: 'customerId,month,totalQty,amount,paidAmount,balance,status',            monthly_grid: monthlyHeaders.join(',') + "\n" + monthlyExample.join(',')
         };
         res.setHeader('Content-Type', 'text/csv');
         res.setHeader('Content-Disposition', `attachment; filename=${req.params.entity}_template.csv`);
         res.send(templates[req.params.entity] || 'id,name');
     });
 
-    app.get('/api/import-export/export', (req, res) => {
+    app.get('/api/import-export/export', async (req, res) => {
         try {
-            const payload = buildExportPayloadByType(req.query.type, getScopedAreaIds(req));
+            const payload = await buildExportPayloadByType(req.query.type, getScopedAreaIds(req));
             if (!payload) {
                 return res.status(400).json({ error: 'Invalid type' });
             }
@@ -146,7 +172,7 @@ function registerImportExportRoutes({
         }
     });
 
-    app.post('/api/import-export/import', requireAdmin, (req, res) => {
+    app.post('/api/import-export/import', requireAdmin, async (req, res) => {
         try {
             const type = normalizeImportExportType(req.body?.type);
             const csvData = req.body?.csvData;
@@ -158,7 +184,7 @@ function registerImportExportRoutes({
             const rows = parseCsvText(csvData);
             if (!rows.length) return res.status(400).json({ error: 'No rows found' });
 
-            const result = importSheetData(sheetName, rows);
+            const result = await importSheetData(sheetName, rows);
             res.json({
                 success: true,
                 type,
@@ -171,13 +197,13 @@ function registerImportExportRoutes({
         }
     });
 
-    app.post('/api/import-export/import-sheet', requireAdmin, (req, res) => {
+    app.post('/api/import-export/import-sheet', requireAdmin, async (req, res) => {
         try {
             const { sheetName, data } = req.body;
             if (!sheetName || !data || !Array.isArray(data)) {
                 return res.status(400).json({ error: 'sheetName and data[] are required' });
             }
-            const result = importSheetData(sheetName, data);
+            const result = await importSheetData(sheetName, data);
             res.json({
                 success: true,
                 ...result
@@ -191,3 +217,4 @@ function registerImportExportRoutes({
 }
 
 module.exports = { registerImportExportRoutes };
+

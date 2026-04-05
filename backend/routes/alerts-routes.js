@@ -1,5 +1,37 @@
 'use strict';
 
+const ALERTS_COUNT_CACHE_TTL_MS = 15000;
+const alertsCountCache = new Map();
+
+function buildAlertScopeCacheKey(req) {
+    const tenantId = String(req.tenantId || 'CITY_DEFAULT');
+    const role = String(req.user?.role || 'ANON');
+    const email = String(req.user?.email || 'anon');
+    return `${tenantId}|${role}|${email}`;
+}
+
+function readAlertCountCache(req) {
+    const key = buildAlertScopeCacheKey(req);
+    const entry = alertsCountCache.get(key);
+    if (!entry) return null;
+    if ((Date.now() - entry.at) > ALERTS_COUNT_CACHE_TTL_MS) {
+        alertsCountCache.delete(key);
+        return null;
+    }
+    return entry.value;
+}
+
+function writeAlertCountCache(req, value) {
+    alertsCountCache.set(buildAlertScopeCacheKey(req), {
+        at: Date.now(),
+        value
+    });
+}
+
+function clearAlertCountCache() {
+    alertsCountCache.clear();
+}
+
 function registerAlertsRoutes({
     app,
     db,
@@ -24,7 +56,7 @@ function registerAlertsRoutes({
         throw new Error('registerAlertsRoutes requires app and db');
     }
 
-    app.get('/api/alerts', (req, res) => {
+    app.get('/api/alerts', async (req, res) => {
         try {
             const conditions = [];
             const values = [];
@@ -38,7 +70,7 @@ function registerAlertsRoutes({
             }
             appendScopedAreaCondition(req, conditions, 'c.area_id');
             const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
-            const rows = db.prepare(`
+            const rows = await db.allAsync(`
                 SELECT
                     a.alert_id as alertId,
                     a.type,
@@ -54,7 +86,7 @@ function registerAlertsRoutes({
                 ${where}
                 ORDER BY datetime(a.created_at) DESC
                 LIMIT 100
-            `).all(...values);
+            `, values);
             res.json(rows.map(r => {
                 let parsed = {};
                 try { parsed = r.dataJson ? JSON.parse(r.dataJson) : {}; } catch (_e) { parsed = {}; }
@@ -75,49 +107,56 @@ function registerAlertsRoutes({
         }
     });
 
-    app.put('/api/alerts/:id/read', requireAuth, (req, res) => {
+    app.put('/api/alerts/:id/read', requireAuth, async (req, res) => {
         try {
             const scopedAlert = resolveScopedAlert(req, req.params.id);
             if (!scopedAlert) return res.status(404).json({ error: 'Not found' });
 
-            db.prepare(`
+            await db.runAsync(`
                 UPDATE alerts
                 SET status = 'READ', read_at = CURRENT_TIMESTAMP
                 WHERE id = ?
-            `).run(scopedAlert.id);
+            `, [scopedAlert.id]);
+            clearAlertCountCache();
             res.json({ success: true });
         } catch (e) {
             res.status(500).json({ error: e.message });
         }
     });
 
-    app.put('/api/alerts/:id/dismiss', requireAuth, (req, res) => {
+    app.put('/api/alerts/:id/dismiss', requireAuth, async (req, res) => {
         try {
             const scopedAlert = resolveScopedAlert(req, req.params.id);
             if (!scopedAlert) return res.status(404).json({ error: 'Not found' });
 
-            db.prepare(`
+            await db.runAsync(`
                 UPDATE alerts
                 SET status = 'DISMISSED', dismissed_at = CURRENT_TIMESTAMP
                 WHERE id = ?
-            `).run(scopedAlert.id);
+            `, [scopedAlert.id]);
+            clearAlertCountCache();
             res.json({ success: true });
         } catch (e) {
             res.status(500).json({ error: e.message });
         }
     });
 
-    app.get('/api/alerts/unread-count', (req, res) => {
+    app.get('/api/alerts/unread-count', async (req, res) => {
         try {
+            const cached = readAlertCountCache(req);
+            if (cached) return res.json(cached);
+
             const conditions = [`(a.status = 'UNREAD' OR a.status IS NULL)`];
             appendScopedAreaCondition(req, conditions, 'c.area_id');
-            const count = db.prepare(`
+            const row = await db.getAsync(`
                 SELECT COUNT(*) as c
                 FROM alerts a
                 LEFT JOIN customers c ON a.customer_id = c.id
                 WHERE ${conditions.join(' AND ')}
-            `).get().c || 0;
-            res.json({ count: Number(count) });
+            `);
+            const payload = { count: Number(row?.c || 0) };
+            writeAlertCountCache(req, payload);
+            res.json(payload);
         } catch (e) {
             res.status(500).json({ error: e.message });
         }
@@ -141,6 +180,7 @@ function registerAlertsRoutes({
                 data: req.body.data || req.body,
                 status: req.body.status || 'UNREAD'
             });
+            clearAlertCountCache();
             res.json({
                 alertId,
                 type: req.body.type || 'GENERIC',
@@ -158,6 +198,7 @@ function registerAlertsRoutes({
     app.post('/api/alerts/trigger/high-balance', requireAdmin, (req, res) => {
         try {
             const result = triggerHighBalanceAlerts(req.body.threshold);
+            clearAlertCountCache();
             res.json(result);
         } catch (e) {
             res.status(500).json({ error: e.message });
@@ -166,7 +207,9 @@ function registerAlertsRoutes({
 
     app.post('/api/alerts/trigger/overdue-40', requireAdmin, (req, res) => {
         try {
-            res.json(triggerOverdue40Alerts());
+            const result = triggerOverdue40Alerts();
+            clearAlertCountCache();
+            res.json(result);
         } catch (e) {
             res.status(500).json({ error: e.message });
         }
@@ -174,7 +217,9 @@ function registerAlertsRoutes({
 
     app.post('/api/alerts/trigger/consecutive-misses', requireAdmin, (req, res) => {
         try {
-            res.json(triggerConsecutiveMissesAlerts());
+            const result = triggerConsecutiveMissesAlerts();
+            clearAlertCountCache();
+            res.json(result);
         } catch (e) {
             res.status(500).json({ error: e.message });
         }
@@ -182,7 +227,9 @@ function registerAlertsRoutes({
 
     app.post('/api/alerts/trigger/delivery-delayed', requireAdmin, (req, res) => {
         try {
-            res.json(triggerDeliveryDelayedAlert());
+            const result = triggerDeliveryDelayedAlert();
+            clearAlertCountCache();
+            res.json(result);
         } catch (e) {
             res.status(500).json({ error: e.message });
         }
@@ -190,10 +237,12 @@ function registerAlertsRoutes({
 
     app.post('/api/alerts/trigger/low-stock', requireAdmin, (req, res) => {
         try {
-            res.json(triggerLowStockAlerts({
+            const result = triggerLowStockAlerts({
                 date: req.body?.date,
                 thresholdPct: req.body?.thresholdPct
-            }));
+            });
+            clearAlertCountCache();
+            res.json(result);
         } catch (e) {
             res.status(500).json({ error: e.message });
         }
@@ -207,6 +256,7 @@ function registerAlertsRoutes({
                 customerId: req.body.customerId || null,
                 data: req.body || {}
             });
+            clearAlertCountCache();
             res.json({ success: true, alertId });
         } catch (e) {
             res.status(500).json({ error: e.message });
@@ -240,13 +290,13 @@ function registerAlertsRoutes({
         }
     });
 
-    app.get('/api/alerts/stats', (req, res) => {
+    app.get('/api/alerts/stats', async (req, res) => {
         try {
             const conditions = [];
             appendScopedAreaCondition(req, conditions, 'c.area_id');
             const whereClause = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
 
-            const totals = db.prepare(`
+            const totals = await db.getAsync(`
                 SELECT
                     COUNT(*) as total,
                     SUM(CASE WHEN a.status = 'UNREAD' OR a.status IS NULL THEN 1 ELSE 0 END) as unread,
@@ -255,14 +305,14 @@ function registerAlertsRoutes({
                 FROM alerts a
                 LEFT JOIN customers c ON a.customer_id = c.id
                 ${whereClause}
-            `).get() || {};
-            const typeRows = db.prepare(`
+            `) || {};
+            const typeRows = await db.allAsync(`
                 SELECT a.type as type, COUNT(*) as c
                 FROM alerts a
                 LEFT JOIN customers c ON a.customer_id = c.id
                 ${whereClause}
                 GROUP BY a.type
-            `).all();
+            `);
             const byType = {};
             typeRows.forEach(r => { byType[r.type || 'UNKNOWN'] = Number(r.c || 0); });
             res.json({

@@ -1,11 +1,11 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EarlyBird â€” Delivery</title>
-<link rel="stylesheet" href="/css/styles.css">
+<link rel="stylesheet" href="/css/styles.css?v=20260313e">
     <style>
         .del-card {
             background: var(--card);
@@ -149,7 +149,7 @@
             background: #e2e8f0;
         }
     </style>
-    <link rel="stylesheet" href="/css/admin-unified-theme.css?v=admin-20260218-01">
+    <link rel="stylesheet" href="/css/admin-unified-theme.css?v=admin-20260313e">
 </head>
 
 <body class="eb-admin-theme">
@@ -159,6 +159,7 @@
         <div class="logo">&#x1f69a; EarlyBird <em>DELIVERY</em></div>
         <div class="header-actions">
             <button class="bell" onclick="toggleNotif()">&#x1f514;</button>
+            <button class="btn bm" onclick="window.location.href='/ops-chat.html'">Chat</button>
             <button id="dutyBtn" class="btn bs" style="background:#fee2e2;color:#991b1b" onclick="toggleDuty()">Off
                 Duty</button>
             <button class="btn bs" onclick="Auth.signOut()">Sign Out</button>
@@ -203,6 +204,7 @@
                         View Map</button>
                     <button class="btn bm" style="width:100%;justify-content:center" onclick="goNav('req')">&#x1f4dd;
                         Request</button>
+                    <button class="btn" style="width:100%;justify-content:center;background:#dbeafe;color:#1d4ed8;grid-column:1/-1" onclick="window.location.href='/ops-chat.html'">Daily Changes Chat</button>
                     <button class="btn"
                         style="width:100%;justify-content:center;background:#dcfce7;color:#166534;grid-column:1/-1"
                         onclick="markAllDone()">âœ… Mark All Done</button>
@@ -224,6 +226,11 @@
                         <option value="">All Shifts</option>
                         <option value="MORNING">Morning</option>
                         <option value="EVENING">Evening</option>
+                    </select></div>
+                                <div class="fi"><label>Sequence</label><select id="rOrder">
+                        <option value="IMPORT">Import Order</option>
+                        <option value="SAVED_ROUTE">Saved Route</option>
+                        <option value="OPTIMIZED">Optimized Route</option>
                     </select></div>
                 <div class="fi" style="align-self:end"><button class="btn bp" onclick="loadRoute()">Load</button></div>
             </div>
@@ -316,14 +323,14 @@
     <script src="/vendor/firebase-app-compat.js"></script>
     <script src="/vendor/firebase-auth-compat.js"></script>
     <script src="/vendor/firebase-messaging-compat.js"></script>
-    <script src="/js/api.js?v=3"></script>
-    <script src="/js/auth.js"></script>
-    <script src="/js/utils.js"></script>
-<script src="/js/route-manifest.js"></script>
-<script src="/js/route-guard.js"></script>
-<script src="/js/ui/page-actions.js"></script>
-<script src="/js/ui/header-shell.js"></script>
-<script src="/js/page-bootstrap.js"></script>
+    <script src="/js/api.js?v=20260313b"></script>
+    <script src="/js/auth.js?v=20260221-03"></script>
+    <script src="/js/utils.js?v=20260313b"></script>
+<script src="/js/route-manifest.js?v=20260313c"></script>
+<script src="/js/route-guard.js?v=20260313c"></script>
+<script src="/js/ui/page-actions.js?v=20260313c"></script>
+<script src="/js/ui/header-shell.js?v=20260313c"></script>
+<script src="/js/page-bootstrap.js?v=20260313c"></script>
 
     <script>
         let _shift = 'MORNING';
@@ -338,7 +345,8 @@
             marketingBy: '',
             status: '',
             customerId: '',
-            search: ''
+            search: '',
+            orderMode: 'IMPORT'
         };
 
         function routeFilterSummary() {
@@ -350,13 +358,15 @@
             if (_sharedTrackFilters.status) parts.push('Status: ' + _sharedTrackFilters.status);
             if (_sharedTrackFilters.customerId) parts.push('Customer: ' + _sharedTrackFilters.customerId);
             if (_sharedTrackFilters.search) parts.push('Search: ' + _sharedTrackFilters.search);
+            parts.push('Sequence: ' + getRouteOrderModeLabel(_sharedTrackFilters.orderMode || 'IMPORT'));
             return parts.join(' | ');
         }
 
         function getRouteQueryFilters() {
             const date = String($('rD')?.value || '').trim();
             const shift = String($('rS')?.value || '').trim().toUpperCase();
-            const out = { date };
+            const orderMode = String($('rOrder')?.value || _sharedTrackFilters.orderMode || 'IMPORT').trim().toUpperCase();
+            const out = { date, orderMode };
             if (shift) out.shift = shift;
 
             const map = {
@@ -385,7 +395,8 @@
                 || params.get('trk_user')
                 || params.get('trk_marketing')
                 || params.get('trk_status')
-                || params.get('trk_search');
+                || params.get('trk_search')
+                || params.get('trk_order');
             if (!hasTrackingIntent) return false;
 
             const date = String(params.get('trk_date') || '').trim();
@@ -403,9 +414,71 @@
                 marketingBy: String(params.get('trk_marketing') || '').trim(),
                 status: String(params.get('trk_status') || '').trim().toUpperCase(),
                 customerId: String(params.get('trk_customer') || '').trim(),
-                search: String(params.get('trk_search') || '').trim()
+                search: String(params.get('trk_search') || '').trim(),
+                orderMode: String(params.get('trk_order') || 'IMPORT').trim().toUpperCase() || 'IMPORT'
             };
+            if ($('rOrder')) $('rOrder').value = _sharedTrackFilters.orderMode || 'IMPORT';
             return true;
+        }
+
+        function getRouteOrderMode() {
+            return String($('rOrder')?.value || _sharedTrackFilters.orderMode || 'IMPORT').trim().toUpperCase() || 'IMPORT';
+        }
+
+        function getRouteOrderModeLabel(mode) {
+            const key = String(mode || 'IMPORT').trim().toUpperCase();
+            if (key === 'SAVED_ROUTE') return 'Saved Route';
+            if (key === 'OPTIMIZED') return 'Optimized Route';
+            return 'Import Order';
+        }
+
+        function compareImportOrder(a, b) {
+            const aPk = Number(a.customerPk || 0) || Number.MAX_SAFE_INTEGER;
+            const bPk = Number(b.customerPk || 0) || Number.MAX_SAFE_INTEGER;
+            if (aPk !== bPk) return aPk - bPk;
+            const aDelivery = Number(a.id || a.deliveryId || 0) || 0;
+            const bDelivery = Number(b.id || b.deliveryId || 0) || 0;
+            if (aDelivery !== bDelivery) return aDelivery - bDelivery;
+            return String(a.productName || a.productId || '').localeCompare(String(b.productName || b.productId || ''));
+        }
+
+        function extractSavedRouteCustomerIds(entry) {
+            const route = entry && entry.route && typeof entry.route === 'object' ? entry.route : {};
+            const ids = Array.isArray(route.customerIds)
+                ? route.customerIds
+                : Array.isArray(route.customers)
+                    ? route.customers.map((row) => row && (row.customerId || row.id || row.customer_id)).filter(Boolean)
+                    : [];
+            return ids.map((id) => String(id || '').trim()).filter(Boolean);
+        }
+
+        async function loadSavedRouteSequenceMap(filters, rows) {
+            const explicitAreaId = String(filters?.areaId || '').trim();
+            let areaId = explicitAreaId;
+            if (!areaId) {
+                const uniqueAreas = Array.from(new Set((Array.isArray(rows) ? rows : []).map((row) => String(row.areaId || '').trim()).filter(Boolean)));
+                if (uniqueAreas.length === 1) areaId = uniqueAreas[0];
+            }
+            if (!areaId) return new Map();
+
+            const date = String(filters?.date || '').trim();
+            const shift = String(filters?.shift || '').trim().toUpperCase();
+            const deliveryUserId = String(filters?.deliveryUserId || '').trim().toLowerCase();
+            const routesOut = await API.getSavedRoutes();
+            const routes = Array.isArray(routesOut) ? routesOut : [];
+            const matches = routes.filter((entry) => {
+                if (String(entry?.areaId || '').trim() !== areaId) return false;
+                if (date && entry?.date && String(entry.date).trim() !== date) return false;
+                if (shift && entry?.shift && String(entry.shift).trim().toUpperCase() !== shift) return false;
+                if (deliveryUserId) {
+                    const savedDeliveryUser = String(entry?.route?.deliveryUser || entry?.route?.driverId || '').trim().toLowerCase();
+                    if (savedDeliveryUser && savedDeliveryUser !== deliveryUserId) return false;
+                }
+                return extractSavedRouteCustomerIds(entry).length > 0;
+            });
+            matches.sort((a, b) => new Date(b?.savedAt || 0).getTime() - new Date(a?.savedAt || 0).getTime());
+            const customerIds = matches.length ? extractSavedRouteCustomerIds(matches[0]) : [];
+            return new Map(customerIds.map((customerId, idx) => [String(customerId), idx + 1]));
         }
 
         async function init() {
@@ -421,6 +494,7 @@
             }
             $('rD').value = new Date().toISOString().slice(0, 10);
             $('payMo').value = new Date().toISOString().slice(0, 7);
+            if ($('rOrder')) $('rOrder').value = 'IMPORT';
             const hasSharedTracking = applySharedTrackingFiltersFromUrl();
             goNav(hasSharedTracking ? 'route' : 'dash');
             if (hasSharedTracking) {
@@ -516,28 +590,42 @@
             const query = getRouteQueryFilters();
             const date = query.date;
             const shift = query.shift || '';
+            const orderMode = getRouteOrderMode();
+            _sharedTrackFilters.orderMode = orderMode;
             $('routeView').innerHTML = '<div class="ld"><div class="sp"></div> Loading...</div>';
             try {
+                const optimizePromise = orderMode === 'OPTIMIZED'
+                    ? API.optimizeRouteEta({ date, shift, driverId: (_me && _me.email) ? _me.email : '' }).catch(() => ({ route: [] }))
+                    : Promise.resolve({ route: [] });
                 const [dels, optimized] = await Promise.all([
                     API.getDeliveries(query),
-                    API.optimizeRouteEta({ date, shift, driverId: (_me && _me.email) ? _me.email : '' }).catch(() => ({ route: [] }))
+                    optimizePromise
                 ]);
+                const deliveries = Array.isArray(dels) ? dels.slice() : [];
                 const routeRows = Array.isArray(optimized?.route) ? optimized.route : [];
                 const routeMap = new Map(routeRows.map((r) => [String(r.customerId || ''), r]));
-                dels.forEach((d) => {
+                let savedRouteMap = new Map();
+                if (orderMode === 'SAVED_ROUTE') {
+                    try {
+                        savedRouteMap = await loadSavedRouteSequenceMap(query, deliveries);
+                    } catch (_e) {
+                        savedRouteMap = new Map();
+                    }
+                }
+                deliveries.forEach((d) => {
                     const key = String(d.customerId || '');
-                    const r = routeMap.get(key);
-                    if (!r) return;
-                    d.optimizedSequence = Number(r.sequence || 0) || null;
-                    d.predictedEtaMinutes = Number(r.predictedEtaMinutes || 0) || null;
-                    d.subAreaId = r.subAreaId || d.subAreaId || '';
+                    const routeRow = routeMap.get(key);
+                    d.optimizedSequence = routeRow ? (Number(routeRow.sequence || 0) || null) : null;
+                    d.predictedEtaMinutes = routeRow ? (Number(routeRow.predictedEtaMinutes || 0) || null) : null;
+                    d.subAreaId = (routeRow && routeRow.subAreaId) || d.subAreaId || '';
+                    d.savedSequence = savedRouteMap.get(key) || null;
                 });
                 _routeRowsById = {};
-                dels.forEach((d) => {
+                deliveries.forEach((d) => {
                     const key = String(d.id || d.deliveryId || '').trim();
                     if (key) _routeRowsById[key] = d;
                 });
-                renderRouteList(dels);
+                renderRouteList(deliveries, orderMode);
             } catch (e) {
                 $('routeView').innerHTML = '<div style="color:var(--err)">' + e.message + '</div>';
             }
@@ -665,40 +753,52 @@
             }
         }
 
-        function renderRouteList(dels) {
+        function renderRouteList(dels, orderMode) {
+            const mode = String(orderMode || getRouteOrderMode()).trim().toUpperCase() || 'IMPORT';
             const sharedFilterLabel = routeFilterSummary();
             const filterBanner = sharedFilterLabel
                 ? ('<div style="margin-bottom:8px;font-size:11px;background:#e0f2fe;border:1px solid #bae6fd;color:#0f172a;border-radius:8px;padding:6px 8px">Shared Filters: ' + esc(sharedFilterLabel) + '</div>')
                 : '';
             if (!dels.length) { $('routeView').innerHTML = filterBanner + '<div class="muted">No deliveries</div>'; return; }
 
-            // Sort: Pending first, then optimized sequence, then name.
-            dels.sort((a, b) => {
-                const aPending = String(a.status || '').toUpperCase() === 'PENDING' ? 1 : 0;
-                const bPending = String(b.status || '').toUpperCase() === 'PENDING' ? 1 : 0;
-                if (aPending !== bPending) return bPending - aPending;
-                const aSeq = Number(a.optimizedSequence || 999999);
-                const bSeq = Number(b.optimizedSequence || 999999);
-                if (aSeq !== bSeq) return aSeq - bSeq;
-                return String(a.customerName || '').localeCompare(String(b.customerName || ''));
+            const safeRows = dels.slice();
+            safeRows.sort((a, b) => {
+                if (mode === 'OPTIMIZED') {
+                    const aSeq = Number(a.optimizedSequence || 0) || Number.MAX_SAFE_INTEGER;
+                    const bSeq = Number(b.optimizedSequence || 0) || Number.MAX_SAFE_INTEGER;
+                    if (aSeq !== bSeq) return aSeq - bSeq;
+                } else if (mode === 'SAVED_ROUTE') {
+                    const aSeq = Number(a.savedSequence || 0) || Number.MAX_SAFE_INTEGER;
+                    const bSeq = Number(b.savedSequence || 0) || Number.MAX_SAFE_INTEGER;
+                    if (aSeq !== bSeq) return aSeq - bSeq;
+                }
+                return compareImportOrder(a, b);
             });
 
             let h = filterBanner;
             let lastArea = '';
-            dels.forEach(d => {
-                const areaLabel = d.subAreaId || d.areaId || 'UNMAPPED';
+            safeRows.forEach(d => {
+                const areaLabel = d.subAreaId || d.areaName || d.areaId || 'UNMAPPED';
                 if (areaLabel !== lastArea) {
                     h += '<div style="background:var(--bg);padding:4px 8px;font-weight:700;font-size:11px;margin-top:8px">' + esc(areaLabel) + '</div>';
                     lastArea = areaLabel;
                 }
                 const st = d.status || 'PENDING';
                 const safeId = String(d.id || d.deliveryId || '').replace(/'/g, "\\'");
-                const etaPart = Number.isFinite(Number(d.predictedEtaMinutes))
+                const etaPart = mode === 'OPTIMIZED' && Number.isFinite(Number(d.predictedEtaMinutes))
                     ? ('<span class="muted" style="margin-left:6px">ETA ' + Number(d.predictedEtaMinutes) + ' min</span>')
                     : '';
-                const seqPart = Number.isFinite(Number(d.optimizedSequence))
-                    ? ('<span class="muted" style="margin-left:6px">#' + Number(d.optimizedSequence) + '</span>')
-                    : '';
+                let seqPart = '';
+                if (mode === 'OPTIMIZED' && Number.isFinite(Number(d.optimizedSequence))) {
+                    seqPart = '<span class="muted" style="margin-left:6px">Route #' + Number(d.optimizedSequence) + '</span>';
+                } else if (mode === 'SAVED_ROUTE' && Number.isFinite(Number(d.savedSequence))) {
+                    seqPart = '<span class="muted" style="margin-left:6px">Saved #' + Number(d.savedSequence) + '</span>';
+                } else if (mode === 'IMPORT') {
+                    const importSeq = Number(d.customerPk || 0);
+                    if (Number.isFinite(importSeq) && importSeq > 0) {
+                        seqPart = '<span class="muted" style="margin-left:6px">Import #' + importSeq + '</span>';
+                    }
+                }
                 const tel = routeTel(d.mobile || '');
                 const mapUrl = routeMapLink(d.address || '');
                 h += '<div class="C" style="margin-bottom:6px;padding:10px;border-left:3px solid ' + (st === 'DONE' ? 'var(--ok)' : st === 'SKIPPED' ? '#cbd5e1' : 'var(--warn)') + '">';
@@ -896,6 +996,18 @@
 </body>
 
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

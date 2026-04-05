@@ -30,6 +30,7 @@
             pageId,
             allowUnauthenticated: Boolean(opts.allowUnauthenticated),
             requiredRoles: Array.isArray(opts.requiredRoles) ? opts.requiredRoles : null,
+            forceRoleRefresh: Boolean(opts.forceRoleRefresh),
             unauthenticatedRedirect: opts.unauthenticatedRedirect || '/',
             forbiddenRedirect: opts.forbiddenRedirect || ''
         });
@@ -50,3 +51,4 @@
         bootstrapPage
     };
 })();
+

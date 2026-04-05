@@ -1,0 +1,41 @@
+    async function insertPendingRequest(req, preview) {
+        const actionPlan = preview.actionPlan || buildActionPlan(preview, req);
+        const actions = listPreviewActions(preview);
+        const queueableItems = actionPlan.items.filter((item) => item && item.canQueue);
+        const skippedActions = actionPlan.items
+            .filter((item) => !item || !item.canQueue)
+            .map((item) => ({
+                index: item.index,
+                isPrimary: item.isPrimary,
+                intent: item.intent,
+                summary: item.summary,
+                effectTargets: item.effectTargets,
+                blockedReasons: item.blockedReasons || []
+            }));
+        if (!queueableItems.length) {
+            const err = new Error('More details are required before this action can be queued.');
+            err.statusCode = 400;
+            err.preview = preview;
+            throw err;
+        }
+        const requestSeed = Date.now();
+        const requestIds = [];
+        let primaryRequestId = '';
+        for (let index = 0; index < queueableItems.length; index += 1) {
+            const planItem = queueableItems[index];
+            const action = actions[planItem.index];
+            const requestId = index === 0 ? ('CHAT' + requestSeed) : ('CHAT' + requestSeed + 'A' + String(index));
+            const queuedId = await queueActionRequest(req, preview, action, requestId, primaryRequestId || '');
+            if (!primaryRequestId) primaryRequestId = queuedId;
+            requestIds.push(queuedId);
+        }
+        return {
+            requestId: primaryRequestId,
+            requestIds,
+            partial: skippedActions.length > 0,
+            queuedCount: requestIds.length,
+            skippedCount: skippedActions.length,
+            skippedActions,
+            actionPlan
+        };
+    }

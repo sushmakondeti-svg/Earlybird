@@ -1,0 +1,242 @@
+2026-03-11 12:00:56,932 DEBUG    root            Loaded Command Group: ['gcloud', 'run']
+2026-03-11 12:00:57,137 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'revisions']
+2026-03-11 12:00:57,209 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'revisions', 'describe']
+2026-03-11 12:00:57,212 DEBUG    root            Running [gcloud.run.revisions.describe] with arguments: [--format: "flattened(metadata.name,metadata.annotations,metadata.generation,metadata.creationTimestamp,status.conditions,spec.serviceAccountName,spec.containers[0].image)", --project: "earlybird-df5af", --region: "us-central1", REVISION: "earlybird-api-00060-s7p"]
+2026-03-11 12:00:57,213 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:00:57,215 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:00:57,260 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:00:57,303 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): us-central1-run.googleapis.com:443
+2026-03-11 12:00:59,240 DEBUG    urllib3.connectionpool https://us-central1-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/revisions/earlybird-api-00060-s7p?alt=json HTTP/1.1" 200 None
+2026-03-11 12:00:59,243 DEBUG    root            Chosen display Format:revision flattened(metadata.name,metadata.annotations,metadata.generation,metadata.creationTimestamp,status.conditions,spec.serviceAccountName,spec.containers[0].image)
+2026-03-11 12:00:59,246 INFO     root            Display format: "revision flattened(metadata.name,metadata.annotations,metadata.generation,metadata.creationTimestamp,status.conditions,spec.serviceAccountName,spec.containers[0].image)"
+2026-03-11 12:00:59,276 INFO     ___FILE_ONLY___ metadata.annotations.autoscaling.knative.dev/maxScale
+2026-03-11 12:00:59,276 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,276 INFO     ___FILE_ONLY___         
+2026-03-11 12:00:59,276 INFO     ___FILE_ONLY___ 20
+
+2026-03-11 12:00:59,276 INFO     ___FILE_ONLY___ metadata.annotations.autoscaling.knative.dev/minScale
+2026-03-11 12:00:59,276 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,276 INFO     ___FILE_ONLY___         
+2026-03-11 12:00:59,276 INFO     ___FILE_ONLY___ 1
+
+2026-03-11 12:00:59,276 INFO     ___FILE_ONLY___ metadata.annotations.run.googleapis.com/build-source-location
+2026-03-11 12:00:59,276 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,276 INFO     ___FILE_ONLY___ 
+2026-03-11 12:00:59,276 INFO     ___FILE_ONLY___ {"earlybird-api-1":"gs://run-sources-earlybird-df5af-us-central1/services/earlybird-api/1773064925.270764-8d3c27aab7a040ec9d7028c1fb6153e2.zip#1773064928688807"}
+
+2026-03-11 12:00:59,276 INFO     ___FILE_ONLY___ metadata.annotations.run.googleapis.com/client-name
+2026-03-11 12:00:59,276 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,276 INFO     ___FILE_ONLY___           
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___ gcloud
+
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___ metadata.annotations.run.googleapis.com/client-version
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___        
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___ 556.0.0
+
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___ metadata.annotations.run.googleapis.com/operation-id
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___          
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___ c7ab5aa6-6c49-4902-98c4-efcba4192bb7
+
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___ metadata.annotations.run.googleapis.com/startup-cpu-boost
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___     
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___ true
+
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___ metadata.annotations.serving.knative.dev/creator
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___              
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___ kiranreddycoca@gmail.com
+
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___ creation_timestamp
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___                                            
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___ 2026-03-09T14:02:42.027130Z
+
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___ generation
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___                                                    
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___ 1
+
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___ name
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,277 INFO     ___FILE_ONLY___                                                          
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___ earlybird-api-00060-s7p
+
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___ image
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___                                                         
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___ us-central1-docker.pkg.dev/earlybird-df5af/cloud-run-source-deploy/earlybird-api@sha256:5b4799ad969ea1a56c52ba8cbc75950187befce8fcc23a815b58887d6df4ef2c
+
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___ service_account_name
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___                                          
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___ 687935982247-compute@developer.gserviceaccount.com
+
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___ status.conditions[0].lastTransitionTime
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___                       
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___ 2026-03-10T15:31:21.775521Z
+
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___ status.conditions[0].message
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___                                  
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___ Deploying revision succeeded in 13.55s.
+
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___ status.conditions[0].reason
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___                                   
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___ Retired
+
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___ status.conditions[0].status
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___                                   
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___ True
+
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___ status.conditions[0].type
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___                                     
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___ Ready
+
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___ status.conditions[1].lastTransitionTime
+2026-03-11 12:00:59,278 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___                       
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___ 2026-03-10T15:31:21.775521Z
+
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___ status.conditions[1].message
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___                                  
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___ Revision retired.
+
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___ status.conditions[1].reason
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___                                   
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___ Retired
+
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___ status.conditions[1].severity
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___                                 
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___ Info
+
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___ status.conditions[1].status
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___                                   
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___ False
+
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___ status.conditions[1].type
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___                                     
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___ Active
+
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___ status.conditions[2].lastTransitionTime
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___                       
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___ 2026-03-09T14:03:27.073261Z
+
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___ status.conditions[2].message
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___                                  
+2026-03-11 12:00:59,279 INFO     ___FILE_ONLY___ Containers became healthy.
+
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___ status.conditions[2].status
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___                                   
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___ True
+
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___ status.conditions[2].type
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___                                     
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___ ContainerHealthy
+
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___ status.conditions[3].lastTransitionTime
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___                       
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___ 2026-03-09T14:03:15.420609Z
+
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___ status.conditions[3].message
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___                                  
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___ Container image import completed.
+
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___ status.conditions[3].status
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___                                   
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___ True
+
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___ status.conditions[3].type
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___                                     
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___ ContainerReady
+
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___ status.conditions[4].lastTransitionTime
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___                       
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___ 2026-03-10T15:31:21.775521Z
+
+2026-03-11 12:00:59,280 INFO     ___FILE_ONLY___ status.conditions[4].reason
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___                                   
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___ NotProvisioned
+
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___ status.conditions[4].severity
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___                                 
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___ Info
+
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___ status.conditions[4].status
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___                                   
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___ False
+
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___ status.conditions[4].type
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___                                     
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___ MinInstancesProvisioned
+
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___ status.conditions[5].lastTransitionTime
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___                       
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___ 2026-03-10T15:31:21.775521Z
+
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___ status.conditions[5].message
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___                                  
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___ Revision retired.
+
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___ status.conditions[5].reason
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___                                   
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___ Retired
+
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___ status.conditions[5].status
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,281 INFO     ___FILE_ONLY___                                   
+2026-03-11 12:00:59,282 INFO     ___FILE_ONLY___ Unknown
+
+2026-03-11 12:00:59,282 INFO     ___FILE_ONLY___ status.conditions[5].type
+2026-03-11 12:00:59,282 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,282 INFO     ___FILE_ONLY___                                     
+2026-03-11 12:00:59,282 INFO     ___FILE_ONLY___ ResourcesAvailable
+
+2026-03-11 12:00:59,282 INFO     ___FILE_ONLY___ status.conditions[6].lastTransitionTime
+2026-03-11 12:00:59,282 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,282 INFO     ___FILE_ONLY___                       
+2026-03-11 12:00:59,282 INFO     ___FILE_ONLY___ 2026-03-10T15:31:13.870676Z
+
+2026-03-11 12:00:59,282 INFO     ___FILE_ONLY___ status.conditions[6].severity
+2026-03-11 12:00:59,282 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,282 INFO     ___FILE_ONLY___                                 
+2026-03-11 12:00:59,282 INFO     ___FILE_ONLY___ Info
+
+2026-03-11 12:00:59,282 INFO     ___FILE_ONLY___ status.conditions[6].status
+2026-03-11 12:00:59,282 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,282 INFO     ___FILE_ONLY___                                   
+2026-03-11 12:00:59,282 INFO     ___FILE_ONLY___ True
+
+2026-03-11 12:00:59,282 INFO     ___FILE_ONLY___ status.conditions[6].type
+2026-03-11 12:00:59,282 INFO     ___FILE_ONLY___ : 
+2026-03-11 12:00:59,282 INFO     ___FILE_ONLY___                                     
+2026-03-11 12:00:59,282 INFO     ___FILE_ONLY___ TrafficShutDown
+
+2026-03-11 12:00:59,295 DEBUG    root            Metrics reporting process started...

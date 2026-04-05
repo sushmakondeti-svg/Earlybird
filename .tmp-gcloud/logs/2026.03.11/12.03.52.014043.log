@@ -1,0 +1,14 @@
+2026-03-11 12:03:52,016 DEBUG    root            Loaded Command Group: ['gcloud', 'run']
+2026-03-11 12:03:52,227 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'revisions']
+2026-03-11 12:03:52,303 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'revisions', 'describe']
+2026-03-11 12:03:52,306 DEBUG    root            Running [gcloud.run.revisions.describe] with arguments: [--format: "value(metadata.name,metadata.creationTimestamp,status.conditions[0].lastTransitionTime,spec.containers[0].image)", --project: "earlybird-df5af", --region: "us-central1", REVISION: "earlybird-api-00063-7qf"]
+2026-03-11 12:03:52,307 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:03:52,310 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:03:52,355 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:03:52,399 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): us-central1-run.googleapis.com:443
+2026-03-11 12:03:54,058 DEBUG    urllib3.connectionpool https://us-central1-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/revisions/earlybird-api-00063-7qf?alt=json HTTP/1.1" 200 None
+2026-03-11 12:03:54,065 DEBUG    root            Chosen display Format:revision value(metadata.name,metadata.creationTimestamp,status.conditions[0].lastTransitionTime,spec.containers[0].image)
+2026-03-11 12:03:54,066 INFO     root            Display format: "revision value(metadata.name,metadata.creationTimestamp,status.conditions[0].lastTransitionTime,spec.containers[0].image)"
+2026-03-11 12:03:54,099 INFO     ___FILE_ONLY___ earlybird-api-00063-7qf	2026-03-10T15:47:27.769947Z	2026-03-10T15:53:42.158992Z	us-central1-docker.pkg.dev/earlybird-df5af/cloud-run-source-deploy/earlybird-api@sha256:e16688ba5abd18e9c2830d59da62b2fb0f5f41da1073458364757ab8208cfddd
+
+2026-03-11 12:03:54,110 DEBUG    root            Metrics reporting process started...

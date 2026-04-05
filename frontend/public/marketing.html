@@ -1,12 +1,12 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EarlyBird â€” Marketing</title>
-<link rel="stylesheet" href="/css/styles.css">
-    <link rel="stylesheet" href="/css/admin-unified-theme.css?v=admin-20260217-02">
+<link rel="stylesheet" href="/css/styles.css?v=20260313e">
+    <link rel="stylesheet" href="/css/admin-unified-theme.css?v=admin-20260313e">
 </head>
 
 <body class="eb-admin-theme">
@@ -19,6 +19,7 @@
         <div class="hdr-r">
             <button class="bell" onclick="toggleNotif()">&#x1f514;<span class="bdg" id="nBdg"
                     style="display:none">0</span></button>
+            <button class="btn bm" onclick="window.location.href='/ops-chat.html'">Chat</button>
             <button class="btn bs bm" onclick="Auth.signOut()">Sign Out</button>
         </div>
     </div>
@@ -60,6 +61,7 @@
                         Customers</button>
                     <button class="btn bm" style="width:100%;justify-content:center" onclick="nav('reqs')">&#x1f4dd;
                         Requests</button>
+                    <button class="btn" style="width:100%;justify-content:center;background:#dbeafe;color:#1d4ed8;grid-column:1/-1" onclick="window.location.href='/ops-chat.html'">Daily Changes Chat</button>
                 </div>
             </div>
 
@@ -213,14 +215,14 @@
 
     <script src="/vendor/firebase-app-compat.js"></script>
     <script src="/vendor/firebase-auth-compat.js"></script>
-    <script src="/js/api.js?v=3"></script>
-    <script src="/js/auth.js"></script>
-    <script src="/js/utils.js"></script>
-<script src="/js/route-manifest.js"></script>
-<script src="/js/route-guard.js"></script>
-<script src="/js/ui/page-actions.js"></script>
-<script src="/js/ui/header-shell.js"></script>
-<script src="/js/page-bootstrap.js"></script>
+    <script src="/js/api.js?v=20260313b"></script>
+    <script src="/js/auth.js?v=20260221-03"></script>
+    <script src="/js/utils.js?v=20260313b"></script>
+<script src="/js/route-manifest.js?v=20260313c"></script>
+<script src="/js/route-guard.js?v=20260313c"></script>
+<script src="/js/ui/page-actions.js?v=20260313c"></script>
+<script src="/js/ui/header-shell.js?v=20260313c"></script>
+<script src="/js/page-bootstrap.js?v=20260313c"></script>
 
     <script>
         // Marketing module has been consolidated into mastersheet.
@@ -520,6 +522,10 @@
 </body>
 
 </html>
+
+
+
+
 
 
 

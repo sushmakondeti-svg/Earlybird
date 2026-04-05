@@ -110,7 +110,7 @@ function registerMasterDataRoutes({
 
     // ── AREAS ─────────────────────────────────────────────────────
 
-    app.get('/api/areas', requireRoles(['ADMIN', 'DELIVERY', 'MARKETING']), async (req, res) => {
+    app.get('/api/areas', requireRoles(['ADMIN', 'DELIVERY', 'DELIVERY_BOY', 'MARKETING']), async (req, res) => {
         try {
             const areaIds = getScopedAreaIds(req);
             let query = 'SELECT * FROM areas';
@@ -222,7 +222,7 @@ function registerMasterDataRoutes({
         }
     });
 
-    app.get('/api/subareas', requireRoles(['ADMIN', 'DELIVERY', 'MARKETING']), async (req, res) => {
+    app.get('/api/subareas', requireRoles(['ADMIN', 'DELIVERY', 'DELIVERY_BOY', 'MARKETING']), async (req, res) => {
         try {
             const areaId = req.query.areaId ? String(req.query.areaId) : '';
             const conditions = [];

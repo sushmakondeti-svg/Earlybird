@@ -1,9 +1,43 @@
 'use strict';
 
+const QRCode = require('qrcode');
+
 function registerQrRoutes({ app, db, requireRoles, resolveScopedCustomer }) {
     if (!app || !db || typeof requireRoles !== 'function' || typeof resolveScopedCustomer !== 'function') {
         throw new Error('registerQrRoutes requires app, db, requireRoles, and resolveScopedCustomer');
     }
+
+    app.get('/api/qr/image', async (req, res) => {
+        try {
+            const rawData = String(req.query?.data || '').trim();
+            const rawUrl = String(req.query?.url || '').trim();
+            const size = Math.max(100, Math.min(1200, Number(req.query?.size || 400) || 400));
+            let qrPayload = rawData;
+            if (!qrPayload && rawUrl) {
+                try {
+                    const parsedUrl = new URL(rawUrl);
+                    qrPayload = String(parsedUrl.searchParams.get('chl') || '').trim();
+                } catch (_e) {
+                    qrPayload = '';
+                }
+            }
+            if (!qrPayload) {
+                return res.status(400).json({ error: 'QR data is required' });
+            }
+
+            const png = await QRCode.toBuffer(qrPayload, {
+                type: 'png',
+                width: size,
+                margin: 1,
+                errorCorrectionLevel: 'M'
+            });
+            res.setHeader('Content-Type', 'image/png');
+            res.setHeader('Cache-Control', 'public, max-age=300');
+            res.send(png);
+        } catch (e) {
+            res.status(500).json({ error: e.message });
+        }
+    });
 
     app.get('/api/qr/config', (req, res) => {
         try {

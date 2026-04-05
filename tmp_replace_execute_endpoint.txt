@@ -1,0 +1,38 @@
+    app.post('/api/ops-chat/execute', requireRoles(['ADMIN', 'MARKETING']), async (req, res) => {
+        try {
+            const preview = await buildPreview(req, req.body?.message, req.body?.selectedCustomerId);
+            const actionPlan = preview.actionPlan || buildActionPlan(preview, req);
+            const actions = listPreviewActions(preview);
+            const executableItems = actionPlan.items.filter((item) => item && item.canDirectExecute);
+            const skippedActions = actionPlan.items
+                .filter((item) => !item || !item.canDirectExecute)
+                .map((item) => ({
+                    index: item.index,
+                    isPrimary: item.isPrimary,
+                    intent: item.intent,
+                    summary: item.summary,
+                    effectTargets: item.effectTargets,
+                    blockedReasons: item.blockedReasons || []
+                }));
+            if (!executableItems.length) {
+                return res.status(400).json({ error: 'More details are required before direct execution.', preview });
+            }
+            const results = [];
+            const baseExecutionKey = compactText(req.body?.executionKey || ('OPSCHATEXEC ' + Date.now() + ' ' + preview.selectedCustomerId + ' ' + preview.rawText));
+            for (let index = 0; index < executableItems.length; index += 1) {
+                const planItem = executableItems[index];
+                const action = actions[planItem.index];
+                const result = await executeSingleAction(req, action, baseExecutionKey + ':' + String(planItem.index + 1));
+                results.push({
+                    ...result,
+                    actionIndex: planItem.index,
+                    isPrimary: planItem.isPrimary,
+                    summary: planItem.summary,
+                    effectTargets: planItem.effectTargets
+                });
+            }
+            return res.json(buildExecuteResponse(preview, results, actionPlan, skippedActions));
+        } catch (error) {
+            res.status(error.statusCode || 500).json({ error: error.message || 'Unable to execute ops chat action' });
+        }
+    });

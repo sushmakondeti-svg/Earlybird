@@ -1,0 +1,49 @@
+2026-03-11 12:03:20,415 DEBUG    root            Loaded Command Group: ['gcloud', 'beta', 'run']
+2026-03-11 12:03:20,702 DEBUG    root            Loaded Command Group: ['gcloud', 'beta', 'run', 'revisions']
+2026-03-11 12:03:20,783 DEBUG    root            Loaded Command Group: ['gcloud', 'beta', 'run', 'revisions', 'describe']
+2026-03-11 12:03:20,788 DEBUG    root            Running [gcloud.beta.run.revisions.describe] with arguments: [--format: "value(metadata.annotations.run.googleapis.com/build-image-uri, metadata.annotations.run.googleapis.com/build-source-location, metadata.annotations.run.googleapis.com/client-name, metadata.labels)", --project: "earlybird-df5af", --region: "us-central1", REVISION: "earlybird-api-00060-s7p"]
+2026-03-11 12:03:20,791 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:03:20,793 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:03:20,839 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:03:20,876 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): us-central1-run.googleapis.com:443
+2026-03-11 12:03:22,531 DEBUG    urllib3.connectionpool https://us-central1-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/revisions/earlybird-api-00060-s7p?alt=json HTTP/1.1" 200 None
+2026-03-11 12:03:22,535 DEBUG    root            Chosen display Format:revision value(metadata.annotations.run.googleapis.com/build-image-uri, metadata.annotations.run.googleapis.com/build-source-location, metadata.annotations.run.googleapis.com/client-name, metadata.labels)
+2026-03-11 12:03:22,536 DEBUG    root            (gcloud.beta.run.revisions.describe) Expected ) in projection expression [revision value(metadata.annotations.run.googleapis.com *HERE* /build-image-uri, metadata.annotations.run.googleapis.com/build-source-location, metadata.annotations.run.googleapis.com/client-name, metadata.labels)].
+Traceback (most recent call last):
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\cli.py", line 944, in Execute
+    resources = calliope_command.Run(cli=self, args=args)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\backend.py", line 963, in Run
+    ).Display()
+      ~~~~~~~^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\display.py", line 499, in Display
+    self._InitPrinter()
+    ~~~~~~~~~~~~~~~~~^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\calliope\display.py", line 455, in _InitPrinter
+    self._printer = resource_printer.Printer(
+                    ~~~~~~~~~~~~~~~~~~~~~~~~^
+        self._format, defaults=self._defaults, out=log.out
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\resource\resource_printer.py", line 243, in Printer
+    projector = resource_projector.Compile(
+        expression=chosen_print_format,
+    ...<2 lines>...
+        ),
+    )
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\resource\resource_projector.py", line 561, in Compile
+    projection = resource_projection_parser.Parse(
+        expression, defaults=defaults, symbols=symbols, compiler=Compile)
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\resource\resource_projection_parser.py", line 539, in Parse
+    compiler=compiler).Parse(expression)
+                       ~~~~~^^^^^^^^^^^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\resource\resource_projection_parser.py", line 501, in Parse
+    self._ParseKeys()
+    ~~~~~~~~~~~~~~~^^
+  File "D:\fullrealappdelivery\google-cloud-sdk\bin\..\lib\googlecloudsdk\core\resource\resource_projection_parser.py", line 440, in _ParseKeys
+    raise resource_exceptions.ExpressionSyntaxError(
+        'Expected ) in projection expression [{0}].'.format(
+            self._lex.Annotate()))
+googlecloudsdk.core.resource.resource_exceptions.ExpressionSyntaxError: Expected ) in projection expression [revision value(metadata.annotations.run.googleapis.com *HERE* /build-image-uri, metadata.annotations.run.googleapis.com/build-source-location, metadata.annotations.run.googleapis.com/client-name, metadata.labels)].
+2026-03-11 12:03:22,539 ERROR    root            (gcloud.beta.run.revisions.describe) Expected ) in projection expression [revision value(metadata.annotations.run.googleapis.com *HERE* /build-image-uri, metadata.annotations.run.googleapis.com/build-source-location, metadata.annotations.run.googleapis.com/client-name, metadata.labels)].
+2026-03-11 12:03:22,554 DEBUG    root            Metrics reporting process started...

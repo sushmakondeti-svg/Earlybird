@@ -1,11 +1,11 @@
 {
   "status": "PASS_WITH_WARNINGS",
-  "generatedAt": "2026-02-14T20:34:33.784Z",
+  "generatedAt": "2026-03-17T17:06:43.316Z",
   "generatedBy": "migrate-json-to-sql.js",
   "input": "D:\\google script\\EarlyBird_GoogleScript_AllFilesV1\\earlybirdrealapp\\data\\phase7-canonical-source.json",
-  "db": "D:\\google script\\EarlyBird_GoogleScript_AllFilesV1\\earlybirdrealapp\\data\\phase7-migration.db",
+  "db": "D:\\google script\\EarlyBird_GoogleScript_AllFilesV1\\earlybirdrealapp\\data\\earlybird.db",
   "sourceMapping": {
-    "generatedAt": "2026-02-14T20:34:33.747Z",
+    "generatedAt": "2026-03-17T17:06:42.983Z",
     "sourceType": "phase7-canonical-json",
     "sourceLabel": "D:\\google script\\EarlyBird_GoogleScript_AllFilesV1\\earlybirdrealapp\\data\\phase7-canonical-source.json",
     "sourceCounts": {

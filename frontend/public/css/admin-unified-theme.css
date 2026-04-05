@@ -1,6 +1,12 @@
 /* Internal-only visual layer.
    Scope is strict: styles apply only when body has class "eb-admin-theme". */
 
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body.eb-admin-theme {
   /* Premium Light Mode (Shadcn/Tailwind/Green Theme) */
   --bg: #f8fafc;
@@ -36,6 +42,8 @@ body.eb-admin-theme {
   color: var(--text);
   background: var(--bg);
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body.eb-admin-theme .app-shell>.app-header,
@@ -194,10 +202,33 @@ body.eb-admin-theme .t-badge-btn {
 
 body.eb-admin-theme .btn.bm,
 body.eb-admin-theme .tb-btn,
-body.eb-admin-theme .btn-ghost {
-  background: #ffffff;
-  color: var(--text);
-  border: 1px solid var(--border);
+body.eb-admin-theme .btn-ghost,
+body.eb-admin-theme button:not(.btn):not(.btn-s):not(.tb-btn):not(.t-act-btn):not(.t-badge-btn):not(.bell):not(.mclose),
+body.eb-admin-theme button[style*="background:#fff"],
+body.eb-admin-theme button[style*="background: #fff"],
+body.eb-admin-theme button[style*="background:#ffffff"],
+body.eb-admin-theme button[style*="background: #ffffff"],
+body.eb-admin-theme button[style*="background:#e2e8f0"],
+body.eb-admin-theme button[style*="background: #e2e8f0"] {
+  background: linear-gradient(180deg, #334155, #1e293b) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 12px 22px rgba(15, 23, 42, 0.22) !important;
+}
+
+body.eb-admin-theme .btn.bm:hover,
+body.eb-admin-theme .tb-btn:hover,
+body.eb-admin-theme .btn-ghost:hover,
+body.eb-admin-theme button:not(.btn):not(.btn-s):not(.tb-btn):not(.t-act-btn):not(.t-badge-btn):not(.bell):not(.mclose):hover,
+body.eb-admin-theme button[style*="background:#fff"]:hover,
+body.eb-admin-theme button[style*="background: #fff"]:hover,
+body.eb-admin-theme button[style*="background:#ffffff"]:hover,
+body.eb-admin-theme button[style*="background: #ffffff"]:hover,
+body.eb-admin-theme button[style*="background:#e2e8f0"]:hover,
+body.eb-admin-theme button[style*="background: #e2e8f0"]:hover {
+  background: linear-gradient(180deg, #475569, #334155) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
 }
 
 body.eb-admin-theme .bell {

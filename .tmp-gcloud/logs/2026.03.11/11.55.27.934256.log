@@ -1,0 +1,290 @@
+2026-03-11 11:55:27,939 DEBUG    root            Loaded Command Group: ['gcloud', 'run']
+2026-03-11 11:55:28,152 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'revisions']
+2026-03-11 11:55:28,223 DEBUG    root            Loaded Command Group: ['gcloud', 'run', 'revisions', 'list']
+2026-03-11 11:55:28,226 DEBUG    root            Running [gcloud.run.revisions.list] with arguments: [--format: "table(name,latestCreatedTime,servingState,container.image)", --limit: "20", --platform: "managed", --project: "earlybird-df5af", --region: "us-central1", --service: "earlybird-api", --sort-by: "['~creationTimestamp']"]
+2026-03-11 11:55:28,226 DEBUG    root            Chosen display Format:table(ready_symbol.color(red="[xX]",green="[✓✔]",yellow="[-!…]"):label="",name:label=REVISION,active.yesno(yes="yes", no=""),service_name:label=SERVICE:sort=1,creation_timestamp.date("%Y-%m-%d %H:%M:%S %Z"):label=DEPLOYED:sort=2:reverse,author:label="DEPLOYED BY"):(metadata.labels.'run.googleapis.com/satisfiesPzs':alias='satisfiesPzs') table(name,latestCreatedTime,servingState,container.image):(creationTimestamp:sort=1:reverse)
+2026-03-11 11:55:28,227 DEBUG    root            On GCE from memory cache: False
+2026-03-11 11:55:28,229 DEBUG    root            On GCE from memory cache: False
+2026-03-11 11:55:28,276 DEBUG    root            On GCE from memory cache: False
+2026-03-11 11:55:28,321 DEBUG    urllib3.connectionpool Starting new HTTPS connection (1): us-central1-run.googleapis.com:443
+2026-03-11 11:55:30,091 DEBUG    urllib3.connectionpool https://us-central1-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/earlybird-df5af/revisions?alt=json&labelSelector=serving.knative.dev%2Fservice+%3D+earlybird-api HTTP/1.1" 200 None
+2026-03-11 11:55:30,375 INFO     root            Display format: "table(ready_symbol.color(red="[xX]",green="[✓✔]",yellow="[-!…]"):label="",name:label=REVISION,active.yesno(yes="yes", no=""),service_name:label=SERVICE:sort=1,creation_timestamp.date("%Y-%m-%d %H:%M:%S %Z"):label=DEPLOYED:sort=2:reverse,author:label="DEPLOYED BY"):(metadata.labels.'run.googleapis.com/satisfiesPzs':alias='satisfiesPzs') table(name,latestCreatedTime,servingState,container.image):(creationTimestamp:sort=1:reverse)"
+2026-03-11 11:55:30,491 INFO     ___FILE_ONLY___ REVISION: earlybird-api-00065-g78
+2026-03-11 11:55:30,491 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,491 INFO     ___FILE_ONLY___ LATEST_CREATED_TIME: 
+2026-03-11 11:55:30,492 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,492 INFO     ___FILE_ONLY___ SERVING_STATE: 
+2026-03-11 11:55:30,492 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,492 INFO     ___FILE_ONLY___ IMAGE: 
+2026-03-11 11:55:30,492 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,492 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,492 INFO     ___FILE_ONLY___ REVISION: earlybird-api-00064-sz7
+2026-03-11 11:55:30,492 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,492 INFO     ___FILE_ONLY___ LATEST_CREATED_TIME: 
+2026-03-11 11:55:30,492 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,492 INFO     ___FILE_ONLY___ SERVING_STATE: 
+2026-03-11 11:55:30,492 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,492 INFO     ___FILE_ONLY___ IMAGE: 
+2026-03-11 11:55:30,492 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,492 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,492 INFO     ___FILE_ONLY___ REVISION: earlybird-api-00063-7qf
+2026-03-11 11:55:30,492 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,492 INFO     ___FILE_ONLY___ LATEST_CREATED_TIME: 
+2026-03-11 11:55:30,492 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,492 INFO     ___FILE_ONLY___ SERVING_STATE: 
+2026-03-11 11:55:30,492 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,492 INFO     ___FILE_ONLY___ IMAGE: 
+2026-03-11 11:55:30,492 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,492 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,492 INFO     ___FILE_ONLY___ REVISION: earlybird-api-00062-x59
+2026-03-11 11:55:30,492 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,492 INFO     ___FILE_ONLY___ LATEST_CREATED_TIME: 
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ SERVING_STATE: 
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ IMAGE: 
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ REVISION: earlybird-api-00061-9dp
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ LATEST_CREATED_TIME: 
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ SERVING_STATE: 
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ IMAGE: 
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ REVISION: earlybird-api-00060-s7p
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ LATEST_CREATED_TIME: 
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ SERVING_STATE: 
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ IMAGE: 
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ REVISION: earlybird-api-00059-jsh
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ LATEST_CREATED_TIME: 
+2026-03-11 11:55:30,493 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ SERVING_STATE: 
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ IMAGE: 
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ REVISION: earlybird-api-00058-2pw
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ LATEST_CREATED_TIME: 
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ SERVING_STATE: 
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ IMAGE: 
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ REVISION: earlybird-api-00057-l8j
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ LATEST_CREATED_TIME: 
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ SERVING_STATE: 
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ IMAGE: 
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ REVISION: earlybird-api-00056-9ph
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ LATEST_CREATED_TIME: 
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ SERVING_STATE: 
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ IMAGE: 
+2026-03-11 11:55:30,494 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ REVISION: earlybird-api-00055-s2q
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ LATEST_CREATED_TIME: 
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ SERVING_STATE: 
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ IMAGE: 
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ REVISION: earlybird-api-00054-m8l
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ LATEST_CREATED_TIME: 
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ SERVING_STATE: 
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ IMAGE: 
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ REVISION: earlybird-api-00053-wpg
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ LATEST_CREATED_TIME: 
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ SERVING_STATE: 
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ IMAGE: 
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,495 INFO     ___FILE_ONLY___ REVISION: earlybird-api-00052-82c
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ LATEST_CREATED_TIME: 
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ SERVING_STATE: 
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ IMAGE: 
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ REVISION: earlybird-api-00051-kzf
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ LATEST_CREATED_TIME: 
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ SERVING_STATE: 
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ IMAGE: 
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ REVISION: earlybird-api-00050-dqf
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ LATEST_CREATED_TIME: 
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ SERVING_STATE: 
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ IMAGE: 
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ REVISION: earlybird-api-00049-gms
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ LATEST_CREATED_TIME: 
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,496 INFO     ___FILE_ONLY___ SERVING_STATE: 
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ IMAGE: 
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ REVISION: earlybird-api-00048-dc7
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ LATEST_CREATED_TIME: 
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ SERVING_STATE: 
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ IMAGE: 
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ REVISION: earlybird-api-00047-6ng
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ LATEST_CREATED_TIME: 
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ SERVING_STATE: 
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ IMAGE: 
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ REVISION: earlybird-api-00046-jlx
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ LATEST_CREATED_TIME: 
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ SERVING_STATE: 
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ IMAGE: 
+2026-03-11 11:55:30,497 INFO     ___FILE_ONLY___ 
+
+2026-03-11 11:55:30,506 DEBUG    root            Metrics reporting process started...

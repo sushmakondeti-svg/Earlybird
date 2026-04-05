@@ -1,0 +1,40 @@
+2026-03-11 12:36:47,657 DEBUG    root            Loaded Command Group: ['gcloud', 'config']
+2026-03-11 12:36:47,658 DEBUG    root            Loaded Command Group: ['gcloud', 'config', 'configurations']
+2026-03-11 12:36:47,660 DEBUG    root            Loaded Command Group: ['gcloud', 'config', 'configurations', 'list']
+2026-03-11 12:36:47,662 DEBUG    root            On GCE from memory cache: False
+2026-03-11 12:36:47,664 DEBUG    root            Running [gcloud.config.configurations.list] with arguments: []
+2026-03-11 12:36:47,664 DEBUG    root            Chosen display Format:table(
+        name,
+        is_active,
+        properties.core.account,
+        properties.core.project,
+        properties.compute.zone:label=COMPUTE_DEFAULT_ZONE,
+        properties.compute.region:label=COMPUTE_DEFAULT_REGION)
+    
+2026-03-11 12:36:47,666 INFO     root            Display format: "table(
+        name,
+        is_active,
+        properties.core.account,
+        properties.core.project,
+        properties.compute.zone:label=COMPUTE_DEFAULT_ZONE,
+        properties.compute.region:label=COMPUTE_DEFAULT_REGION)
+    "
+2026-03-11 12:36:47,724 INFO     ___FILE_ONLY___ NAME: default
+2026-03-11 12:36:47,724 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:36:47,724 INFO     ___FILE_ONLY___ IS_ACTIVE: True
+2026-03-11 12:36:47,724 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:36:47,724 INFO     ___FILE_ONLY___ ACCOUNT: firebase-adminsdk-fbsvc@earlybird-df5af.iam.gserviceaccount.com
+2026-03-11 12:36:47,724 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:36:47,724 INFO     ___FILE_ONLY___ PROJECT: earlybird-df5af
+2026-03-11 12:36:47,724 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:36:47,725 INFO     ___FILE_ONLY___ COMPUTE_DEFAULT_ZONE: 
+2026-03-11 12:36:47,725 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:36:47,725 INFO     ___FILE_ONLY___ COMPUTE_DEFAULT_REGION: 
+2026-03-11 12:36:47,725 INFO     ___FILE_ONLY___ 
+
+2026-03-11 12:36:47,747 DEBUG    root            Metrics reporting process started...

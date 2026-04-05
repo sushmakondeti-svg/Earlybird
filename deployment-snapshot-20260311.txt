@@ -1,0 +1,24 @@
+Deployment snapshot (2026-03-11 12:20 IST)
+Checked against:
+- API: https://earlybird-api-687935982247.us-central1.run.app
+- Web: https://earlybird-df5af.web.app
+
+Results:
+1) GET /health -> 200 OK
+2) GET /api/health -> 200 OK (basic health)
+3) GET /api/system/health -> 200 OK
+   {"status":"OK","timestamp":"2026-03-11T06:49:05.983Z","db":{"connected":true,"totalCustomers":511,"totalDeliveries":7377},"services":{"generation":"ACTIVE","scoping":"ACTIVE","sqlMigration":"COMPLETE"}}
+4) GET /api/customers?limit=5 -> 200 OK
+   {"items":[],"total":0,"page":1}
+5) GET /api/deliveries?limit=5 -> 200 OK
+   {"total":0,"page":1,"limit":5,"deliveries":[]}
+6) GET /api/deliveries/summary -> 200 OK
+   {"total":0,"done":0,"pending":0}
+7) GET /api/alerts -> 200 OK
+   []
+8) GET /api/customers/overdue -> 500 Internal Server Error
+9) GET /api/analytics/product-sales -> 500 Internal Server Error
+10) GET / (web root) -> 200 OK
+11) GET /login.html -> 200 OK
+12) GET /css/styles.css -> 200 OK
+13) GET /js/api.js -> 200 OK
