@@ -107,15 +107,25 @@ const service = createDeliveryService({
 const futureRows = service.listDeliveries({ query: { date: '2099-03-18', shift: 'MORNING' } });
 assert.strictEqual(futureRows.paged, false);
 assert.strictEqual(futureRows.data.length, 1);
-assert.strictEqual(futureRows.data[0].deliveryId, '1');
-assert.strictEqual(futureRows.data[0].materialized, true);
-assert.strictEqual(futureRows.data[0].source, 'deliveries');
+assert.strictEqual(futureRows.data[0].deliveryId, 'plan:1:2099-03-18');
+assert.strictEqual(futureRows.data[0].materialized, false);
+assert.strictEqual(futureRows.data[0].source, 'subscription_schedule');
 assert.strictEqual(futureRows.data[0].qty, 1);
-assert.strictEqual(generatedCalls, 1);
-assert.strictEqual(db.prepare(`SELECT COUNT(*) as c FROM deliveries WHERE date = '2099-03-18'`).get().c, 1);
+assert.strictEqual(generatedCalls, 0);
+assert.strictEqual(db.prepare(`SELECT COUNT(*) as c FROM deliveries WHERE date = '2099-03-18'`).get().c, 0);
 
 const futureSummary = service.summarizeDeliveries({ date: '2099-03-18' });
 assert.deepStrictEqual(futureSummary, { total: 1, done: 0, pending: 1 });
+
+const generated = service.generateDeliveries({ date: '2099-03-18', shift: 'MORNING' });
+assert.strictEqual(Number(generated.generated || 0), 1);
+assert.strictEqual(generatedCalls, 1);
+
+const materializedFutureRows = service.listDeliveries({ query: { date: '2099-03-18', shift: 'MORNING' } });
+assert.strictEqual(materializedFutureRows.data[0].deliveryId, '1');
+assert.strictEqual(materializedFutureRows.data[0].materialized, true);
+assert.strictEqual(materializedFutureRows.data[0].source, 'deliveries');
+assert.strictEqual(db.prepare(`SELECT COUNT(*) as c FROM deliveries WHERE date = '2099-03-18'`).get().c, 1);
 
 const pastRows = service.listDeliveries({ query: { date: '2000-03-18', shift: 'MORNING' } });
 assert.strictEqual(pastRows.paged, false);

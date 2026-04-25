@@ -48,12 +48,20 @@ function buildWindowedToken({ secret, actor, userAgent, windowSlot }) {
 }
 
 function createCsrfProtectionService(options = {}) {
+    const hasConfiguredSecret = Boolean(
+        options.secret ||
+        process.env.EARLYBIRD_CSRF_SECRET ||
+        process.env.PORTAL_SESSION_SECRET
+    );
     const secret = String(
         options.secret ||
         process.env.EARLYBIRD_CSRF_SECRET ||
         process.env.PORTAL_SESSION_SECRET ||
         'earlybird_csrf_dev_secret'
     );
+    if (String(process.env.NODE_ENV || '').toLowerCase() === 'production' && !hasConfiguredSecret) {
+        throw new Error('EARLYBIRD_CSRF_SECRET or PORTAL_SESSION_SECRET is required in production');
+    }
     const tokenWindowMinutes = Math.max(1, Number(
         options.tokenWindowMinutes ||
         process.env.EARLYBIRD_CSRF_WINDOW_MINUTES ||

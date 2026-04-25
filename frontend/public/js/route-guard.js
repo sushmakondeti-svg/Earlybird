@@ -70,17 +70,17 @@
             return CACHE.role;
         }
 
+        const hasToken = Boolean(window.API && window.API.token);
         const stored = readRoleFromStorage();
-        if (!opts.force && stored) {
-            CACHE.role = stored;
-            CACHE.fetchedAt = now;
-            return stored;
-        }
-
-        const detected = await detectRoleFromApi();
+        const detected = hasToken ? await detectRoleFromApi() : '';
         if (detected) {
             persistRole(detected);
             return detected;
+        }
+        if (!opts.force && stored && !hasToken) {
+            CACHE.role = stored;
+            CACHE.fetchedAt = now;
+            return stored;
         }
         return stored || '';
     }

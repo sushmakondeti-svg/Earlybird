@@ -1,4 +1,13 @@
 function createSubscriptionService({ db }) {
+    const upsertCalendarOverride = db.prepare(`
+        INSERT INTO calendar_overrides (sub_id, date, action, new_qty, reason)
+        VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT(sub_id, date) DO UPDATE SET
+            action = excluded.action,
+            new_qty = excluded.new_qty,
+            reason = excluded.reason
+    `);
+
     function formatLocalDate(date) {
         if (!(date instanceof Date) || !Number.isFinite(date.getTime())) return '';
         return [
@@ -159,11 +168,7 @@ function createSubscriptionService({ db }) {
             err.statusCode = 400;
             throw err;
         }
-        db.prepare('DELETE FROM calendar_overrides WHERE sub_id = ? AND date = ?').run(subPk, String(date));
-        db.prepare(`
-            INSERT INTO calendar_overrides (sub_id, date, action, new_qty, reason)
-            VALUES (?, ?, ?, ?, ?)
-        `).run(
+        upsertCalendarOverride.run(
             subPk,
             String(date),
             String(action || 'QTY_CHANGE').toUpperCase(),
@@ -193,14 +198,8 @@ function createSubscriptionService({ db }) {
         }
 
         const upsertRange = db.transaction((allDates) => {
-            const del = db.prepare('DELETE FROM calendar_overrides WHERE sub_id = ? AND date = ?');
-            const ins = db.prepare(`
-                INSERT INTO calendar_overrides (sub_id, date, action, new_qty, reason)
-                VALUES (?, ?, 'PAUSE', NULL, ?)
-            `);
             allDates.forEach(day => {
-                del.run(subPk, day);
-                ins.run(subPk, day, reason || null);
+                upsertCalendarOverride.run(subPk, day, 'PAUSE', null, reason || null);
             });
         });
         upsertRange(dates);
@@ -220,11 +219,7 @@ function createSubscriptionService({ db }) {
             throw err;
         }
 
-        db.prepare('DELETE FROM calendar_overrides WHERE sub_id = ? AND date = ?').run(subPk, String(date));
-        db.prepare(`
-            INSERT INTO calendar_overrides (sub_id, date, action, new_qty, reason)
-            VALUES (?, ?, 'QTY_CHANGE', ?, ?)
-        `).run(subPk, String(date), numericQty, reason || null);
+        upsertCalendarOverride.run(subPk, String(date), 'QTY_CHANGE', numericQty, reason || null);
         return { success: true };
     }
 
@@ -294,11 +289,7 @@ function createSubscriptionService({ db }) {
             err.statusCode = 400;
             throw err;
         }
-        db.prepare('DELETE FROM calendar_overrides WHERE sub_id = ? AND date = ?').run(subPk, String(date));
-        db.prepare(`
-            INSERT INTO calendar_overrides (sub_id, date, action, new_qty, reason)
-            VALUES (?, ?, 'SKIP', 0, ?)
-        `).run(subPk, date, String(reason || 'Skipped'));
+        upsertCalendarOverride.run(subPk, String(date), 'SKIP', 0, String(reason || 'Skipped'));
 
         return {
             success: true,
@@ -319,18 +310,16 @@ function createSubscriptionService({ db }) {
             for (const u of items) {
                 const date = String(u.date || '');
                 if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
-                db.prepare('DELETE FROM calendar_overrides WHERE sub_id = ? AND date = ?').run(subPk, date);
                 if (u.action && String(u.action).toUpperCase() !== 'NONE') {
-                    db.prepare(`
-                        INSERT INTO calendar_overrides (sub_id, date, action, new_qty, reason)
-                        VALUES (?, ?, ?, ?, ?)
-                    `).run(
+                    upsertCalendarOverride.run(
                         subPk,
                         date,
                         String(u.action).toUpperCase(),
                         u.qty === undefined ? null : Number(u.qty),
                         u.reason ? String(u.reason) : null
                     );
+                } else {
+                    db.prepare('DELETE FROM calendar_overrides WHERE sub_id = ? AND date = ?').run(subPk, date);
                 }
             }
         });

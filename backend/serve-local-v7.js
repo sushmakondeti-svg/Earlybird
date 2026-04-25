@@ -44,7 +44,7 @@ const { sendError } = require('./services/error-normalizer');
 const { resolveCorsAllowlist } = require('./services/cors-allowlist');
 const { createPortalSessionService } = require('./services/portal-session-service');
 const { getQrConfig, saveQrConfig, ensureCustomerQrProfileByExternalId, buildPaymentReference } = require('./services/customer-qr-service');
-const { parseJwt, hydrateUserFromPayload, isDeliveryRole } = require('./services/auth-runtime-utils');
+const { parseJwt, hydrateUserFromPayload, normalizeRole, isDeliveryRole } = require('./services/auth-runtime-utils');
 const { createTenantContextService } = require('./services/tenant-context-service');
 const { createOutboxService } = require('./services/outbox-service');
 const { createLedgerService } = require('./services/ledger-service');
@@ -242,7 +242,10 @@ function isLocalhostRequest(req) {
 }
 
 function allowInsecureDevJwtForRequest(req) {
-    return process.env.ALLOW_INSECURE_DEV_JWT === '1' || isLocalhostRequest(req);
+    const env = String(process.env.NODE_ENV || '').toLowerCase();
+    return env !== 'production'
+        && process.env.ALLOW_INSECURE_DEV_JWT === '1'
+        && isLocalhostRequest(req);
 }
 
 // Middleware: Authenticate
@@ -271,9 +274,11 @@ async function authenticate(req, res, next) {
             req.authMeta.mode = 'dev_insecure_jwt';
         }
 
-        const user = await hydrateUserFromPayload(payload, db);
+        const user = await hydrateUserFromPayload(payload, db, {
+            trustTokenRole: req.authMeta.mode === 'firebase_verified'
+        });
         if (user) {
-            if (allowInsecureDevJwt && isLocalhostRequest(req) && String(user.role || '').toUpperCase() === 'DEVELOPER') {
+            if (allowInsecureDevJwt && isLocalhostRequest(req) && normalizeRole(payload?.role) === 'DEVELOPER') {
                 user.displayRole = 'DEVELOPER';
                 user.developerModules = Array.isArray(payload?.developerModules)
                     ? payload.developerModules.map((item) => String(item || '').trim().toLowerCase()).filter(Boolean)
@@ -295,6 +300,92 @@ async function authenticate(req, res, next) {
 app.use(authenticate); // Apply globally
 app.use(rateLimitMiddleware);
 
+const PUBLIC_API_RULES = [
+    { method: 'GET', pathRegex: /^\/api\/health$/ },
+    { method: 'GET', pathRegex: /^\/api\/system\/health$/ },
+    { method: 'GET', pathRegex: /^\/api\/auth\/session$/ },
+    { method: 'GET', pathRegex: /^\/api\/branding$/ },
+    { method: 'GET', pathRegex: /^\/api\/qr\/image$/ },
+    { method: 'POST', pathRegex: /^\/api\/portal\/login$/ },
+    { method: 'POST', pathRegex: /^\/api\/webhooks\/payments$/ }
+];
+
+function isPublicApiRequest(req) {
+    const method = String(req.method || '').toUpperCase();
+    const pathname = String(req.path || '');
+    return PUBLIC_API_RULES.some((rule) => {
+        if (rule.method !== method) return false;
+        return rule.pathRegex.test(pathname);
+    });
+}
+
+function requireApiAuthentication(req, res, next) {
+    if (!String(req.path || '').startsWith('/api/')) return next();
+    if (isPublicApiRequest(req)) return next();
+    if (!req.user || !req.user.email || normalizeRole(req.user.role) === 'GUEST') {
+        return res.status(401).json({
+            error: 'Authentication required',
+            code: 'AUTH_REQUIRED'
+        });
+    }
+    return next();
+}
+
+const API_ROLE_POLICIES = [
+    { pathRegex: /^\/api\/auth\/(csrf-token|check-role|check-permission|check-area)$/, roles: ['ADMIN', 'MARKETING', 'DELIVERY', 'DELIVERY_BOY', 'CUSTOMER', 'SUPPLIER', 'KIRANA'] },
+    { pathRegex: /^\/api\/admin\//, roles: ['ADMIN'] },
+    { pathRegex: /^\/api\/backup(\/|$)/, roles: ['ADMIN'] },
+    { pathRegex: /^\/api\/config(\/|$)/, roles: ['ADMIN'] },
+    { pathRegex: /^\/api\/users\/(me|role)$/, roles: ['ADMIN', 'MARKETING', 'DELIVERY', 'DELIVERY_BOY', 'CUSTOMER', 'SUPPLIER', 'KIRANA'] },
+    { pathRegex: /^\/api\/users(\/|$)/, roles: ['ADMIN'] },
+    { pathRegex: /^\/api\/import-export(\/|$)/, roles: ['ADMIN'] },
+    { pathRegex: /^\/api\/smart-import(\/|$)/, roles: ['ADMIN', 'MARKETING'] },
+    { pathRegex: /^\/api\/reconciliation(\/|$)/, roles: ['ADMIN', 'MARKETING'] },
+    { pathRegex: /^\/api\/analytics(\/|$)/, roles: ['ADMIN', 'MARKETING'] },
+    { pathRegex: /^\/api\/alerts(\/|$)/, roles: ['ADMIN', 'MARKETING'] },
+    { pathRegex: /^\/api\/whatsapp(\/|$)/, roles: ['ADMIN', 'MARKETING'] },
+    { pathRegex: /^\/api\/billing(\/|$)/, roles: ['ADMIN', 'MARKETING'] },
+    { pathRegex: /^\/api\/payments(\/|$)/, roles: ['ADMIN', 'MARKETING'] },
+    { pathRegex: /^\/api\/marketing(\/|$)/, roles: ['ADMIN', 'MARKETING', 'CUSTOMER', 'DELIVERY', 'DELIVERY_BOY'] },
+    { pathRegex: /^\/api\/requests(\/|$)/, roles: ['ADMIN', 'MARKETING', 'DELIVERY', 'DELIVERY_BOY'] },
+    { pathRegex: /^\/api\/ops-chat(\/|$)/, roles: ['ADMIN', 'MARKETING', 'DELIVERY', 'DELIVERY_BOY'] },
+    { pathRegex: /^\/api\/mastersheet(\/|$)/, roles: ['ADMIN', 'MARKETING'] },
+    { pathRegex: /^\/api\/delivery(\/|$)/, roles: ['ADMIN', 'MARKETING', 'DELIVERY', 'DELIVERY_BOY'] },
+    { pathRegex: /^\/api\/deliveries(\/|$)/, roles: ['ADMIN', 'MARKETING', 'DELIVERY', 'DELIVERY_BOY'] },
+    { pathRegex: /^\/api\/routes(\/|$)/, roles: ['ADMIN', 'MARKETING', 'DELIVERY', 'DELIVERY_BOY'] },
+    { pathRegex: /^\/api\/tracking(\/|$)/, roles: ['ADMIN', 'MARKETING', 'DELIVERY', 'DELIVERY_BOY'] },
+    { pathRegex: /^\/api\/subscriptions\/calendar\//, roles: ['ADMIN', 'MARKETING', 'DELIVERY', 'DELIVERY_BOY', 'CUSTOMER'] },
+    { pathRegex: /^\/api\/subscriptions(\/|$)/, roles: ['ADMIN', 'MARKETING'] },
+    { pathRegex: /^\/api\/customers\/mine$/, roles: ['ADMIN', 'MARKETING', 'DELIVERY', 'DELIVERY_BOY', 'CUSTOMER'] },
+    { pathRegex: /^\/api\/customers\/[^/]+\/(location|preferences|ledger)$/, roles: ['ADMIN', 'MARKETING', 'DELIVERY', 'DELIVERY_BOY', 'CUSTOMER'] },
+    { pathRegex: /^\/api\/customers(\/|$)/, roles: ['ADMIN', 'MARKETING', 'DELIVERY', 'DELIVERY_BOY'] },
+    { pathRegex: /^\/api\/products(\/|$)/, roles: ['ADMIN', 'MARKETING', 'DELIVERY', 'DELIVERY_BOY', 'SUPPLIER', 'KIRANA'] },
+    { pathRegex: /^\/api\/areas(\/|$)/, roles: ['ADMIN', 'MARKETING', 'DELIVERY', 'DELIVERY_BOY'] },
+    { pathRegex: /^\/api\/subareas(\/|$)/, roles: ['ADMIN', 'MARKETING', 'DELIVERY', 'DELIVERY_BOY'] },
+    { pathRegex: /^\/api\/suppliers(\/|$)/, roles: ['ADMIN', 'SUPPLIER', 'KIRANA'] },
+    { pathRegex: /^\/api\/kirana(\/|$)/, roles: ['ADMIN', 'KIRANA', 'SUPPLIER'] },
+    { pathRegex: /^\/api\/qr\/config$/, roles: ['ADMIN', 'MARKETING'] },
+    { pathRegex: /^\/api\/qr\/customer\//, roles: ['ADMIN', 'MARKETING', 'DELIVERY', 'DELIVERY_BOY', 'CUSTOMER'] }
+];
+
+function requireApiRolePolicy(req, res, next) {
+    if (!String(req.path || '').startsWith('/api/')) return next();
+    if (isPublicApiRequest(req)) return next();
+
+    const policy = API_ROLE_POLICIES.find((candidate) => candidate.pathRegex.test(String(req.path || '')));
+    if (!policy) return next();
+
+    const role = normalizeRole(req.user?.role);
+    const allowed = new Set(policy.roles.map(normalizeRole));
+    if (!allowed.has(role)) {
+        return res.status(403).json({
+            error: `Unauthorized: roles allowed = ${Array.from(allowed).join(', ')}`,
+            code: 'ROLE_NOT_ALLOWED'
+        });
+    }
+    return next();
+}
+
 const responseCacheService = createResponseCacheService({
     enabled: process.env.ENABLE_API_RESPONSE_CACHE !== '0',
     defaultTtlMs: Number(process.env.EARLYBIRD_API_CACHE_TTL_MS || 15000),
@@ -315,11 +406,13 @@ const responseCacheService = createResponseCacheService({
     ]
 });
 app.use(responseCacheService.invalidateOnMutationMiddleware);
+app.use(requireApiAuthentication);
+app.use(requireApiRolePolicy);
 app.use(responseCacheService.readMiddleware);
 
 // Middleware: Require Admin
 const requireAdmin = (req, res, next) => {
-    const role = String(req.user?.role || '').trim().toUpperCase().replace(/[\\s-]+/g, '_');
+    const role = normalizeRole(req.user?.role);
     if (!req.user || role !== 'ADMIN') {
         return res.status(403).json({ error: 'Unauthorized: Admin access required' });
     }
@@ -334,8 +427,8 @@ const requireAuth = (req, res, next) => {
 };
 
 const requireRoles = (roles) => (req, res, next) => {
-    const role = String(req.user?.role || '').trim().toUpperCase().replace(/[\\s-]+/g, '_');
-    const allowed = new Set((roles || []).map(r => String(r).trim().toUpperCase().replace(/[\\s-]+/g, '_')));
+    const role = normalizeRole(req.user?.role);
+    const allowed = new Set((roles || []).map(normalizeRole));
     if (!allowed.has(role)) {
         return res.status(403).json({ error: `Unauthorized: roles allowed = ${Array.from(allowed).join(', ')}` });
     }
@@ -534,9 +627,10 @@ app.get('/api/auth/user-map', requireAdmin, async (req, res) => {
 });
 
 app.post('/api/auth/check-role', requireAuth, (req, res) => {
-    const { role } = req.body;
+    const role = normalizeRole(req.body?.role);
     if (!req.user) return res.json({ allowed: false });
-    const allowed = req.user.role === 'ADMIN' || req.user.role === role;
+    const userRole = normalizeRole(req.user.role);
+    const allowed = userRole === 'ADMIN' || (!!role && userRole === role);
     res.json({ allowed });
 });
 
@@ -2316,7 +2410,9 @@ const generateMonthlyBillsForMonth = billingService.generateMonthlyBillsForMonth
 
 app.post('/api/billing/generate', requireAdmin, async (req, res) => {
     try {
-        const result = await generateMonthlyBillsForMonth(req.body?.month);
+        const result = await generateMonthlyBillsForMonth(req.body?.month, {
+            reconcileMissingCustomers: req.body?.reconcileMissingCustomers === true
+        });
         res.json(result);
     } catch (e) {
         sendError(res, e);
@@ -3511,7 +3607,7 @@ app.get('/api/mastersheet/export', requireAdmin, async (req, res) => {
 // AUTH: requirePermission check
 app.post('/api/auth/check-permission', requireAuth, (req, res) => {
     const permission = String(req.body?.permission || '').trim().toUpperCase();
-    const role = String(req.user?.role || 'GUEST').toUpperCase();
+    const role = normalizeRole(req.user?.role || 'GUEST');
     const PERMS = { ADMIN: ['*'], MARKETING: ['CUSTOMER_VIEW', 'CUSTOMER_EDIT', 'SUBSCRIPTION_MANAGE', 'PAYMENT_VIEW'], DELIVERY: ['DELIVERY_VIEW', 'DELIVERY_UPDATE'], SUPPLIER: ['SUPPLIER_VIEW'], CUSTOMER: ['SELF_VIEW'] };
     const perms = PERMS[role] || [];
     res.json({ allowed: !!permission && (perms.includes('*') || perms.includes(permission)), role, permission });

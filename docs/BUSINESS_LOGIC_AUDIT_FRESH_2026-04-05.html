@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EarlyBird Business Logic Audit</title>
+  <style>
+    :root {
+      --bg: #f7f2e8;
+      --panel: #fffdf9;
+      --ink: #1f2933;
+      --muted: #5f6b76;
+      --line: #d8cdbd;
+      --critical: #9f1239;
+      --high: #b45309;
+      --medium: #475569;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(circle at top left, rgba(180, 83, 9, 0.08), transparent 26%),
+        linear-gradient(180deg, #faf7f0 0%, var(--bg) 100%);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    main { max-width: 1080px; margin: 0 auto; padding: 40px 20px 72px; }
+    .hero, .section, .finding {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 16px 34px rgba(60, 42, 20, 0.06);
+    }
+    .hero, .section { padding: 24px; }
+    .section { margin-top: 20px; }
+    .finding { padding: 18px; margin-top: 16px; border-left: 6px solid var(--high); }
+    .finding.medium { border-left-color: var(--medium); }
+    h1, h2, h3 { margin: 0 0 12px; line-height: 1.2; }
+    h1 { font-size: 2.1rem; color: #5b2c06; }
+    h2 { font-size: 1.3rem; }
+    h3 { font-size: 1.06rem; }
+    .meta { color: var(--muted); margin: 6px 0; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: white;
+      background: var(--high);
+      margin-bottom: 10px;
+    }
+    .badge.medium { background: var(--medium); }
+    code, pre { font-family: Consolas, "Courier New", monospace; font-size: 0.92rem; }
+    pre {
+      background: #201a17;
+      color: #f8efe7;
+      padding: 14px;
+      border-radius: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+    ul, ol { margin: 10px 0 0 20px; }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <h1>EarlyBird Business Logic Audit</h1>
+      <p class="meta">Date: 2026-04-05</p>
+      <p class="meta">Scope: current business flows in <code>backend/services/*</code>, <code>backend/routes/*</code>, and <code>backend/serve-local-v7.js</code>.</p>
+    </section>
+
+    <section class="section">
+      <h2>1. Business Logic Summary</h2>
+      <p>The system manages subscriptions, delivery generation and execution, monthly billing, payment allocation, request approvals, and portal or self-service finance operations.</p>
+      <p>The main risks still present are around financial period integrity, exactly-once approval behavior, and workflow state credibility for customer payment intents and reconciliation outputs.</p>
+    </section>
+
+    <section class="section">
+      <h2>2. Findings Ordered by Severity</h2>
+
+      <article class="finding">
+        <span class="badge">High</span>
+        <h3>Payment deletion can rewrite older locked months without checking them</h3>
+        <p><strong>Where:</strong> <code>backend/services/billing-service.js</code>, <code>deletePaymentById</code></p>
+        <p><strong>Problem:</strong> lock checks only cover months on or after the payment date, but oldest-due-first allocation means deleting a later payment can still rewrite older overdue bills.</p>
+        <p><strong>Why it is wrong:</strong> closed finance periods can still be mutated indirectly.</p>
+        <p><strong>Example failure case:</strong> an April payment settled March dues; deleting it rebuilds March even though March is locked.</p>
+        <p><strong>Fix:</strong> check every affected customer bill month before deleting and rebuilding.</p>
+      </article>
+
+      <article class="finding">
+        <span class="badge">High</span>
+        <h3>Request approval applies business side effects before it wins the state transition</h3>
+        <p><strong>Where:</strong> <code>backend/routes/requests-routes.js</code>, <code>/api/requests/:id/approve</code></p>
+        <p><strong>Problem:</strong> the code executes the underlying business action before atomically claiming the request.</p>
+        <p><strong>Why it is wrong:</strong> concurrent approvers can duplicate onboarding, orders, or subscription mutations even if only one final status update succeeds.</p>
+        <p><strong>Example failure case:</strong> two admins approve the same add-product request and both side effects execute.</p>
+        <p><strong>Fix:</strong> move to claim-first processing using a transient <code>PROCESSING</code> or equivalent compare-and-swap flow.</p>
+      </article>
+
+      <article class="finding">
+        <span class="badge">High</span>
+        <h3>Payment intent status can be rewritten arbitrarily without scope or transition checks</h3>
+        <p><strong>Where:</strong> <code>backend/routes/customer-self-service-routes.js</code>, <code>/api/customer/self-service/payment-intents/:intentId/status</code></p>
+        <p><strong>Problem:</strong> broad roles can mutate any intent by ID to arbitrary statuses without a required linked payment.</p>
+        <p><strong>Why it is wrong:</strong> finance workflow state can diverge from actual payment records and is vulnerable to unauthorized operational edits.</p>
+        <p><strong>Example failure case:</strong> a delivery user marks another customer’s intent as <code>RECORDED</code> with a fake payment reference.</p>
+        <p><strong>Fix:</strong> add actor scope checks, allowed status transitions, and payment linkage requirements for finance-confirming states.</p>
+      </article>
+
+      <article class="finding medium">
+        <span class="badge medium">Medium</span>
+        <h3>Reconciliation converts zero-charge bills into <code>PAID</code> rather than a neutral terminal state</h3>
+        <p><strong>Where:</strong> <code>backend/services/billing-service.js</code>, <code>generateMonthlyBillsForMonth</code>, <code>reconcileMissingCustomers</code> branch</p>
+        <p><strong>Problem:</strong> when reconciliation zeros a bill, status is derived through normal bill settlement logic and becomes <code>PAID</code>.</p>
+        <p><strong>Why it is wrong:</strong> zeroed or voided bills are not the same as collected revenue, and reporting can become misleading.</p>
+        <p><strong>Example failure case:</strong> a bad generated bill is later reconciled to zero and finance reports it as paid instead of voided.</p>
+        <p><strong>Fix:</strong> use an explicit neutral status such as <code>RECONCILED_ZERO</code> or <code>VOID</code>.</p>
+      </article>
+    </section>
+
+    <section class="section">
+      <h2>3. Unknowns / Assumptions</h2>
+      <ul>
+        <li>Deleting a payment is assumed to be prohibited if any affected month is locked.</li>
+        <li>Approval is assumed to be exactly-once at the business level, not merely “first status update wins.”</li>
+        <li>Payment intents are assumed to be finance workflow objects and not free-form operational notes.</li>
+        <li>A neutral status for zeroed bills is assumed to be preferable to reusing <code>PAID</code>.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>4. Recommended Fix Priority Order</h2>
+      <ol>
+        <li>Fix payment deletion lock coverage across all affected bill months.</li>
+        <li>Make request approval claim the request before side effects execute.</li>
+        <li>Lock down payment-intent status transitions and actor scope.</li>
+        <li>Replace reconciliation-to-<code>PAID</code> with an explicit neutral status.</li>
+      </ol>
+    </section>
+  </main>
+</body>
+</html>

@@ -177,9 +177,15 @@ function registerCustomerSelfServiceRoutes({
                 days.push(d.toISOString().slice(0, 10));
             }
             const tx = db.transaction(() => {
-                const del = db.prepare('DELETE FROM calendar_overrides WHERE sub_id = ? AND date = ?');
-                const ins = db.prepare(`INSERT INTO calendar_overrides (sub_id, date, action, new_qty, reason) VALUES (?, ?, 'PAUSE', NULL, ?)`);
-                days.forEach((date) => { del.run(sub.subPk, date); ins.run(sub.subPk, date, reason); });
+                const upsert = db.prepare(`
+                    INSERT INTO calendar_overrides (sub_id, date, action, new_qty, reason)
+                    VALUES (?, ?, 'PAUSE', NULL, ?)
+                    ON CONFLICT(sub_id, date) DO UPDATE SET
+                        action = excluded.action,
+                        new_qty = excluded.new_qty,
+                        reason = excluded.reason
+                `);
+                days.forEach((date) => { upsert.run(sub.subPk, date, reason); });
                 db.prepare('UPDATE subscriptions SET status = ? WHERE id = ?').run('PAUSED', sub.subPk);
             });
             tx();
@@ -207,8 +213,14 @@ function registerCustomerSelfServiceRoutes({
             const date = String(req.body?.date || '');
             if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ error: 'date must be YYYY-MM-DD' });
             const reason = String(req.body?.reason || 'Skipped by customer');
-            db.prepare('DELETE FROM calendar_overrides WHERE sub_id = ? AND date = ?').run(sub.subPk, date);
-            db.prepare(`INSERT INTO calendar_overrides (sub_id, date, action, new_qty, reason) VALUES (?, ?, 'SKIP', 0, ?)`).run(sub.subPk, date, reason);
+            db.prepare(`
+                INSERT INTO calendar_overrides (sub_id, date, action, new_qty, reason)
+                VALUES (?, ?, 'SKIP', 0, ?)
+                ON CONFLICT(sub_id, date) DO UPDATE SET
+                    action = excluded.action,
+                    new_qty = excluded.new_qty,
+                    reason = excluded.reason
+            `).run(sub.subPk, date, reason);
             notify(sub.customerPk, req, 'SUBSCRIPTION_SKIP_DAY', 'Delivery skipped', `Skipped on ${date}`, { subId: sub.subId, date });
             res.json({ success: true, subId: sub.subId, date, action: 'SKIP' });
         } catch (e) { res.status(500).json({ error: e.message }); }

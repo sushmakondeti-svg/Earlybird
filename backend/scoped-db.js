@@ -802,16 +802,14 @@ class ScopedDb {
         const sub = this.getScopedSubscriptionBySubId(subId);
         if (!sub) throw new Error('Subscription not found or access denied');
 
-        // Check if override already exists
-        const existing = db.prepare('SELECT id FROM calendar_overrides WHERE sub_id = ? AND date = ?').get(sub.id, date);
-
-        if (existing) {
-            db.prepare('UPDATE calendar_overrides SET action = ?, new_qty = ?, reason = ? WHERE id = ?')
-                .run(action, qty, reason, existing.id);
-        } else {
-            db.prepare('INSERT INTO calendar_overrides (sub_id, date, action, new_qty, reason) VALUES (?, ?, ?, ?, ?)')
-                .run(sub.id, date, action, qty, reason);
-        }
+        db.prepare(`
+            INSERT INTO calendar_overrides (sub_id, date, action, new_qty, reason)
+            VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(sub_id, date) DO UPDATE SET
+                action = excluded.action,
+                new_qty = excluded.new_qty,
+                reason = excluded.reason
+        `).run(sub.id, date, action, qty, reason);
         return { success: true };
     }
 

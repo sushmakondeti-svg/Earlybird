@@ -71,7 +71,9 @@ function registerBillingRoutes({
 
     app.post('/api/billing/generate', requireAdmin, async (req, res) => {
         try {
-            const result = await generateMonthlyBillsForMonth(req.body?.month);
+            const result = await generateMonthlyBillsForMonth(req.body?.month, {
+                reconcileMissingCustomers: req.body?.reconcileMissingCustomers === true
+            });
             res.json(result);
         } catch (e) {
             sendError(res, e);

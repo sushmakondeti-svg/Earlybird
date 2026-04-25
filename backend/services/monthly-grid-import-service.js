@@ -687,6 +687,10 @@ async function importMonthlyGridData(rows, deps) {
                         await db.runAsync(`
                             INSERT INTO calendar_overrides (sub_id, date, action, new_qty, reason)
                             VALUES (?, ?, ?, ?, ?)
+                            ON CONFLICT(sub_id, date) DO UPDATE SET
+                                action = excluded.action,
+                                new_qty = excluded.new_qty,
+                                reason = excluded.reason
                         `, [subscription.id, dateStr, action, action === 'SKIP' ? 0 : null, 'MONTHLY_GRID_IMPORT'], tx);
                         rowOverrideCount++;
                         continue;
@@ -697,6 +701,10 @@ async function importMonthlyGridData(rows, deps) {
                     await db.runAsync(`
                         INSERT INTO calendar_overrides (sub_id, date, action, new_qty, reason)
                         VALUES (?, ?, ?, ?, ?)
+                        ON CONFLICT(sub_id, date) DO UPDATE SET
+                            action = excluded.action,
+                            new_qty = excluded.new_qty,
+                            reason = excluded.reason
                     `, [subscription.id, dateStr, action, action === 'SKIP' ? 0 : qty, 'MONTHLY_GRID_IMPORT'], tx);
                     rowOverrideCount++;
                 }

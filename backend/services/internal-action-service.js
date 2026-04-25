@@ -520,8 +520,14 @@ function createInternalActionService({
 
         if (intent === 'STOP') {
             const stopDate = compactText(action.startDate) || today;
-            await db.runAsync('DELETE FROM calendar_overrides WHERE sub_id = ? AND date = ?', [subscription.subPk, stopDate]);
-            await db.runAsync('INSERT INTO calendar_overrides (sub_id, date, action, new_qty, reason) VALUES (?, ?, ?, NULL, ?)', [subscription.subPk, stopDate, 'STOP', reason]);
+            await db.runAsync(`
+                INSERT INTO calendar_overrides (sub_id, date, action, new_qty, reason)
+                VALUES (?, ?, ?, NULL, ?)
+                ON CONFLICT(sub_id, date) DO UPDATE SET
+                    action = excluded.action,
+                    new_qty = excluded.new_qty,
+                    reason = excluded.reason
+            `, [subscription.subPk, stopDate, 'STOP', reason]);
             if (stopDate <= today) {
                 await changeSubscriptionStatus(scopedDb, subscription.subId, subscription.subPk, 'STOPPED', reason);
             }

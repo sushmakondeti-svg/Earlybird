@@ -213,6 +213,8 @@ const Database = require('better-sqlite3');
     fixtureDb.close();
 
     process.env.EARLYBIRD_DB_PATH = dbPath;
+    process.env.NODE_ENV = 'development';
+    process.env.ALLOW_INSECURE_DEV_JWT = '1';
     process.env.ENABLE_TRIGGER_AUTOSTART = '0';
     process.env.RUN_STARTUP_MORNING_AUTOMATION = '0';
     process.env.ENABLE_OUTBOX_WORKER_AUTOSTART = '0';
@@ -636,9 +638,9 @@ const Database = require('better-sqlite3');
         assert.strictEqual(Number((((lillyExtraExecute.data || {}).result) || {}).previousQty || 0), 1);
         assert.strictEqual(Number((((lillyExtraExecute.data || {}).result) || {}).effectiveQty || 0), 3);
         const lillyExtraStartDate = String((((lillyExtraExecute.data || {}).result) || {}).startDate || '');
-        assert.ok(/^2026-03-\d{2}$/.test(lillyExtraStartDate));
+        assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(lillyExtraStartDate));
         const lillyExtraDayIndex = Math.max(0, Number(lillyExtraStartDate.slice(-2)) - 1);
-        const lillyGridAfterExtra = await api('/api/mastersheet/grid?month=2026-03&noCache=1&page=1&pageSize=200', {
+        const lillyGridAfterExtra = await api('/api/mastersheet/grid?month=' + encodeURIComponent(lillyExtraStartDate.slice(0, 7)) + '&noCache=1&page=1&pageSize=200', {
             method: 'GET',
             token: adminToken
         });

@@ -1164,6 +1164,13 @@ function initDb() {
         CREATE INDEX IF NOT EXISTS idx_deliveries_status_date ON deliveries(status, date);
         CREATE INDEX IF NOT EXISTS idx_deliveries_sub ON deliveries(sub_id);
         CREATE INDEX IF NOT EXISTS idx_overrides_date ON calendar_overrides(date);
+        DELETE FROM calendar_overrides
+        WHERE id NOT IN (
+            SELECT MAX(id)
+            FROM calendar_overrides
+            GROUP BY sub_id, date
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS ux_calendar_overrides_sub_date ON calendar_overrides(sub_id, date);
         CREATE INDEX IF NOT EXISTS idx_payments_customer_date ON payments(customer_id, date);
         CREATE INDEX IF NOT EXISTS idx_bills_customer_month ON bills(customer_id, month);
         CREATE INDEX IF NOT EXISTS idx_bills_month_status ON bills(month, status);

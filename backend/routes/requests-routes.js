@@ -740,28 +740,61 @@ function registerRequestsRoutes({
         try {
             const requestId = String(req.params.id);
             const note = req.body?.adminNote || req.body?.note || '';
-            const pendingRequest = await db.getAsync(`
-                SELECT r.*, c.customer_id as "externalCustomerId"
-                FROM requests r
-                LEFT JOIN customers c ON r.customer_id = c.id
-                WHERE (r.request_id = ? OR CAST(r.id AS TEXT) = ?)
-                  AND r.status = 'PENDING'
+            const claimForApproval = (table) => db.runAsync(`
+                UPDATE ${table}
+                SET status = 'PROCESSING',
+                    reviewed_by = ?,
+                    reviewed_at = CURRENT_TIMESTAMP,
+                    note = COALESCE(NULLIF(?, ''), note),
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE (request_id = ? OR CAST(id AS TEXT) = ?)
+                  AND UPPER(COALESCE(status, '')) = 'PENDING'
+            `, [req.user.email, note, requestId, requestId]);
+            const loadClaimed = (table) => db.getAsync(`
+                SELECT t.*, c.customer_id as "externalCustomerId"
+                FROM ${table} t
+                LEFT JOIN customers c ON t.customer_id = c.id
+                WHERE (t.request_id = ? OR CAST(t.id AS TEXT) = ?)
+                  AND UPPER(COALESCE(t.status, '')) = 'PROCESSING'
                 LIMIT 1
             `, [requestId, requestId]);
-            const pendingChangeRequest = pendingRequest ? null : await db.getAsync(`
-                SELECT cr.*, c.customer_id as "externalCustomerId"
-                FROM change_requests cr
-                LEFT JOIN customers c ON cr.customer_id = c.id
-                WHERE (cr.request_id = ? OR CAST(cr.id AS TEXT) = ?)
-                  AND cr.status = 'PENDING'
-                LIMIT 1
-            `, [requestId, requestId]);
+            const finalizeApproval = (table) => db.runAsync(`
+                UPDATE ${table}
+                SET status = 'APPROVED',
+                    note = COALESCE(NULLIF(?, ''), note),
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE (request_id = ? OR CAST(id AS TEXT) = ?)
+                  AND UPPER(COALESCE(status, '')) = 'PROCESSING'
+            `, [note, requestId, requestId]);
+            const markApprovalFailed = (table, errorMessage) => db.runAsync(`
+                UPDATE ${table}
+                SET status = 'FAILED',
+                    note = ?,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE (request_id = ? OR CAST(id AS TEXT) = ?)
+                  AND UPPER(COALESCE(status, '')) = 'PROCESSING'
+            `, [String(errorMessage || 'Approval failed'), requestId, requestId]);
 
-            if (pendingRequest) {
-                const pendingType = String(pendingRequest.type || '').trim().toUpperCase();
-                if (pendingType === 'PAYMENT_UPDATE') {
+            let source = 'requests';
+            let claimInfo = await claimForApproval('requests');
+            if (!claimInfo.changes) {
+                claimInfo = await claimForApproval('change_requests');
+                source = 'change_requests';
+            }
+            if (!claimInfo.changes) {
+                return res.status(409).json({ error: 'Request not found, already processed, or currently being processed' });
+            }
+
+            const claimedRequest = await loadClaimed(source);
+            if (!claimedRequest) {
+                return res.status(409).json({ error: 'Request could not be loaded after approval claim' });
+            }
+
+            try {
+                const pendingType = String(claimedRequest.type || '').trim().toUpperCase();
+                if (source === 'requests' && pendingType === 'PAYMENT_UPDATE') {
                     try {
-                        const paymentAction = extractPaymentActionDetails(pendingRequest.details);
+                        const paymentAction = extractPaymentActionDetails(claimedRequest.details);
                         if (paymentAction.amount > 0 && paymentAction.customerId) {
                             await billingService.recordPaymentAndAllocate({
                                 scopedDb: req.db,
@@ -781,44 +814,28 @@ function registerRequestsRoutes({
                         console.warn(`[Requests] Auto-record for payment request ${requestId} skipped/failed:`, recordErr.message);
                     }
                 }
-                if (pendingType === 'CUSTOMER_UPDATE') {
-                    await applyCustomerUpdateRequest(pendingRequest);
+                if (source === 'requests' && pendingType === 'CUSTOMER_UPDATE') {
+                    await applyCustomerUpdateRequest(claimedRequest);
                 }
-                if (pendingType === 'ONBOARD_CUSTOMER' || pendingType === 'TRIAL_ONBOARD') {
-                    await applyOnboardingRequest(req, pendingRequest);
+                if (source === 'requests' && (pendingType === 'ONBOARD_CUSTOMER' || pendingType === 'TRIAL_ONBOARD')) {
+                    await applyOnboardingRequest(req, claimedRequest);
                 }
-                if (['ORDER_CREATE', 'ORDER_UPDATE'].includes(pendingType)) {
-                    await applyOrderActionRequest(req, pendingRequest, pendingType);
+                if (source === 'requests' && ['ORDER_CREATE', 'ORDER_UPDATE'].includes(pendingType)) {
+                    await applyOrderActionRequest(req, claimedRequest, pendingType);
                 }
                 if (['PAUSE', 'START', 'STOP', 'SKIP_DAY', 'QTY_CHANGE', 'DAY_BY_DAY', 'ADD_PRODUCT', 'DELETE_SUBSCRIPTION', 'RESTORE_SUBSCRIPTION', 'SHIFT_CHANGE', 'PRODUCT_REPLACE', 'MODE_CHANGE'].includes(pendingType)) {
-                    await applySubscriptionActionRequest(req, pendingRequest, pendingType);
+                    await applySubscriptionActionRequest(req, claimedRequest, pendingType);
                 }
-            }
-            if (pendingChangeRequest) {
-                const pendingType = String(pendingChangeRequest.type || '').trim().toUpperCase();
-                if (['PAUSE', 'START', 'STOP', 'SKIP_DAY', 'QTY_CHANGE', 'DAY_BY_DAY', 'ADD_PRODUCT', 'DELETE_SUBSCRIPTION', 'RESTORE_SUBSCRIPTION', 'SHIFT_CHANGE', 'PRODUCT_REPLACE', 'MODE_CHANGE'].includes(pendingType)) {
-                    await applySubscriptionActionRequest(req, pendingChangeRequest, pendingType);
+
+                const finalizeInfo = await finalizeApproval(source);
+                if (!finalizeInfo.changes) {
+                    await markApprovalFailed(source, 'Approval finalization failed after processing');
+                    return res.status(409).json({ error: 'Request approval finalization failed' });
                 }
+            } catch (approvalError) {
+                await markApprovalFailed(source, `Approval failed: ${String(approvalError.message || approvalError)}`);
+                throw approvalError;
             }
-
-            const applyApproval = (table) => db.runAsync(`
-                UPDATE ${table}
-                SET status = 'APPROVED',
-                    reviewed_by = ?,
-                    reviewed_at = CURRENT_TIMESTAMP,
-                    note = COALESCE(NULLIF(?, ''), note),
-                    updated_at = CURRENT_TIMESTAMP
-                WHERE (request_id = ? OR CAST(id AS TEXT) = ?)
-                  AND UPPER(COALESCE(status, '')) = 'PENDING'
-            `, [req.user.email, note, requestId, requestId]);
-
-            let info = await applyApproval('requests');
-            let source = 'requests';
-            if (!info.changes) {
-                info = await applyApproval('change_requests');
-                source = 'change_requests';
-            }
-            if (!info.changes) return res.status(404).json({ error: 'Request not found' });
 
             clearRequestCountsCache();
             res.json({ success: true, source, requestId });

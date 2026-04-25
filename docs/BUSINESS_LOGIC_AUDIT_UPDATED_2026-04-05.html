@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EarlyBird Business Logic Audit</title>
+  <style>
+    :root {
+      --bg: #f7f2e8;
+      --panel: #fffdf9;
+      --ink: #1f2933;
+      --muted: #5f6b76;
+      --line: #d8cdbd;
+      --high: #b45309;
+      --medium: #475569;
+      --good: #166534;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(circle at top left, rgba(22, 101, 52, 0.08), transparent 24%),
+        linear-gradient(180deg, #faf7f0 0%, var(--bg) 100%);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    main { max-width: 1080px; margin: 0 auto; padding: 40px 20px 72px; }
+    .hero, .section, .finding {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 16px 34px rgba(60, 42, 20, 0.06);
+    }
+    .hero, .section { padding: 24px; }
+    .section { margin-top: 20px; }
+    .finding { padding: 18px; margin-top: 16px; border-left: 6px solid var(--high); }
+    .finding.medium { border-left-color: var(--medium); }
+    h1, h2, h3 { margin: 0 0 12px; line-height: 1.2; }
+    h1 { font-size: 2.1rem; color: #20543a; }
+    h2 { font-size: 1.3rem; }
+    h3 { font-size: 1.06rem; }
+    .meta { color: var(--muted); margin: 6px 0; }
+    .resolved {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: var(--good);
+      font-weight: 600;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: white;
+      background: var(--high);
+      margin-bottom: 10px;
+    }
+    .badge.medium { background: var(--medium); }
+    code, pre { font-family: Consolas, "Courier New", monospace; font-size: 0.92rem; }
+    pre {
+      background: #201a17;
+      color: #f8efe7;
+      padding: 14px;
+      border-radius: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+    ul, ol { margin: 10px 0 0 20px; }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <h1>EarlyBird Business Logic Audit</h1>
+      <p class="meta">Date: 2026-04-05</p>
+      <p class="meta">Scope: current business flows after the payment-deletion lock fix.</p>
+      <div class="resolved">The older locked-month payment deletion issue is now fixed. The items below are the current unresolved business-logic risks.</div>
+    </section>
+
+    <section class="section">
+      <h2>1. Business Logic Summary</h2>
+      <p>The system manages recurring subscriptions, explicit delivery generation, delivery execution, monthly billing, payment application, request approvals, and portal or self-service finance flows.</p>
+      <p>The remaining business risks are concentrated in exactly-once approval behavior, payment-intent workflow integrity, and the semantics of billing reconciliation outcomes.</p>
+    </section>
+
+    <section class="section">
+      <h2>2. Findings Ordered by Severity</h2>
+
+      <article class="finding">
+        <span class="badge">High</span>
+        <h3>Request approval applies business side effects before it atomically claims the request</h3>
+        <p><strong>Where:</strong> <code>backend/routes/requests-routes.js</code>, <code>/api/requests/:id/approve</code></p>
+        <p><strong>Problem:</strong> side effects execute before the request is atomically claimed, so concurrent approvers can both run business actions.</p>
+        <p><strong>Why it is wrong:</strong> approval should be exactly-once for onboarding, orders, subscription mutations, and payment-related actions.</p>
+        <p><strong>Example failure case:</strong> two admins approve the same order-create request and two orders are created.</p>
+        <p><strong>Fix:</strong> move to claim-first processing using <code>PENDING -&gt; PROCESSING -&gt; APPROVED</code>.</p>
+      </article>
+
+      <article class="finding">
+        <span class="badge">High</span>
+        <h3>Payment intent status can be rewritten arbitrarily without scope or transition validation</h3>
+        <p><strong>Where:</strong> <code>backend/routes/customer-self-service-routes.js</code>, <code>/api/customer/self-service/payment-intents/:intentId/status</code></p>
+        <p><strong>Problem:</strong> broad roles can update any payment intent by ID to arbitrary statuses without proof of an actual payment.</p>
+        <p><strong>Why it is wrong:</strong> finance state can diverge from real payment records and become unauditable.</p>
+        <p><strong>Example failure case:</strong> a delivery user marks another customer’s intent as <code>RECORDED</code> with a fabricated reference.</p>
+        <p><strong>Fix:</strong> add actor scope, allowed status transitions, and payment linkage requirements.</p>
+      </article>
+
+      <article class="finding medium">
+        <span class="badge medium">Medium</span>
+        <h3>Billing reconciliation zeroes bills but marks them as <code>PAID</code></h3>
+        <p><strong>Where:</strong> <code>backend/services/billing-service.js</code>, reconciliation branch in <code>generateMonthlyBillsForMonth</code></p>
+        <p><strong>Problem:</strong> zeroed bills flow through settlement logic and end up with status <code>PAID</code>.</p>
+        <p><strong>Why it is wrong:</strong> a corrected or voided bill is not collected revenue, and reporting can become misleading.</p>
+        <p><strong>Example failure case:</strong> a bad bill is reconciled to zero and finance dashboards count it as paid.</p>
+        <p><strong>Fix:</strong> use an explicit neutral status such as <code>RECONCILED_ZERO</code> or <code>VOID</code>.</p>
+      </article>
+    </section>
+
+    <section class="section">
+      <h2>3. Unknowns / Assumptions</h2>
+      <ul>
+        <li>Approval is assumed to be exactly-once at the business level.</li>
+        <li>Payment intents are assumed to represent real finance workflow state, not free-form operational annotations.</li>
+        <li>The correct neutral status for zeroed bills is still a business decision.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>4. Recommended Fix Priority Order</h2>
+      <ol>
+        <li>Make request approval claim the request before side effects execute.</li>
+        <li>Lock down payment-intent status updates with scope, allowed transitions, and payment linkage.</li>
+        <li>Replace reconciliation-to-<code>PAID</code> with a neutral zeroed-bill status.</li>
+      </ol>
+    </section>
+  </main>
+</body>
+</html>

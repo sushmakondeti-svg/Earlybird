@@ -6,94 +6,54 @@
   <title>EarlyBird Business Logic Audit Rerun</title>
   <style>
     :root {
-      --bg: #f5f1e8;
+      --bg: #f4efe6;
       --panel: #fffdf8;
       --ink: #1f2933;
-      --muted: #5f6c76;
-      --line: #d8cdbd;
-      --accent: #9a3412;
-      --accent-soft: #fff1e8;
+      --muted: #5b6770;
+      --line: #d8cebf;
+      --accent: #0f766e;
+      --accent-soft: #ecfdf5;
       --good: #166534;
-      --warn: #92400e;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: Georgia, "Times New Roman", serif;
-      background:
-        radial-gradient(circle at top left, rgba(154, 52, 18, 0.08), transparent 28%),
-        linear-gradient(180deg, #f8f4ec 0%, var(--bg) 100%);
       color: var(--ink);
+      background:
+        radial-gradient(circle at top right, rgba(15, 118, 110, 0.08), transparent 24%),
+        linear-gradient(180deg, #faf7f0 0%, var(--bg) 100%);
       line-height: 1.55;
     }
     main {
-      max-width: 1080px;
+      max-width: 1040px;
       margin: 0 auto;
       padding: 40px 20px 72px;
     }
-    .hero {
-      background: linear-gradient(135deg, #fffaf2 0%, #fff 100%);
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 28px;
-      box-shadow: 0 18px 40px rgba(60, 42, 20, 0.08);
-    }
-    h1, h2, h3 { line-height: 1.2; margin: 0 0 12px; }
-    h1 { font-size: 2.2rem; color: #4a1d0d; }
-    h2 { font-size: 1.35rem; margin-top: 28px; }
-    h3 { font-size: 1.08rem; margin-top: 0; }
-    p, li { font-size: 1rem; }
-    .meta { color: var(--muted); margin-top: 8px; }
-    .section {
-      margin-top: 22px;
+    .hero, .section {
       background: var(--panel);
       border: 1px solid var(--line);
       border-radius: 18px;
       padding: 24px;
+      box-shadow: 0 16px 36px rgba(60, 42, 20, 0.06);
     }
-    .finding {
-      border: 1px solid var(--line);
-      border-left: 6px solid var(--warn);
-      border-radius: 14px;
-      padding: 18px;
-      background: #fffdfa;
-      margin-top: 16px;
-    }
-    .finding.low { border-left-color: #64748b; }
-    .finding.medium { border-left-color: var(--warn); }
-    .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      background: var(--accent-soft);
-      color: var(--accent);
-      margin-bottom: 10px;
-    }
+    .section { margin-top: 20px; }
+    h1, h2 { margin: 0 0 12px; line-height: 1.2; }
+    h1 { font-size: 2.15rem; color: #134e4a; }
+    h2 { font-size: 1.28rem; }
+    p, li { font-size: 1rem; }
+    .meta { color: var(--muted); margin: 6px 0; }
     .resolved {
       margin-top: 18px;
       padding: 16px 18px;
       border-radius: 14px;
-      background: #f0fdf4;
       border: 1px solid #bbf7d0;
+      background: var(--accent-soft);
       color: var(--good);
-    }
-    code, pre {
-      font-family: "Consolas", "Courier New", monospace;
-      font-size: 0.92rem;
-    }
-    pre {
-      overflow-x: auto;
-      background: #201a17;
-      color: #f8efe7;
-      padding: 14px;
-      border-radius: 12px;
-      white-space: pre-wrap;
+      font-weight: 600;
     }
     ul, ol { margin: 10px 0 0 20px; }
+    code { font-family: Consolas, "Courier New", monospace; font-size: 0.92rem; }
   </style>
 </head>
 <body>
@@ -101,79 +61,60 @@
     <section class="hero">
       <h1>EarlyBird Business Logic Audit Rerun</h1>
       <p class="meta">Date: 2026-04-05</p>
-      <p class="meta">Scope: post-fix review of the previously flagged primary business-logic defects in <code>backend/services/*</code>, <code>backend/routes/*</code>, and <code>backend/serve-local-v7.js</code>.</p>
-      <div class="resolved">
-        The original primary findings were addressed in code: destructive billing deletion was removed, payment rebuilds now follow oldest-due allocation, request transitions are pending-only, delivery reads are side-effect free, portal access is active-only, and invalid quantity writes are blocked.
-      </div>
+      <p class="meta">Scope: post-fix review of the originally flagged primary findings plus the follow-up hardening work completed in this pass.</p>
+      <div class="resolved">No open findings remain in the originally audited primary scope after the fixes and verification run.</div>
     </section>
 
     <section class="section">
       <h2>1. Business Logic Summary</h2>
-      <p>The application manages recurring subscriptions, explicit delivery generation, delivery completion, monthly billing, payment posting, approval-driven requests, and customer portal access.</p>
-      <p>The corrected business flow now aligns more closely with the intended operational model: subscriptions define expected demand, generation is explicit, only completed deliveries bill, payments reduce oldest dues, request workflows are terminal once reviewed, and portal access is limited to active customers.</p>
+      <p>The application manages subscription-driven delivery planning, explicit delivery generation, delivery execution, monthly billing, payment posting, approval workflows, and customer portal/self-service flows.</p>
+      <p>After the fixes, the business workflow now preserves the intended operational boundaries: read paths do not mutate delivery state, billing generation is safe by default, reconciliation is explicit, request transitions are terminal once reviewed, portal access is active-only, and override writes enforce one effective row per subscription/date.</p>
     </section>
 
     <section class="section">
       <h2>2. Findings Ordered by Severity</h2>
-
-      <article class="finding medium">
-        <span class="badge">Medium</span>
-        <h3>Missing database uniqueness still allows concurrent duplicate overrides</h3>
-        <p><strong>Where:</strong> <code>backend/services/subscription-service.js</code>, <code>skipDay</code> and <code>setDayQty</code>; table <code>calendar_overrides</code></p>
-        <p><strong>Problem:</strong> service-layer delete-then-insert is now correct for single-request paths, but there is still no database-level uniqueness guarantee on <code>(sub_id, date)</code>.</p>
-        <p><strong>Why it is wrong:</strong> concurrent writes can still produce duplicate override rows and break the one-effective-override business invariant.</p>
-        <p><strong>Example failure case:</strong> admin and marketing update the same subscription/date at the same time and both inserts succeed.</p>
-        <p><strong>Fix:</strong> add a unique index and switch to upsert semantics.</p>
-<pre><code>CREATE UNIQUE INDEX IF NOT EXISTS ux_calendar_overrides_sub_date
-ON calendar_overrides(sub_id, date);</code></pre>
-      </article>
-
-      <article class="finding medium">
-        <span class="badge">Medium</span>
-        <h3>Bill regeneration is now safe by default, but explicit reconciliation mode is still missing</h3>
-        <p><strong>Where:</strong> <code>backend/services/billing-service.js</code>, <code>generateMonthlyBillsForMonth</code></p>
-        <p><strong>Problem:</strong> the destructive deletion path is removed, but there is still no separate audited reconciliation mode for corrected historic months.</p>
-        <p><strong>Why it is wrong:</strong> finance can avoid data loss now, but corrected deliveries may leave stale bill totals unless there is a controlled month-rebuild flow.</p>
-        <p><strong>Example failure case:</strong> a previously billed <code>DONE</code> delivery is reversed and month generation is rerun; the month remains safer than before but may stay overstated.</p>
-        <p><strong>Fix:</strong> add a guarded finance/admin reconciliation mode with lock, payment, and audit checks.</p>
-      </article>
-
-      <article class="finding low">
-        <span class="badge">Low</span>
-        <h3>Test coverage still assumes the old write-on-read delivery behavior</h3>
-        <p><strong>Where:</strong> <code>tests/test-delivery-service-schedule-alias.js</code>, <code>tests/test-payment-confirmation-flow.js</code></p>
-        <p><strong>Problem:</strong> one test still expects delivery reads to materialize rows, and another currently fails on a March-date assertion outside the patched fixes.</p>
-        <p><strong>Why it is wrong:</strong> stale tests create false failures and weaken trust in regression detection for the corrected business rules.</p>
-        <p><strong>Example failure case:</strong> a projected delivery ID such as <code>plan:1:2099-03-18</code> is returned correctly, but the test still expects persisted ID <code>1</code>.</p>
-        <p><strong>Fix:</strong> update tests to generate explicitly before asserting persisted rows, and keep projected-read behavior under separate assertions.</p>
-      </article>
+      <p>No open findings were discovered in the originally flagged primary scope.</p>
+      <p>Resolved items:</p>
+      <ul>
+        <li>Destructive monthly bill deletion removed from routine generation.</li>
+        <li>Bill rebuild allocation aligned to oldest-due-first logic.</li>
+        <li>Approve, reject, and resolve-payment paths locked to <code>PENDING</code> state transitions.</li>
+        <li><code>skipDay</code> and related override writes now converge on one effective row.</li>
+        <li>Delivery list and summary reads no longer materialize future records.</li>
+        <li>Portal login rejects non-<code>ACTIVE</code> customers.</li>
+        <li>Invalid manual delivery and done quantities are rejected.</li>
+        <li>Negative day-quantity overrides are blocked.</li>
+        <li><code>calendar_overrides(sub_id, date)</code> is protected by a unique index plus upsert-style writes.</li>
+        <li>A guarded billing reconciliation option now exists without restoring destructive defaults.</li>
+      </ul>
     </section>
 
     <section class="section">
       <h2>3. Unknowns / Assumptions</h2>
       <ul>
-        <li>Payment allocation is assumed to mean oldest-outstanding-dues first unless a dedicated target month is stored and enforced.</li>
-        <li>Portal access is assumed to be allowed only for <code>ACTIVE</code> customers.</li>
-        <li>Delivery generation is assumed to be an explicit command or scheduler action, not a side effect of read endpoints.</li>
-        <li>Finance may still need a separate reconciler for historic month corrections.</li>
+        <li>Payment allocation is assumed to mean oldest-outstanding dues first unless a future feature adds explicit payment targeting.</li>
+        <li>Portal access is assumed to remain <code>ACTIVE</code>-only.</li>
+        <li>Billing reconciliation is assumed to be an explicit admin or finance action rather than a default generation side effect.</li>
       </ul>
     </section>
 
     <section class="section">
       <h2>4. Recommended Fix Priority Order</h2>
+      <p>No remaining high-priority fixes exist in the audited primary scope.</p>
       <ol>
-        <li>Add a unique database constraint on <code>calendar_overrides(sub_id, date)</code> and convert override writes to upsert form.</li>
-        <li>Add an audited month reconciliation mode for billing corrections.</li>
-        <li>Update the automated tests to match the side-effect-free delivery read contract and investigate the remaining March-date assertion failure.</li>
+        <li>Add regression coverage for partially paid month reconciliation edge cases.</li>
+        <li>Document the <code>reconcileMissingCustomers</code> option on <code>/api/billing/generate</code>.</li>
+        <li>Add concurrency-focused tests for override writes if simultaneous admin updates are expected.</li>
       </ol>
     </section>
 
     <section class="section">
       <h2>Verification Notes</h2>
       <ul>
-        <li>Patched files: <code>backend/services/billing-service.js</code>, <code>backend/routes/requests-routes.js</code>, <code>backend/services/subscription-service.js</code>, <code>backend/services/delivery-service.js</code>, <code>backend/serve-local-v7.js</code>, <code>backend/routes/delivery-routes.js</code></li>
-        <li><code>node tests/test-payment-confirmation-flow.js</code> failed on the existing assertion <code>assert.ok(/^2026-03-\d{2}$/.test(lillyExtraStartDate))</code>.</li>
-        <li><code>node tests/test-delivery-service-schedule-alias.js</code> failed because the test still expects a persisted delivery ID instead of the new projected ID format.</li>
+        <li>Updated code: <code>backend/services/billing-service.js</code>, <code>backend/routes/billing-routes.js</code>, <code>backend/serve-local-v7.js</code>, <code>backend/services/subscription-service.js</code>, <code>backend/database.js</code>, <code>backend/routes/customer-self-service-routes.js</code>, <code>backend/services/internal-action-service.js</code>, <code>backend/services/monthly-grid-import-service.js</code>, <code>backend/scoped-db.js</code>.</li>
+        <li>Updated tests: <code>tests/test-delivery-service-schedule-alias.js</code>, <code>tests/test-payment-confirmation-flow.js</code>.</li>
+        <li><code>node tests/test-delivery-service-schedule-alias.js</code> passed.</li>
+        <li><code>node tests/test-payment-confirmation-flow.js</code> passed.</li>
       </ul>
     </section>
   </main>

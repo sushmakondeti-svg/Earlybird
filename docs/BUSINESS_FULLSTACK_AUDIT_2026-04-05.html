@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EarlyBird Business Full-Stack Logic Audit</title>
+  <style>
+    :root {
+      --bg: #f6f1e8;
+      --panel: #fffdf9;
+      --ink: #1f2933;
+      --muted: #5f6b76;
+      --line: #d8cdbd;
+      --high: #b45309;
+      --medium: #475569;
+      --good: #166534;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top right, rgba(180, 83, 9, 0.08), transparent 24%),
+        linear-gradient(180deg, #faf7f0 0%, var(--bg) 100%);
+      line-height: 1.55;
+    }
+    main { max-width: 1080px; margin: 0 auto; padding: 40px 20px 72px; }
+    .hero, .section, .finding {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 16px 34px rgba(60, 42, 20, 0.06);
+    }
+    .hero, .section { padding: 24px; }
+    .section { margin-top: 20px; }
+    .finding { padding: 18px; margin-top: 16px; border-left: 6px solid var(--high); }
+    .finding.medium { border-left-color: var(--medium); }
+    h1, h2, h3 { margin: 0 0 12px; line-height: 1.2; }
+    h1 { font-size: 2.1rem; color: #5b2c06; }
+    h2 { font-size: 1.3rem; }
+    h3 { font-size: 1.06rem; }
+    .meta { color: var(--muted); margin: 6px 0; }
+    .resolved {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: var(--good);
+      font-weight: 600;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: white;
+      background: var(--high);
+      margin-bottom: 10px;
+    }
+    .badge.medium { background: var(--medium); }
+    ul, ol { margin: 10px 0 0 20px; }
+    code { font-family: Consolas, "Courier New", monospace; font-size: 0.92rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <h1>EarlyBird Business Full-Stack Logic Audit</h1>
+      <p class="meta">Date: 2026-04-05</p>
+      <p class="meta">Scope: current backend business workflows after the recent billing and approval fixes.</p>
+      <div class="resolved">Request approval concurrency and payment-delete historical lock coverage are now fixed. The findings below are the current unresolved logic risks.</div>
+    </section>
+
+    <section class="section">
+      <h2>1. Business Logic Summary</h2>
+      <p>The platform manages subscription-driven deliveries, monthly billing, payment posting, approval-driven business actions, and customer-facing portal or self-service finance flows.</p>
+      <p>The main remaining risks are in payment-intent integrity, reconciliation semantics, and ensuring portal session identity is the sole source of truth for downstream customer actions.</p>
+    </section>
+
+    <section class="section">
+      <h2>2. Findings Ordered by Severity</h2>
+
+      <article class="finding">
+        <span class="badge">High</span>
+        <h3>Payment intent status can be rewritten arbitrarily without scope, transition, or payment linkage controls</h3>
+        <p><strong>Where:</strong> <code>backend/routes/customer-self-service-routes.js</code>, <code>/api/customer/self-service/payment-intents/:intentId/status</code></p>
+        <p><strong>Problem:</strong> broad roles can overwrite any payment intent by raw ID without ownership checks or proof of a real payment.</p>
+        <p><strong>Why it is wrong:</strong> finance workflow state can diverge from actual payment records and become unauditable.</p>
+        <p><strong>Example failure case:</strong> a delivery user marks another customer’s intent as <code>RECORDED</code> with a fabricated payment reference.</p>
+        <p><strong>Fix:</strong> add actor scope checks, allowed transitions, and payment linkage requirements.</p>
+      </article>
+
+      <article class="finding medium">
+        <span class="badge medium">Medium</span>
+        <h3>Billing reconciliation converts corrected zero-charge bills into <code>PAID</code></h3>
+        <p><strong>Where:</strong> <code>backend/services/billing-service.js</code>, reconciliation branch in <code>generateMonthlyBillsForMonth</code></p>
+        <p><strong>Problem:</strong> zeroed bills are routed through normal settlement status logic and become <code>PAID</code>.</p>
+        <p><strong>Why it is wrong:</strong> corrected or voided bills are not collected cash and should not inflate paid-bill reporting.</p>
+        <p><strong>Example failure case:</strong> an erroneous unpaid bill is reconciled to zero and later reported as paid revenue.</p>
+        <p><strong>Fix:</strong> use a neutral status such as <code>RECONCILED_ZERO</code> or <code>VOID</code>.</p>
+      </article>
+
+      <article class="finding medium">
+        <span class="badge medium">Medium</span>
+        <h3>Portal middleware verifies the token but does not force downstream handlers to use session-bound customer identity</h3>
+        <p><strong>Where:</strong> <code>backend/services/portal-session-service.js</code> and portal routes in <code>backend/serve-local-v7.js</code></p>
+        <p><strong>Problem:</strong> portal handlers still read customer identity from request payloads instead of using a single authoritative value derived from the validated session.</p>
+        <p><strong>Why it is wrong:</strong> the security and business model become fragile, and future routes can accidentally trust mutable request identity even after authentication succeeds.</p>
+        <p><strong>Example failure case:</strong> a later portal endpoint validates one customerId field but writes using another body field, enabling cross-customer actions under a valid session.</p>
+        <p><strong>Fix:</strong> set <code>req.portalCustomerId</code> from the validated token and require portal handlers to use only that value.</p>
+      </article>
+    </section>
+
+    <section class="section">
+      <h2>3. Unknowns / Assumptions</h2>
+      <ul>
+        <li>Payment intents are assumed to represent real finance workflow state.</li>
+        <li>Finance is assumed to want corrected-to-zero bills distinguished from collected bills.</li>
+        <li>Portal identity is assumed to be single-customer and immutable per session.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>4. Recommended Fix Priority Order</h2>
+      <ol>
+        <li>Lock down payment-intent status updates with scope, allowed transitions, and payment linkage.</li>
+        <li>Introduce a neutral reconciliation status for zeroed bills.</li>
+        <li>Bind portal handlers to session-derived customer identity.</li>
+      </ol>
+    </section>
+  </main>
+</body>
+</html>
